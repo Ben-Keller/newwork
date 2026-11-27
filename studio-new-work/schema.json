@@ -4377,15 +4377,11 @@
           "of": [
             {
               "type": "string",
-              "value": "photo"
-            },
-            {
-              "type": "string",
               "value": "video"
             },
             {
               "type": "string",
-              "value": "featured"
+              "value": "photo"
             }
           ]
         },

@@ -1,18 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { getFixtureProjects } from '../../src/lib/content';
+import { inferredWorkTemplate } from '../../src/lib/content/normalization';
 import {
+  capProjectMedia,
   renderableProjectBlocks,
   resolveProjectPresentation,
   splitProjectContent,
 } from '../../src/lib/project-layout';
-import type { ProjectView } from '../../src/lib/types';
+import type { ContentBlockView, ProjectView } from '../../src/lib/types';
 
 describe('project presentation routing', () => {
-  it('routes featured Work through the longer campaign presentation and keeps safe art direction', () => {
+  it('reads the retired Featured template as Video with film and Photo without', () => {
+    expect(inferredWorkTemplate(['Campaign'], undefined, 'featured', true)).toBe('video');
+    expect(inferredWorkTemplate(['Campaign'], undefined, 'featured', false)).toBe('photo');
+    expect(inferredWorkTemplate(['Film'], 'campaign')).toBe('video');
+    expect(inferredWorkTemplate(['Photography'], 'experimental')).toBe('photo');
+    expect(inferredWorkTemplate(['Film'], undefined, 'photo', true)).toBe('photo');
+    expect(inferredWorkTemplate(['Photography'], undefined, 'video', false)).toBe('video');
+    expect(inferredWorkTemplate(['Photography'])).toBe('photo');
+    expect(inferredWorkTemplate(['Film'])).toBe('video');
+  });
+
+  it('routes legacy campaign art direction through the Video page and keeps safe overrides', () => {
     const fixture = getFixtureProjects()[0]!;
     const project = {
       ...fixture,
-      template: 'featured',
+      template: 'video',
       layoutVariant: 'experimental',
       projectTheme: 'accent',
       accentColor: '#A1B2C3',
@@ -22,7 +35,7 @@ describe('project presentation routing', () => {
     } satisfies ProjectView;
 
     expect(resolveProjectPresentation(project)).toEqual({
-      layoutVariant: 'campaign',
+      layoutVariant: 'cinematic',
       projectTheme: 'accent',
       accentColor: '#A1B2C3',
       titleTreatment: 'split',
@@ -152,5 +165,38 @@ describe('project hero and body splitting', () => {
 
     expect(split.heroCaptions.map((caption) => caption._key)).toEqual(['cover-caption']);
     expect(split.bodyBlocks.map((block) => block._key)).toEqual(['body-copy']);
+  });
+});
+
+describe('project page length', () => {
+  const image = (key: string) => ({
+    _key: key, _type: 'containedImage', image: { src: `/${key}.webp`, width: 1200, height: 800, alt: key },
+  }) as ContentBlockView;
+  const grid = (key: string, count: number) => ({
+    _key: key, _type: 'imageGrid',
+    images: Array.from({ length: count }, (_, i) => ({ src: `/${key}-${i}.webp`, width: 800, height: 1000, alt: `${key} ${i}` })),
+  }) as ContentBlockView;
+
+  it('keeps at most six images or films after the hero, with their captions and text', () => {
+    const blocks: ContentBlockView[] = [
+      image('a'),
+      { _key: 'a-caption', _type: 'caption', text: 'For a', association: 'previous' } as ContentBlockView,
+      { _key: 'note', _type: 'textNote', text: 'Context.' } as ContentBlockView,
+      grid('g', 3),
+      image('b'),
+      grid('h', 4),
+      { _key: 'h-caption', _type: 'caption', text: 'For h', association: 'previous' } as ContentBlockView,
+      image('c'),
+      { _key: 'c-caption', _type: 'caption', text: 'For c', association: 'previous' } as ContentBlockView,
+    ];
+    const capped = capProjectMedia(blocks);
+    expect(capped.map((block) => block._key)).toEqual(['a', 'a-caption', 'note', 'g', 'b', 'h', 'h-caption']);
+    const trimmed = capped.find((block) => block._key === 'h') as Extract<ContentBlockView, { _type: 'imageGrid' }>;
+    expect(trimmed.images).toHaveLength(1);
+    const media = (list: ContentBlockView[]) => list.reduce((total, block) => total
+      + (block._type === 'imageGrid' || block._type === 'imagePair' ? block.images.length : block._type === 'caption' || block._type === 'textNote' ? 0 : 1), 0);
+    expect(media(capped)).toBe(6);
+    const short = [image('x'), image('y')];
+    expect(capProjectMedia(short)).toEqual(short);
   });
 });

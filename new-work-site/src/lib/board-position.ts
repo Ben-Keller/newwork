@@ -5,7 +5,7 @@ export function boardPosition(dockTop: number, scroll: number, targetTop: number
   const initialGap = Math.max(0, dockTop + scroll - targetTop);
   const remaining = initialGap - scroll;
   if (remaining <= 0) return targetTop;
-  const catchDistance = Math.min(96, initialGap);
+  const catchDistance = Math.min(48, initialGap);
   if (reducedMotion || remaining >= catchDistance) return targetTop + remaining;
   // Match natural scroll speed on entry, then reduce it to zero at the stop.
   // This curve is monotonic, reversible, and never overshoots the midpoint.

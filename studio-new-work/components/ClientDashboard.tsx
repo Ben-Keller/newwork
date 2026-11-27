@@ -86,7 +86,7 @@ const Guide = styled.div`
 `
 const actions = [
   {href: '/structure/workPage', title: 'Homepage', description: 'Choose the gallery tiles and display count, splash and reel videos, ticker messages and behind-the-scenes photographs.'},
-  {href: '/structure/work;work-live', title: 'Project pages', description: 'Edit approved work, shape project stories or create a new film, photo or featured project.'},
+  {href: '/structure/work;work-live', title: 'Project pages', description: 'Edit approved work, shape project stories or create a new video or photo project.'},
   {href: '/structure/assets', title: 'Asset library', description: 'Keep images, short clips and brand files organized by project, with useful descriptions.'},
   {href: '/structure/contactPage', title: 'Contact details', description: 'Update the public email, address and social links. Current placeholders can stay until ready.'},
   {href: '/structure/footerSettings', title: 'Footer & callout', description: 'Edit the contact invitation, footer train-board messages, client logos and copyright.'},

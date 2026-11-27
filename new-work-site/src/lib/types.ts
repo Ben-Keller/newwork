@@ -9,7 +9,7 @@ export type ProjectTheme = 'light' | 'warm' | 'dark' | 'accent';
 export type TitleTreatment = 'standard' | 'stacked' | 'oversized' | 'split';
 export type HeroTreatment = 'contained' | 'fullViewport' | 'split' | 'masked';
 export type ProjectLayoutVariant = 'cinematic' | 'photoEssay' | 'campaign' | 'experimental';
-export type WorkTemplate = 'photo' | 'video' | 'featured';
+export type WorkTemplate = 'photo' | 'video';
 export type MotionIntensity = 'low' | 'medium' | 'high';
 export type NavigationDestination = 'work' | 'about' | 'notes' | 'contact';
 

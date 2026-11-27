@@ -3,11 +3,13 @@ import { tickerPages } from '../lib/ticker';
 interface Props {
   words?: readonly string[]; label?: string; size?: string; class?: string;
   cells?: number; rows?: number; clock?: boolean; cities?: readonly string[];
+  /** Blank tiles that run on past the board to the viewport edge. */
+  edge?: number;
 }
-const { words = ['Photo', 'Creative', 'Film'], label = words.join(', '), size, class: className, cells = 10, rows = 1, clock = false, cities = ['sf', 'la', 'nyc'] } = Astro.props;
+const { words = ['Photo', 'Creative', 'Film'], label = words.join(', '), size, class: className, cells = 10, rows = 1, clock = false, cities = ['sf', 'la', 'nyc'], edge = 0 } = Astro.props;
 const first = tickerPages(words[0] || 'New Work', cells, rows)[0]!;
 ---
-<div class:list={['flap-ticker', className]} data-flap-ticker data-ticker-words={JSON.stringify(words)} data-ticker-columns={cells} data-ticker-rows={rows} data-ticker-clock={String(clock)} data-ticker-cities={JSON.stringify(cities)} style={`--flap-columns:${cells};${size ? `--flap-height:${size}` : ''}`}>
+<div class:list={['flap-ticker', className, { 'flap-ticker--edge': edge > 0 }]} data-flap-ticker data-ticker-words={JSON.stringify(words)} data-ticker-columns={cells} data-ticker-rows={rows} data-ticker-clock={String(clock)} data-ticker-cities={JSON.stringify(cities)} style={`--flap-columns:${cells};${size ? `--flap-height:${size}` : ''}`}>
   <span class="sr-only" data-ticker-accessible>{label}</span>
   <span class="flap-ticker__board" aria-hidden="true">
     {[...first].map(glyph => <span class="flap" data-flap>
@@ -16,6 +18,14 @@ const first = tickerPages(words[0] || 'New Work', cells, rows)[0]!;
       <span class="flap__leaf flap__leaf--top"><span data-flap-leaf-top>{glyph}</span></span>
       <span class="flap__leaf flap__leaf--bottom"><span data-flap-leaf-bottom>{glyph}</span></span>
     </span>)}
+    {edge > 0 && <span class="flap-ticker__edge">
+      {Array.from({ length: edge }, () => <span class="flap" data-flap-edge>
+        <span class="flap__half flap__half--top"></span>
+        <span class="flap__half flap__half--bottom"></span>
+        <span class="flap__leaf flap__leaf--top"></span>
+        <span class="flap__leaf flap__leaf--bottom"></span>
+      </span>)}
+    </span>}
   </span>
 </div>
 <style>
@@ -33,9 +43,15 @@ const first = tickerPages(words[0] || 'New Work', cells, rows)[0]!;
   .flap[data-flipping] .flap__leaf { visibility: visible; }
   .flap__leaf--bottom { transform: rotateX(90deg); }
   .flap::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1px; background: #000; z-index: 1; }
+  /* The casing continues past the last column, cut off by the viewport edge.
+     Its width comes from the host (--flap-edge); tiles share the board's fit. */
+  .flap-ticker--edge .flap-ticker__board { border-radius: 2px 0 0 2px; }
+  .flap-ticker__edge { position: absolute; top: 0; bottom: 0; left: 100%; display: flex; gap: var(--flap-gap); width: var(--flap-edge, 0px); padding: 3px 0 3px var(--flap-gap); overflow: hidden; background: #0b0b0b; }
+  .flap-ticker__edge .flap { flex: none; width: calc(var(--fitted-height) * .64); }
+  .flap[data-flicking] .flap__leaf { visibility: visible; }
 </style>
 <script>
-  import { createFlapMotion } from '../lib/ticker-motion';
+  import { createFlapMotion, type FlapPace } from '../lib/ticker-motion';
   import { CITY_CLOCKS, cityTime, tickerPages } from '../lib/ticker';
   let disposeAll = () => {};
   function setupTickers() {
@@ -60,8 +76,8 @@ const first = tickerPages(words[0] || 'New Work', cells, rows)[0]!;
       const motion = createFlapMotion(ticker);
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
       let index = 0; let pageIndex = 0; let label = ''; let visible = true; let pageCount = 1;
-      let rotation = 0; let minute = 0;
-      const render = (animate = true) => {
+      let rotation = 0; let minute = 0; let cascade = 0; let flick = 0;
+      const render = (animate = true, pace?: FlapPace) => {
         const value = label || entries[index % entries.length]!();
         const pages = tickerPages(value, columns, rows);
         pageCount = pages.length;
@@ -69,7 +85,7 @@ const first = tickerPages(words[0] || 'New Work', cells, rows)[0]!;
         ticker.dataset.tickerText = value;
         const accessible = ticker.querySelector<HTMLElement>('[data-ticker-accessible]');
         if (accessible) accessible.textContent = label || `${words.join('. ')}${clock ? `. Local times: ${cityIndexes.map(i => cityTime(i)).join(', ')}.` : ''}`;
-        motion.render(target, animate && visible && !reduced.matches && !document.hidden, label ? 'interactive' : 'ambient');
+        motion.render(target, animate && visible && !reduced.matches && !document.hidden, pace ?? (label ? 'interactive' : 'ambient'));
       };
       const scheduleRotation = () => {
         clearTimeout(rotation);
@@ -78,7 +94,7 @@ const first = tickerPages(words[0] || 'New Work', cells, rows)[0]!;
           if (label) pageIndex = (pageIndex + 1) % pageCount;
           else if (++pageIndex >= pageCount) { pageIndex = 0; index = (index + 1) % entries.length; }
           render(); scheduleRotation();
-        }, label ? 4200 : 5000);
+        }, 3000);
       };
       const scheduleMinute = () => {
         clearTimeout(minute);
@@ -88,14 +104,40 @@ const first = tickerPages(words[0] || 'New Work', cells, rows)[0]!;
       ticker.addEventListener('new-work:ticker-label', ((event: CustomEvent<{ label?: string }>) => {
         const nextLabel = event.detail.label || '';
         if (nextLabel === label) return;
-        label = nextLabel; pageIndex = 0; render(); scheduleRotation();
+        label = nextLabel; pageIndex = 0; clearTimeout(cascade); render(); scheduleRotation();
       }) as EventListener, { signal });
-      const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; if (!visible) render(false); scheduleRotation(); }, { rootMargin: '80px' });
+      // The host glides the board in blank, then the tiles cascade into the
+      // current entry. The hold restarts so the first entry gets its full time.
+      ticker.addEventListener('new-work:ticker-entrance', ((event: CustomEvent<{ delay?: number }>) => {
+        if (reduced.matches) return;
+        clearTimeout(rotation); clearTimeout(cascade);
+        motion.clear();
+        cascade = window.setTimeout(() => { render(true, 'entrance'); scheduleRotation(); }, event.detail?.delay ?? 0);
+      }) as EventListener, { signal });
+      // Edge tiles stay blank; now and then one flicks over once.
+      const edgeTiles = [...ticker.querySelectorAll<HTMLElement>('[data-flap-edge]')];
+      const scheduleFlick = () => {
+        clearTimeout(flick);
+        if (!edgeTiles.length || document.hidden || !visible || reduced.matches) return;
+        flick = window.setTimeout(() => {
+          const tile = edgeTiles[Math.floor(Math.random() * Math.min(2, edgeTiles.length))]!;
+          const [top, bottom] = [tile.querySelector('.flap__leaf--top'), tile.querySelector('.flap__leaf--bottom')];
+          if (top && bottom && !tile.dataset.flicking) {
+            tile.dataset.flicking = 'true';
+            const timing = { duration: 160, easing: 'linear' } as const;
+            top.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)', offset: .5 }, { transform: 'rotateX(-90deg)' }], timing);
+            bottom.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(90deg)', offset: .5 }, { transform: 'rotateX(0deg)' }], timing)
+              .finished.catch(() => {}).finally(() => { delete tile.dataset.flicking; });
+          }
+          scheduleFlick();
+        }, 2600 + Math.random() * 4200);
+      };
+      const observer = new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? false; if (!visible) render(false); scheduleRotation(); scheduleFlick(); }, { rootMargin: '80px' });
       observer.observe(ticker);
-      document.addEventListener('visibilitychange', () => { render(false); scheduleRotation(); scheduleMinute(); }, { signal });
-      reduced.addEventListener('change', () => { render(false); scheduleRotation(); }, { signal });
+      document.addEventListener('visibilitychange', () => { render(false); scheduleRotation(); scheduleMinute(); scheduleFlick(); }, { signal });
+      reduced.addEventListener('change', () => { render(false); scheduleRotation(); scheduleFlick(); }, { signal });
       render(false); scheduleRotation(); scheduleMinute();
-      cleanups.push(() => { controller.abort(); observer.disconnect(); clearTimeout(rotation); clearTimeout(minute); motion.dispose(); });
+      cleanups.push(() => { controller.abort(); observer.disconnect(); clearTimeout(rotation); clearTimeout(minute); clearTimeout(cascade); clearTimeout(flick); motion.dispose(); });
     });
     disposeAll = () => { cleanups.forEach(cleanup => cleanup()); disposeAll = () => {}; };
   }

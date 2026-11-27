@@ -471,62 +471,6 @@
     line-height: .9;
   }
 
-  /* Campaign: a tight information rail anchors a deliberately mixed media sequence. */
-  .project-template--campaign .project-header {
-    border-bottom: 1px solid var(--project-rule);
-  }
-
-  .project-template--campaign .project-header h1 { max-width: 10ch; }
-
-  .project-deliverables {
-    display: grid;
-    grid-template-columns: minmax(8rem, .35fr) 1fr;
-    max-width: 1800px;
-    margin-inline: auto;
-    padding: .8rem var(--page-gutter) clamp(4rem, 8vw, 8rem);
-    gap: 1rem;
-    color: var(--project-muted);
-    font-size: var(--text-xs);
-    letter-spacing: .07em;
-    text-transform: uppercase;
-  }
-
-  .project-deliverables ul {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid var(--project-rule);
-  }
-
-  .project-deliverables li {
-    display: flex;
-    min-height: 3.2rem;
-    padding: .55rem 0;
-    align-items: flex-start;
-    border-bottom: 1px solid var(--project-rule);
-    gap: .65rem;
-    color: var(--project-ink);
-  }
-
-  .project-deliverables li > span { color: var(--project-muted); }
-  .project-template--campaign .media-stream { gap: clamp(4rem, 8vw, 9rem); }
-
-  .project-template--campaign [data-media-index="1"] > .media-block {
-    width: min(calc(58% - var(--page-gutter)), 920px);
-    margin-right: var(--page-gutter);
-  }
-
-  .project-template--campaign [data-media-index="2"] > .media-block {
-    width: min(calc(82% - var(--page-gutter)), 1340px);
-    margin-left: var(--page-gutter);
-  }
-
-  .project-template--campaign .media-image-grid--3 { grid-template-columns: 1fr 1fr 1fr; }
-  .project-template--campaign .text-note {
-    max-width: 19ch;
-    margin-left: var(--page-gutter);
-    font-size: clamp(2rem, 4.5vw, 5.5rem);
-  }
-
   /* Experimental: selected projects receive an accent-led, controlled mask composition. */
   .project-template--experimental {
     --project-accent: #101010;
@@ -625,7 +569,6 @@
     .project-template .media-stream,
     .project-template--cinematic .media-stream,
     .project-template--photo-essay .media-stream,
-    .project-template--campaign .media-stream,
     .project-template--experimental .media-stream {
       gap: clamp(3.5rem, 18vw, 7rem);
       padding-bottom: clamp(5rem, 20vw, 8rem);
@@ -660,8 +603,7 @@
     .project-template--photo-essay .project-template__essay-intro { padding-bottom: 0; }
 
     .project-template--photo-essay .media-pair,
-    .project-template--photo-essay .media-image-grid--3,
-    .project-template--campaign .media-image-grid--3 { grid-template-columns: 1fr; }
+    .project-template--photo-essay .media-image-grid--3 { grid-template-columns: 1fr; }
 
     .project-template--photo-essay .media-pair .media-item:nth-child(2),
     .project-template--photo-essay .media-image-grid--3 .media-item:nth-child(3) {
@@ -670,12 +612,6 @@
       grid-column: auto;
     }
 
-    .project-deliverables {
-      grid-template-columns: 1fr;
-      padding-bottom: 3.5rem;
-    }
-
-    .project-deliverables ul { grid-template-columns: 1fr; }
     .project-template--experimental .project-template__experimental-intro { min-height: 0; }
 
     .project-placeholder-content {
@@ -688,7 +624,7 @@
     .project-placeholder-index { top: .7rem; left: .7rem; }
 
     .project-template :is(.text-note, .project-template--cinematic .text-note,
-      .project-template--photo-essay .text-note, .project-template--campaign .text-note,
+      .project-template--photo-essay .text-note,
       .project-template--experimental .text-note) {
       max-width: none;
       margin-inline: var(--page-gutter);
@@ -719,7 +655,6 @@
 @media (forced-colors: active) {
   @layer components {
     .project-template { forced-color-adjust: auto; }
-    .project-deliverables ul, .project-deliverables li { border: 1px solid CanvasText; }
     .project-template::after { display: none; }
   }
 }

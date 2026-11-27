@@ -27,7 +27,8 @@
     "typegen": "sanity schemas extract --force --enforce-required-fields && sanity typegen generate",
     "start": "sanity start",
     "typecheck": "tsc --noEmit",
-    "migrate:oliver-revision": "sanity exec scripts/apply-oliver-revision.ts --with-user-token --"
+    "migrate:oliver-revision": "sanity exec scripts/apply-oliver-revision.ts --with-user-token --",
+    "migrate:project-templates": "sanity exec scripts/migrate-project-templates.ts --with-user-token --"
   },
   "keywords": [
     "sanity"

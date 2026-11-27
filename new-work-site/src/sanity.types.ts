@@ -663,7 +663,7 @@ export type Work = {
   client?: string;
   year?: number;
   types: Array<string>;
-  template: "photo" | "video" | "featured";
+  template: "video" | "photo";
   role?: string;
   contributors?: Array<
     {
@@ -1141,7 +1141,7 @@ export type SANITY_RELEASE_AUDIT_QUERY_RESULT = {
     title: string;
     legacyId: string | null;
     slug: string;
-    template: "featured" | "photo" | "video";
+    template: "photo" | "video";
     assets: Array<{
       _id: string;
       title: string;
@@ -3301,7 +3301,7 @@ export type HOME_PROJECTS_QUERY_RESULT = Array<{
   owner: "collective" | "michael" | "oliver" | "other" | null;
   client: string | null;
   types: Array<string>;
-  template: "featured" | "photo" | "video";
+  template: "photo" | "video";
   assets: Array<{
     _id: string;
     title: string;
@@ -3521,7 +3521,7 @@ export type ALL_PUBLIC_PROJECTS_QUERY_RESULT = Array<{
   owner: "collective" | "michael" | "oliver" | "other" | null;
   client: string | null;
   types: Array<string>;
-  template: "featured" | "photo" | "video";
+  template: "photo" | "video";
   assets: Array<{
     _id: string;
     title: string;
@@ -3749,7 +3749,7 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
   client: string | null;
   year: number | null;
   types: Array<string>;
-  template: "featured" | "photo" | "video";
+  template: "photo" | "video";
   assets: Array<{
     _id: string;
     title: string;
@@ -4745,7 +4745,7 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
   client: string | null;
   year: number | null;
   types: Array<string>;
-  template: "featured" | "photo" | "video";
+  template: "photo" | "video";
   assets: Array<{
     _id: string;
     title: string;
@@ -5741,7 +5741,7 @@ export type PROJECT_BY_SLUG_QUERY_RESULT = {
   client: string | null;
   year: number | null;
   types: Array<string>;
-  template: "featured" | "photo" | "video";
+  template: "photo" | "video";
   assets: Array<{
     _id: string;
     title: string;
@@ -6737,7 +6737,7 @@ export type PROJECT_NEIGHBORS_QUERY_RESULT = {
     owner: "collective" | "michael" | "oliver" | "other" | null;
     client: string | null;
     types: Array<string>;
-    template: "featured" | "photo" | "video";
+    template: "photo" | "video";
     assets: Array<{
       _id: string;
       title: string;
@@ -6953,7 +6953,7 @@ export type PROJECT_NEIGHBORS_QUERY_RESULT = {
     owner: "collective" | "michael" | "oliver" | "other" | null;
     client: string | null;
     types: Array<string>;
-    template: "featured" | "photo" | "video";
+    template: "photo" | "video";
     assets: Array<{
       _id: string;
       title: string;

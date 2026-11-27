@@ -47,6 +47,7 @@ export default defineConfig({
       {
         id: 'work-video',
         title: 'Video project',
+        description: 'Opens on the film, then a few stills.',
         schemaType: 'work',
         value: {
           types: ['Film'],
@@ -58,21 +59,11 @@ export default defineConfig({
       {
         id: 'work-photo',
         title: 'Photo project',
+        description: 'Opens on a lead photograph; the photographs form the page.',
         schemaType: 'work',
         value: {
           types: ['Photography'],
           template: 'photo',
-          editorialStatus: 'draft',
-          needsReview: false,
-        },
-      },
-      {
-        id: 'work-featured',
-        title: 'Featured project',
-        schemaType: 'work',
-        value: {
-          types: ['Campaign'],
-          template: 'featured',
           editorialStatus: 'draft',
           needsReview: false,
         },

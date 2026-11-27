@@ -1214,7 +1214,7 @@ test('project heroes pair left-hand copy with the gallery media and keep body co
   }
 });
 
-test('film, photo and featured project templates expose stable route markers', async ({ page }) => {
+test('video and photo project templates expose stable route markers, with legacy featured mapped', async ({ page }) => {
   const variants = [
     {
       path: '/work/mercury-an-unexpected-life',
@@ -1228,13 +1228,13 @@ test('film, photo and featured project templates expose stable route markers', a
     },
     {
       path: '/work/tour-de-france-x-toyota',
-      variant: 'featured',
-      marker: '.project-deliverables',
+      variant: 'video',
+      marker: '.project-template--cinematic',
     },
     {
       path: '/work/native-cucumber-mint-stop-motion',
-      variant: 'featured',
-      marker: '.project-template--campaign',
+      variant: 'video',
+      marker: '.project-template--cinematic',
     },
   ] as const;
 
@@ -1248,6 +1248,9 @@ test('film, photo and featured project templates expose stable route markers', a
       '[data-project-header] [data-project-hero-media][data-first-media="true"]',
     )).toHaveCount(1);
     await expect(page.locator('.media-stream [data-first-media="true"]')).toHaveCount(0);
+    await expect(page.locator('.project-deliverables, .project-template--campaign')).toHaveCount(0);
+    // Hero plus at most six images or films before credits.
+    expect(await page.locator('.media-stream [data-project-media="true"]').count()).toBeLessThanOrEqual(6);
   }
 });
 

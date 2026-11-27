@@ -44,12 +44,22 @@ export function inferredLayoutVariant(types: ProjectType[]): ProjectLayoutVarian
   return types.includes('Animation') ? 'experimental' : 'cinematic';
 }
 
+/**
+ * Project pages have two templates. Photo leads with a still and runs the
+ * image sequence; Video leads with the film and follows with a few stills.
+ * The retired Featured template (and campaign or experimental legacy layouts)
+ * is read as Video when the project has film, otherwise as Photo. Stored
+ * values are never rewritten here.
+ */
 export function inferredWorkTemplate(
   types: ProjectType[],
   legacyLayout?: ProjectLayoutVariant,
+  stored?: string,
+  hasFilm = types.includes('Film'),
 ): WorkTemplate {
-  if (legacyLayout === 'campaign' || legacyLayout === 'experimental' || types.includes('Campaign')) {
-    return 'featured';
+  if (stored === 'photo' || stored === 'video') return stored;
+  if (stored === 'featured' || legacyLayout === 'campaign' || legacyLayout === 'experimental') {
+    return hasFilm ? 'video' : 'photo';
   }
   if (legacyLayout === 'photoEssay' || (types.includes('Photography') && !types.includes('Film'))) {
     return 'photo';

@@ -584,11 +584,17 @@ export function normalizeProject(raw: UnknownRecord): ProjectView {
     raw.layoutVariant,
     ['cinematic', 'photoEssay', 'campaign', 'experimental'] as const,
   );
-  const template = enumValue(raw.template, ['photo', 'video', 'featured'] as const)
-    || inferredWorkTemplate(types, legacyLayout);
   const assets = (Array.isArray(raw.assets) ? raw.assets : [])
     .map(normalizeWorkAsset)
     .filter((asset): asset is WorkAssetView => Boolean(asset));
+  const normalizedCover = normalizeCover(recordOrEmpty(raw.cover));
+  const contentBlocks = (Array.isArray(raw.contentBlocks) ? raw.contentBlocks : [])
+    .map((block: UnknownRecord) => normalizeBlock(block, String(raw.title)))
+    .filter((block): block is ContentBlockView => Boolean(block));
+  const hasFilm = Boolean(normalizedCover.mediaType === 'motion' && normalizedCover.previewVideo)
+    || assets.some((asset) => asset.kind === 'video')
+    || contentBlocks.some((block) => block._type === 'heroVideo' || block._type === 'video');
+  const template = inferredWorkTemplate(types, legacyLayout, stringFrom(raw.template), hasFilm);
   const photos = (Array.isArray(raw.photos) ? raw.photos : [])
     .map(normalizeWorkPhoto)
     .filter((photo): photo is WorkPhotoView => Boolean(photo));
@@ -597,7 +603,6 @@ export function normalizeProject(raw: UnknownRecord): ProjectView {
     || stringFrom(defaultPhotoRecord?._ref)
     || stringFrom(raw.defaultPhotoId))?.replace(/^drafts\./u, '');
   const defaultPhoto = photos.find((photo) => photo.id === defaultPhotoId) || photos[0];
-  const normalizedCover = normalizeCover(recordOrEmpty(raw.cover));
   const cover = template === 'photo' && defaultPhoto
     ? {...normalizedCover, poster: defaultPhoto.image, mediaType: 'still' as const, previewVideo: undefined}
     : normalizedCover;
@@ -620,9 +625,7 @@ export function normalizeProject(raw: UnknownRecord): ProjectView {
     photos,
     defaultPhotoId: defaultPhoto?.id,
     cover,
-    contentBlocks: (Array.isArray(raw.contentBlocks) ? raw.contentBlocks : [])
-      .map((block: UnknownRecord) => normalizeBlock(block, String(raw.title)))
-      .filter((block): block is ContentBlockView => Boolean(block)),
+    contentBlocks,
     credits: normalizeCredits(raw.credits),
     whatWeDid: Array.isArray(raw.whatWeDid)
       ? raw.whatWeDid.filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
@@ -830,7 +833,7 @@ export function normalizeSiteSettings(
     navigation: normalizeNavigation(raw.navigation),
     workIntroName: stringFrom(workPage?.introName) || 'New Work',
     headerDescriptor: stringFrom(raw.headerDescriptor) || 'film + photo\nproduction agency',
-    tickerWords: tickerWords(workPage?.tickerWords, ['Film + photo', 'In production', 'New work']),
+    tickerWords: tickerWords(workPage?.tickerWords, ['Film + photo', 'In production']),
     tickerCities: Array.isArray(workPage?.tickerCities) ? [...new Set(workPage.tickerCities.filter((city): city is string => typeof city === 'string' && ['sf', 'la', 'nyc'].includes(city)))] : ['sf', 'la', 'nyc'],
     btsHeading: stringFrom(workPage?.btsHeading) || 'Behind the scenes',
     btsSubtitle: typeof workPage?.btsSubtitle === 'string' ? workPage.btsSubtitle.trim() : '',

@@ -66,9 +66,20 @@ Final project titles, copy and metadata still deserve editorial review. Rights a
 
 ## Projects and assets
 
-Create a Project with the Photo, Video or Featured starter. Complete Project details, Work-page card, Project page, Credits, Approval & publishing and Search & sharing. Add supporting Assets with a Project reference and Project order. Choose **Approved for website** when the Project is ready, then Publish. Draft or incomplete Projects do not appear just because a page references them.
+Create a Project with the Video or Photo starter (see Project templates below). Complete Project details, Work-page card, Project page, Credits, Approval & publishing and Search & sharing. Add supporting Assets with a Project reference and Project order. Choose **Approved for website** when the Project is ready, then Publish. Draft or incomplete Projects do not appear just because a page references them.
 
 Every image, video or file has one Asset record with its description, caption and credit. Brand files may remain unlinked. Use Vimeo or YouTube for full films; small Sanity video uploads are for preview clips. Use meaningful image descriptions or an intentional decorative setting. Project page sections control authored supporting sequences.
+
+## Project templates
+
+Every Project page uses one of two templates. Choose it under **Project details → Page template**; each option shows a small preview.
+
+- **Video**: opens on the film (the Work-page card video), then a few stills, the short description and credits.
+- **Photo**: opens on a lead photograph, then the photographs form the page. The photo someone clicked in the gallery becomes the lead.
+
+There is no size or layout switch: image sizes follow each picture's shape. Pages show the opening image or film plus up to six more, then the credits and the next project. Extra media stays saved in the Project but is not shown. Keep the short description brief; credits appear exactly as entered.
+
+The old **Featured** template is retired. Projects that still use it show a notice. Until you choose, the website shows them as Video when the project has a film and as Photo when it does not.
 
 ## V3 placeholders — 20 October 2026
 

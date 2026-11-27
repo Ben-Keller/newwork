@@ -120,7 +120,8 @@ const isVideoBlock = (
 );
 
 const makeCoverHero = (project: ProjectView): ProjectMediaBlock => {
-  if (project.cover.mediaType === 'motion' && project.cover.previewVideo) {
+  // Photo pages always lead with a still; Video pages lead with the film.
+  if (project.template === 'video' && project.cover.mediaType === 'motion' && project.cover.previewVideo) {
     return {
       _key: `${project.slug}-cover-hero`,
       _type: 'shortLoop',
@@ -204,6 +205,46 @@ export const splitProjectContent = (
     heroCaptions,
     bodyBlocks: blocks.filter((_, index) => !duplicateIndexes.has(index) && !captionIndexes.has(index)),
   };
+};
+
+/** Project pages show the hero plus at most this many images or films. */
+export const PROJECT_BODY_MEDIA_LIMIT = 6;
+
+const mediaWeight = (block: ProjectMediaBlock): number => (
+  block._type === 'imagePair' || block._type === 'imageGrid' ? block.images.length : 1
+);
+
+/**
+ * Keep pages short: the first `limit` images or films after the hero, then
+ * credits and the next project. Grids are trimmed to the remaining budget, a
+ * pair that no longer fits is dropped, and captions follow their media.
+ * Text notes are kept; they are not media.
+ */
+export const capProjectMedia = (
+  blocks: ContentBlockView[],
+  limit = PROJECT_BODY_MEDIA_LIMIT,
+): ContentBlockView[] => {
+  let remaining = limit;
+  const kept = new Map<number, ContentBlockView>();
+  blocks.forEach((block, index) => {
+    if (!isProjectMediaBlock(block)) return;
+    const weight = mediaWeight(block);
+    if (weight <= remaining) {
+      kept.set(index, block);
+      remaining -= weight;
+    } else if (block._type === 'imageGrid' && remaining > 0) {
+      kept.set(index, {...block, images: block.images.slice(0, remaining)});
+      remaining = 0;
+    }
+  });
+  return blocks.flatMap((block, index) => {
+    if (isProjectMediaBlock(block)) return kept.has(index) ? [kept.get(index)!] : [];
+    if (block._type === 'caption') {
+      const target = captionTargetIndex(blocks, index);
+      return target === undefined || kept.has(target) ? [block] : [];
+    }
+    return [block];
+  });
 };
 
 /**
@@ -297,11 +338,7 @@ const defaultHeroTreatment = (variant: ProjectLayoutVariant): HeroTreatment => {
 
 export const resolveProjectPresentation = (project: ProjectView): ProjectPresentation => {
   const raw = project as unknown as Record<string, unknown>;
-  const layoutVariant: ProjectLayoutVariant = project.template === 'photo'
-    ? 'photoEssay'
-    : project.template === 'featured'
-      ? 'campaign'
-      : 'cinematic';
+  const layoutVariant: ProjectLayoutVariant = project.template === 'photo' ? 'photoEssay' : 'cinematic';
   const accentColor = hasText(raw.accentColor) && /^#[\da-f]{6}$/iu.test(raw.accentColor)
     ? raw.accentColor
     : undefined;

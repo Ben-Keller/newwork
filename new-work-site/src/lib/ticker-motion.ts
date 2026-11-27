@@ -1,8 +1,18 @@
 const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:+-/&.';
+const SCRAMBLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+/**
+ * ambient: the slow mechanical roll between board messages.
+ * interactive: a hover label. Each tile shuffles through a few random glyphs
+ *   before landing, so it reads as a board, not a text swap. Full width
+ *   settles in about 210ms.
+ * entrance: the same shuffle, cascading left to right from a blank board.
+ */
 const TIMINGS = {
-  ambient: { stepMs: 90, maxSteps: 14, staggerMs: 24, maxDelayMs: Infinity },
-  interactive: { stepMs: 90, maxSteps: 1, staggerMs: 1, maxDelayMs: 18 },
+  ambient: { stepMs: 90, maxSteps: 14, staggerMs: 24, maxDelayMs: Infinity, scramble: 0 },
+  interactive: { stepMs: 38, maxSteps: 4, staggerMs: 4, maxDelayMs: 60, scramble: 3 },
+  entrance: { stepMs: 40, maxSteps: 4, staggerMs: 16, maxDelayMs: Infinity, scramble: 3 },
 } as const;
+export type FlapPace = keyof typeof TIMINGS;
 
 /** Skip intermediate glyphs when fewer mechanical steps are needed. */
 export function flapSequence(from: string, to: string, maxSteps = 14): string[] {
@@ -14,6 +24,20 @@ export function flapSequence(from: string, to: string, maxSteps = 14): string[] 
   const steps = Math.min(distance, maxSteps);
   return [from, ...Array.from({ length: steps }, (_, i) =>
     i === steps - 1 ? to : ALPHABET[(start + Math.ceil(distance * (i + 1) / steps)) % ALPHABET.length]!)];
+}
+
+/** Shuffle through `count` random glyphs, never repeating a neighbour or the target. */
+export function scrambleSequence(from: string, to: string, count = 3, random = Math.random): string[] {
+  if (from === to) return [to];
+  const sequence = [from];
+  for (let i = 0; i < count; i++) {
+    let glyph = '';
+    do glyph = SCRAMBLE[Math.floor(random() * SCRAMBLE.length) % SCRAMBLE.length]!;
+    while ((glyph === sequence.at(-1) || glyph === to) && SCRAMBLE.length > 2);
+    sequence.push(glyph);
+  }
+  sequence.push(to);
+  return sequence;
 }
 
 export function createFlapMotion(ticker: HTMLElement) {
@@ -32,7 +56,7 @@ export function createFlapMotion(ticker: HTMLElement) {
     delete cell.element.dataset.flipping;
   };
   return {
-    render(target: string, animate: boolean, pace: keyof typeof TIMINGS = 'ambient') {
+    render(target: string, animate: boolean, pace: FlapPace = 'ambient') {
       cancel();
       if (!animate) {
         cells.forEach((cell, i) => settle(cell, target[i] || ' '));
@@ -40,13 +64,16 @@ export function createFlapMotion(ticker: HTMLElement) {
       }
       // A new hover replaces the in-flight target, using the currently visible
       // lower half. One shared RAF owns all cells; no queued timers survive it.
-      // Hover goes straight to the new glyph in one flap: at most 108ms.
       const timing = TIMINGS[pace];
       cells.forEach(cell => settle(cell, cell.bottom.textContent || ' '));
-      const moves = cells.map((cell, i) => ({
-        cell, delay: Math.min(i * timing.staggerMs, timing.maxDelayMs), step: -1,
-        sequence: flapSequence(cell.bottom.textContent || ' ', target[i] || ' ', timing.maxSteps),
-      }));
+      const moves = cells.map((cell, i) => {
+        const from = cell.bottom.textContent || ' ';
+        const to = target[i] || ' ';
+        return {
+          cell, delay: Math.min(i * timing.staggerMs, timing.maxDelayMs), step: -1,
+          sequence: timing.scramble ? scrambleSequence(from, to, timing.scramble) : flapSequence(from, to, timing.maxSteps),
+        };
+      });
       const started = performance.now();
       const tick = (now: number) => {
         let pending = false;
@@ -75,6 +102,11 @@ export function createFlapMotion(ticker: HTMLElement) {
         frame = pending ? requestAnimationFrame(tick) : 0;
       };
       frame = requestAnimationFrame(tick);
+    },
+    /** Blank every tile at once, ready for an entrance cascade. */
+    clear() {
+      cancel();
+      cells.forEach(cell => settle(cell, ' '));
     },
     dispose: cancel,
   };

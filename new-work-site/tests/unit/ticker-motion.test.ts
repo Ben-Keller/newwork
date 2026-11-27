@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {createFlapMotion, flapSequence} from '../../src/lib/ticker-motion';
+import {createFlapMotion, flapSequence, scrambleSequence} from '../../src/lib/ticker-motion';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
@@ -45,7 +45,36 @@ describe('bounded split-flap sequences', () => {
     expect(flapSequence('A', 'É')).toEqual(['A', 'É']);
   });
 
-  it('settles a full-width hover label within 110ms of the latest target without speeding up ambient messages', () => {
+  it('shuffles hover labels through a few random glyphs before landing', () => {
+    for (let run = 0; run < 200; run++) {
+      const steps = scrambleSequence('A', 'B', 3);
+      expect(steps).toHaveLength(5);
+      expect(steps[0]).toBe('A');
+      expect(steps.at(-1)).toBe('B');
+      steps.slice(1, -1).forEach((glyph, i) => {
+        expect(glyph).not.toBe('B');
+        expect(glyph).not.toBe(steps[i]);
+        expect(glyph).toMatch(/^[A-Z0-9]$/);
+      });
+    }
+    expect(scrambleSequence('C', 'C')).toEqual(['C']);
+    expect(scrambleSequence(' ', ' ')).toEqual([' ']);
+  });
+
+  it('cascades an entrance left to right from a blank board', () => {
+    const {advance, motion, visible} = motionHarness('HELLO');
+    motion.clear();
+    expect(visible()).toBe('     ');
+    motion.render('WORLD', true, 'entrance');
+    advance(170);
+    const midway = visible();
+    expect(midway[0]).toBe('W');
+    expect(midway[4]).not.toBe('D');
+    advance(400);
+    expect(visible()).toBe('WORLD');
+  });
+
+  it('settles a full-width hover label within 220ms of the latest target without speeding up ambient messages', () => {
     const {advance, cells, motion, visible, callbacks} = motionHarness(' '.repeat(20));
     const first = 'ABCDEFGHIJKLMNOPQRST';
     const latest = 'ZYXWVUTSRQPONMLKJIHG';
@@ -55,7 +84,9 @@ describe('bounded split-flap sequences', () => {
     expect(cells.some(cell => cell.dataset.flipping === 'true')).toBe(true);
     motion.render(latest, true, 'interactive');
     expect(callbacks.size).toBe(1);
-    advance(158);
+    advance(150);
+    expect(visible()).not.toBe(latest);
+    advance(272);
     expect(visible()).toBe(latest);
     expect(callbacks.size).toBe(0);
     expect(cells.every(cell => cell.dataset.flipping === undefined)).toBe(true);

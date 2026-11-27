@@ -3,13 +3,13 @@ import LogoIntro from './LogoIntro.astro';
 import SplitFlapTicker from './SplitFlapTicker.astro';
 import type { BrandAssetView, ProjectView, SiteSettingsView } from '../lib/types';
 interface Props { wordmark?: BrandAssetView; projects?: ProjectView[]; splash?: SiteSettingsView['splash']; words?: string[]; cities?: string[] }
-const { wordmark, projects, splash, words = ['Film + photo', 'In production', 'New work'], cities = ['sf', 'la', 'nyc'] } = Astro.props;
+const { wordmark, projects, splash, words = ['Film + photo', 'In production'], cities = ['sf', 'la', 'nyc'] } = Astro.props;
 ---
 <section class="home-identity" aria-label="New Work Agency" data-home-identity>
   <div class="home-identity__wordmark"><LogoIntro asset={wordmark} projects={projects} splash={splash} /></div>
   <div class="home-identity__dock" data-ticker-dock>
     <div class="home-departures" data-home-departures data-placement="docked" hidden>
-      <SplitFlapTicker words={words} cities={cities} label="Film and photo production. San Francisco, Los Angeles, New York." cells={20} clock size="var(--home-flap-height)" />
+      <SplitFlapTicker words={words} cities={cities} label="Film and photo production. San Francisco, Los Angeles, New York." cells={20} clock edge={4} size="var(--home-flap-height)" />
     </div>
   </div>
 </section>
@@ -27,6 +27,12 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production', 'N
 <style is:global>
   .home-departures { --home-flap-height: clamp(1.2rem, 1.7vw, 1.65rem); --home-board-inset: 24px; z-index: 55; pointer-events: none; color: #151513; width: max-content; max-width: calc(100vw - 2 * max(var(--home-board-inset), env(safe-area-inset-right))); }
   .home-departures[hidden] { display: none; }
+  /* Blank tiles fill the inset so the board runs off the right edge. */
+  .home-departures { --flap-edge: max(var(--home-board-inset), env(safe-area-inset-right)); }
+  /* Past the BTS pinboard the board slides off the edge, and back on the way up. */
+  .home-departures [data-flap-ticker] { transition: transform 420ms cubic-bezier(.22, 1, .36, 1); }
+  .home-departures[data-away='true'] [data-flap-ticker] { transform: translateX(calc(100% + var(--flap-edge) + 4px)); visibility: hidden; transition: transform 360ms cubic-bezier(.55, 0, .75, .2), visibility 0s linear 360ms; }
+  @media (prefers-reduced-motion: reduce) { .home-departures [data-flap-ticker] { transition: none; } }
   /* The board moves into body, outside the splash's content layers.
      Gate both boards in CSS so first paint, teardown and the frame before a
      scheduled position update cannot expose them over the splash. */
@@ -46,6 +52,9 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production', 'N
     const title = page?.querySelector<HTMLElement>('[data-logo-intro]');
     const gallery = document.querySelector<HTMLElement>('[data-work-gallery]');
     if (!dock || !board || !page || !title || !gallery) return;
+    const reel = document.querySelector<HTMLElement>('[data-reel-shell]');
+    const bts = document.querySelector<HTMLElement>('[data-bts]');
+    const contact = document.querySelector<HTMLElement>('[data-contact-callout]');
     const controller = new AbortController(); const { signal } = controller;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const touchViewport = matchMedia('(hover: none) and (pointer: coarse)');
@@ -55,9 +64,20 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production', 'N
     let entrance: Animation | null = null;
     let viewportWidth = innerWidth;
     let viewportHeight = innerHeight;
+    let shownLabel = '';
+    // Hover or focus names the client; otherwise the section under the board
+    // can name itself (the reel), and anywhere else the normal cycle runs.
     const setLabel = () => {
       const card = focused || hovered;
-      ticker.dispatchEvent(new CustomEvent('new-work:ticker-label', { detail: { label: card ? projectLabel(card.dataset.tickerClient) : '' } }));
+      let label = card ? projectLabel(card.dataset.tickerClient) : '';
+      if (!label && reel && !board.hidden && board.dataset.away !== 'true') {
+        const middle = board.getBoundingClientRect(); const bounds = reel.getBoundingClientRect();
+        const y = middle.top + middle.height / 2;
+        if (bounds.top < y && bounds.bottom > y) label = 'Reel';
+      }
+      if (label === shownLabel) return;
+      shownLabel = label;
+      ticker.dispatchEvent(new CustomEvent('new-work:ticker-label', { detail: { label } }));
     };
     const update = () => {
       frame = 0;
@@ -77,10 +97,14 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production', 'N
       }
       const bounds = gallery.getBoundingClientRect(); const anchor = dock.getBoundingClientRect();
       const start = Math.min(viewportHeight * .82, bounds.top + scrollY - 64);
-      const floating = bounds.top < start && bounds.bottom > viewportHeight * .52;
+      // The board floats from the gallery through the reel and pinboard, and
+      // leaves once the contact callout comes into view.
+      const away = contact ? contact.getBoundingClientRect().top < viewportHeight * .88 : bounds.bottom < viewportHeight * .52;
+      const floating = bounds.top < start && !away;
       const dockVisible = anchor.bottom > 0 && anchor.top < viewportHeight;
-      board.hidden = !active || (!floating && !dockVisible);
-      board.dataset.placement = floating ? 'floating' : 'docked';
+      board.hidden = !active || (!floating && !dockVisible && !away);
+      board.dataset.placement = floating || away ? 'floating' : 'docked';
+      board.dataset.away = String(away && !dockVisible);
       if (board.parentElement !== document.body) document.body.append(board);
       board.style.position = 'fixed';
       const height = board.offsetHeight;
@@ -89,23 +113,30 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production', 'N
       board.style.right = 'max(var(--home-board-inset), env(safe-area-inset-right))';
       board.style.top = '0';
       board.style.transform = `translate3d(0, ${boardPosition(dockY, scrollY, targetY, reduced.matches)}px, 0)`;
-      if (!board.hidden && !entered) {
+      if (!board.hidden && !entered && board.dataset.away !== 'true') {
         entered = true;
         if (!reduced.matches) {
-          // Reveal the casing in place. The outer board still owns its scroll
-          // position, so entering never adds a second movement or scales type.
+          // Glide in blank from the right edge, then cascade the tiles left to
+          // right. The outer board still owns the vertical scroll position.
+          const offset = Math.max(0, innerWidth - board.getBoundingClientRect().left);
           entrance = ticker.animate([
-            { opacity: 0, clipPath: 'inset(0 0 0 18%)' },
-            { opacity: 1, clipPath: 'inset(0 0 0 0%)' },
-          ], { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' });
+            { transform: `translateX(${offset}px)` },
+            { transform: 'translateX(0)' },
+          ], { duration: 460, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
           entrance.addEventListener('finish', () => { entrance = null; }, { once: true, signal });
+          ticker.dispatchEvent(new CustomEvent('new-work:ticker-entrance', { detail: { delay: 280 } }));
         }
       }
+      setLabel();
     };
     const requestUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
-    const cardAt = (target: EventTarget | null) => target instanceof Element ? target.closest<HTMLElement>('[data-project-card]') : null;
-    gallery.addEventListener('pointerover', event => { if (event.pointerType === 'touch') return; const card = cardAt(event.target); if (card !== hovered) { hovered = card; setLabel(); } }, { signal });
-    gallery.addEventListener('pointerleave', () => { hovered = null; setLabel(); }, { signal });
+    const labelled = '[data-project-card], [data-bts-frame]';
+    const cardAt = (target: EventTarget | null) => target instanceof Element ? target.closest<HTMLElement>(labelled) : null;
+    for (const area of [gallery, bts]) {
+      if (!area) continue;
+      area.addEventListener('pointerover', event => { if (event.pointerType === 'touch') return; const card = cardAt(event.target); if (card !== hovered) { hovered = card; setLabel(); } }, { signal });
+      area.addEventListener('pointerleave', () => { hovered = null; setLabel(); }, { signal });
+    }
     gallery.addEventListener('focusin', event => { focused = cardAt(event.target); setLabel(); }, { signal });
     gallery.addEventListener('focusout', event => { focused = cardAt(event.relatedTarget); setLabel(); }, { signal });
     window.addEventListener('scroll', requestUpdate, { passive: true, signal });
@@ -120,7 +151,7 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production', 'N
       controller.abort(); state.disconnect(); resize.disconnect(); if (frame) cancelAnimationFrame(frame);
       entrance?.cancel(); entrance = null;
       board.hidden = true;
-      dock.append(board); board.removeAttribute('style');
+      dock.append(board); board.removeAttribute('style'); delete board.dataset.away;
       disposeHome = () => {};
     };
   }

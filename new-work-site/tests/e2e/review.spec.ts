@@ -91,7 +91,7 @@ test('first gallery row stays fully painted during upward column momentum', asyn
   }
 });
 
-test('ticker floats, follows rapid hover and keyboard focus, clears and hides past the gallery', async ({ page, isMobile }) => {
+test('ticker floats, follows rapid hover and keyboard focus, clears, names the reel and pinboard photos, and leaves at the contact callout', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Touch uses visible labels instead of a floating overlay.');
   await openHome(page);
   const board = page.locator('[data-home-departures]'); const ticker = board.locator('[data-flap-ticker]');
@@ -104,7 +104,18 @@ test('ticker floats, follows rapid hover and keyboard focus, clears and hides pa
   expect(await ticker.getAttribute('data-ticker-text')).toBe((await cards.nth(1).getAttribute('data-ticker-client')) || 'Client pending');
   await page.locator('[data-site-header] a').first().focus(); await page.mouse.move(5,5);
   await expect(ticker).toHaveAttribute('data-ticker-text', idle!);
-  await page.locator('[data-bts]').scrollIntoViewIfNeeded(); await expect(board).toBeHidden();
+  const reel = page.locator('[data-reel-shell]');
+  if (await reel.count()) {
+    await reel.evaluate(el => { const box = el.getBoundingClientRect(); scrollBy(0, box.top + box.height / 2 - innerHeight / 2); });
+    await expect(ticker).toHaveAttribute('data-ticker-text', 'Reel');
+  }
+  const frame = page.locator('[data-bts-frame]').nth(1);
+  await frame.scrollIntoViewIfNeeded(); await expect(board).toBeVisible();
+  await frame.hover();
+  await expect(ticker).toHaveAttribute('data-ticker-text', (await frame.getAttribute('data-ticker-client')) || 'Client pending');
+  await page.mouse.move(5,5);
+  await page.locator('[data-contact-callout]').scrollIntoViewIfNeeded();
+  await expect(board).toHaveAttribute('data-away', 'true'); await expect(ticker).toBeHidden();
   await page.evaluate(() => scrollTo(0,0)); await expect(board).toHaveAttribute('data-placement', 'docked'); await expect(board).toBeVisible();
 });
 
@@ -118,8 +129,8 @@ test('ticker cycles standalone city clocks and agency messages with independent 
   await expect(home).toBeVisible();
   await expect(home).toBeInViewport();
   await expect(home).toHaveAttribute('data-ticker-text', 'Film + photo');
-  for (const value of ['San Francisco 12:59', 'In production', 'Los Angeles 12:59', 'New work', 'New York 15:59', 'Film + photo']) {
-    await page.clock.fastForward(5100);
+  for (const value of ['San Francisco 12:59', 'In production', 'Los Angeles 12:59', 'New York 15:59', 'Film + photo']) {
+    await page.clock.fastForward(3100);
     await expect(home).toHaveAttribute('data-ticker-text', value);
     await expect.poll(() => home.locator('[data-flap-glyph]').allTextContents().then(glyphs => glyphs.join('').trim())).toBe(value.toUpperCase());
   }

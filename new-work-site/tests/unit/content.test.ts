@@ -710,7 +710,7 @@ describe('project adjacency', () => {
 describe('Oliver CMS controls', () => {
   it('keeps the selected defaults and accepts client edits without restoring retired layouts', () => {
     const defaults = normalizeSiteSettings({}, 'production');
-    expect(defaults.tickerWords).toEqual(['Film + photo', 'In production', 'New work']);
+    expect(defaults.tickerWords).toEqual(['Film + photo', 'In production']);
     expect(defaults.tickerCities).toEqual(['sf','la','nyc']);
     expect(defaults.footer.tickerWords).toEqual(['Arriving','In transit','Departing','Early']);
     const settings = normalizeSiteSettings({
@@ -733,7 +733,7 @@ describe('Oliver CMS controls', () => {
   it('rejects unknown city keys and safely falls back from empty ticker copy', () => {
     const settings = normalizeSiteSettings({workPage: {tickerCities: ['nyc','bad','nyc','sf'], tickerWords: ['', null]}, footer: {tickerWords: []}}, 'production');
     expect(settings.tickerCities).toEqual(['nyc','sf']);
-    expect(settings.tickerWords).toHaveLength(3);
+    expect(settings.tickerWords).toHaveLength(2);
     expect(settings.footer.tickerWords).toHaveLength(4);
   });
 });

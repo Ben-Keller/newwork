@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test';
 
-test('the board fades into place once per splash exit without replaying on ordinary scroll', async ({ page, isMobile }) => {
+test('the board glides in from the edge once per splash exit without replaying on ordinary scroll', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await expect(page.locator('[data-logo-work-page]')).toHaveAttribute('data-logo-page-ready', 'true');
   await page.evaluate(() => {
     const board = document.querySelector<HTMLElement>('[data-home-departures]')!;
     const ticker = board.querySelector<HTMLElement>('[data-flap-ticker]')!;
-    const samples: {opacity: number; transform: string; clip: string}[] = [];
+    const samples: {opacity: number; x: number}[] = [];
     Object.assign(window, { boardEntranceSamples: samples });
     const until = performance.now() + 2200;
     const capture = () => {
       if (!board.hidden && getComputedStyle(board).display !== 'none') {
         const style = getComputedStyle(ticker);
-        samples.push({opacity: Number(style.opacity), transform: style.transform, clip: style.clipPath});
+        samples.push({opacity: Number(style.opacity), x: style.transform === 'none' ? 0 : new DOMMatrix(style.transform).m41});
       }
     };
     // Capture the actual reveal before the first painted frame. WebKit may
@@ -42,18 +42,25 @@ test('the board fades into place once per splash exit without replaying on ordin
   await expect(page.locator('[data-logo-intro]')).toHaveAttribute('data-title-motion', 'settled');
   await expect(board).toBeVisible();
   await expect(ticker).toHaveCSS('opacity', '1');
-  const samples = await page.evaluate(() => Reflect.get(window, 'boardEntranceSamples') as {opacity: number; transform: string; clip: string}[]);
+  const samples = await page.evaluate(() => Reflect.get(window, 'boardEntranceSamples') as {opacity: number; x: number}[]);
   expect(samples.length).toBeGreaterThan(5);
-  expect(samples[0]!.opacity).toBeLessThan(.2);
-  expect(samples.some(sample => sample.opacity > .1 && sample.opacity < .9)).toBe(true);
-  expect(samples.every(sample => sample.transform === 'none')).toBe(true);
-  expect(samples.some(sample => sample.clip.startsWith('inset'))).toBe(true);
+  // It starts off the right edge and glides horizontally into place.
+  const offsets = samples.map(sample => sample.x);
+  expect(offsets[0]).toBeGreaterThan(100);
+  expect(offsets.some(offset => offset > 1 && offset < offsets[0]! - 1)).toBe(true);
+  await expect.poll(() => ticker.evaluate(element => getComputedStyle(element).transform)).toBe('none');
+  expect(samples.every(sample => sample.opacity === 1)).toBe(true);
+  // It stays over the pinboard, then slides away at the contact callout.
   await page.locator('[data-bts]').scrollIntoViewIfNeeded();
-  await expect(board).toBeHidden();
+  await expect(board).toBeVisible();
+  await page.locator('[data-contact-callout]').scrollIntoViewIfNeeded();
+  await expect(board).toHaveAttribute('data-away', 'true');
+  await expect(ticker).toBeHidden();
   await page.evaluate(() => scrollTo(0, 0));
   await expect(board).toBeVisible();
   await expect(ticker).toHaveCSS('opacity', '1');
-  expect(await ticker.evaluate(element => element.getAnimations().length)).toBe(0);
+  // The slide back from the contact section is a CSS transition; the entrance never replays.
+  expect(await ticker.evaluate(element => element.getAnimations().filter(animation => !(animation instanceof CSSTransition)).length)).toBe(0);
 });
 
 test('reduced motion shows the board immediately with no entrance animation', async ({ page }) => {

@@ -38,7 +38,7 @@ const imageSizes = (wide: boolean) => wide
     <header class="bts__header"><h2 id="bts-heading">{outline ? <><span class="bts__outline">{outline[1]}</span>{outline[2]}</> : heading}</h2>{subtitle && <span aria-hidden="true">{subtitle}</span>}</header>
     <div class="bts__board" style={`--pinboard-surface: url("${withBase('/media/bts-pinboard/board.webp')}")`}>
       {board.map(entry => entry.kind === 'photo' ? (
-        <div class="bts__frame" style={`--board-span:${entry.pose.span};--board-ratio:${entry.pose.ratio};--board-angle:${entry.pose.angle}deg;--board-offset:${entry.pose.offset}px`}>
+        <div class="bts__frame" data-bts-frame data-ticker-client={entry.item.client || undefined} style={`--board-span:${entry.pose.span};--board-ratio:${entry.pose.ratio};--board-angle:${entry.pose.angle}deg;--board-offset:${entry.pose.offset}px`}>
           <ResponsiveImage image={entry.item.image} sizes={imageSizes(entry.pose.span === 2)} />
           {showCaptions && <span class="bts__caption">{showNumbers && <span class="bts__number">{String(entry.index + 1).padStart(2, '0')}</span>}<span class="bts__label">{entry.item.caption || entry.item.project}</span></span>}
         </div>

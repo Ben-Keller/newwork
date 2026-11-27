@@ -11,6 +11,7 @@ import {
 import {rightsApprovalFieldsFor} from '../objects/rightsFields'
 import {hiddenAllFieldsGroup, hideResolvedReviewField} from '../clientGroups'
 import {SANITY_API_VERSION} from '../../sanity.constants'
+import {PROJECT_TEMPLATES, ProjectTemplateInput} from '../../components/ProjectTemplateInput'
 
 async function isUniqueSlug(slug: string | undefined, context: ValidationContext): Promise<boolean> {
   if (!slug) return true
@@ -150,14 +151,16 @@ export const work = defineType({
       title: 'Page template',
       type: 'string',
       group: 'overview',
-      description: 'Presentation style only. Every image, video, or file remains a flat Asset linked to this Project.',
-      options: {list: [
-        {title: 'Photo', value: 'photo'},
-        {title: 'Video', value: 'video'},
-        {title: 'Featured', value: 'featured'},
-      ], layout: 'radio'},
+      description: 'Video opens on the film; Photo opens on a lead photograph. Presentation only: every image, video or file stays a linked Asset.',
+      options: {list: PROJECT_TEMPLATES.map(({title, value}) => ({title, value})), layout: 'radio'},
+      components: {input: ProjectTemplateInput},
       initialValue: 'video',
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => [
+        Rule.required(),
+        Rule.custom((value) => value === 'featured'
+          ? 'Featured is retired. Choose Video or Photo; until then the website picks one from the project media.'
+          : true).warning(),
+      ],
     }),
     defineField({name: 'role', title: 'Role', type: 'string', group: 'overview', validation: (Rule) => Rule.max(120)}),
     defineField({

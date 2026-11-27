@@ -1,11 +1,11 @@
 ---
 import type { ContentMode, ProjectView } from '../../lib/types';
 import {
+  capProjectMedia,
   renderableProjectBlocks,
   resolveProjectPresentation,
   splitProjectContent,
 } from '../../lib/project-layout';
-import CampaignProject from './CampaignProject.astro';
 import CinematicProject from './CinematicProject.astro';
 import PhotoEssayProject from './PhotoEssayProject.astro';
 import '../../styles/project-templates.css';
@@ -22,10 +22,10 @@ const { project, mode, previous, next, routeTransitionId } = Astro.props;
 const presentation = resolveProjectPresentation(project);
 const blocks = renderableProjectBlocks(project.contentBlocks);
 const { heroBlock, heroCaptions, bodyBlocks } = splitProjectContent(project, blocks);
+// Two templates. Legacy Featured records are mapped when content is read.
 const templates = {
   photo: PhotoEssayProject,
   video: CinematicProject,
-  featured: CampaignProject,
 };
 const Template = templates[project.template];
 ---
@@ -35,7 +35,7 @@ const Template = templates[project.template];
   mode={mode}
   heroBlock={heroBlock}
   heroCaptions={heroCaptions}
-  blocks={bodyBlocks}
+  blocks={capProjectMedia(bodyBlocks)}
   presentation={presentation}
   routeTransitionId={routeTransitionId}
   previous={previous}

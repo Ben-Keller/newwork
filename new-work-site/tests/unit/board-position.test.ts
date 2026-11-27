@@ -22,7 +22,7 @@ describe('board scroll position', () => {
     const position = (scroll: number) => boardPosition(700 - scroll, scroll, 400);
     expect(position(100)).toBe(600);
     // No velocity jump when the easing begins, and no snap at the midpoint.
-    expect(position(204) - position(204.01)).toBeCloseTo(.01, 4);
+    expect(position(252) - position(252.01)).toBeCloseTo(.01, 4);
     expect(position(299.99) - position(300)).toBeLessThan(.0001);
     const samples = Array.from({length: 401}, (_, scroll) => position(scroll));
     expect(samples.toReversed()).toEqual(Array.from({length: 401}, (_, i) => position(400 - i)));
