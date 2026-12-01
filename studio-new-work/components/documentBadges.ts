@@ -7,6 +7,13 @@ type BadgeDocument = {
   _type?: string
   editorialStatus?: string
   doNotPublishWithoutExplicitApproval?: boolean
+  unlisted?: boolean
+}
+
+export const hiddenPageBadge: DocumentBadgeComponent = ({draft, published}) => {
+  const document = (draft || published) as BadgeDocument | null
+  if (document?._type !== 'work' || document.unlisted !== true) return null
+  return {label: 'Hidden page', title: 'Shared by link only; not listed on the website', color: 'warning'}
 }
 
 export const workflowBadge: DocumentBadgeComponent = ({draft, published}) => {

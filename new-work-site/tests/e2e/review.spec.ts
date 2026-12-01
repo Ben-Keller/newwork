@@ -259,10 +259,12 @@ test('exact vector marks, header descriptor and footer travel board replace the 
 });
 
 
-test('Contact contains long email and multiline location content without overflow', async ({ page }) => {
+test('Contact contains a long email without overflow, and a clearly boxed brief field', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 }); await page.goto('/contact');
   await page.locator('.contact-email > span').first().evaluate(el => { el.textContent = 'production-and-partnerships@averylongagencydomain.example'; });
-  await page.locator('.contact-location').evaluate(el => { el.textContent = 'New Work Agency\n123 Example Street, Suite 456\nSan Francisco, California 94103'; });
+  await expect(page.locator('.contact-content .eyebrow, .contact-location, .social-list')).toHaveCount(0);
+  const brief = await page.locator('textarea[name="message"]').evaluate(el => getComputedStyle(el).borderTopWidth);
+  expect(brief).toBe('1px');
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 });
 

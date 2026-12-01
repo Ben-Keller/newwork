@@ -37,6 +37,8 @@ export interface VideoView {
   externalUrl?: string;
   provider?: 'vimeo' | 'youtube';
   providerId?: string;
+  /** Privacy hash for unlisted Vimeo videos. */
+  providerHash?: string;
   width?: number;
   height?: number;
   aspectRatio?: string;
@@ -204,6 +206,8 @@ export interface ProjectView {
   contentBlocks: ContentBlockView[];
   credits: Credit[];
   whatWeDid: string[];
+  /** Hidden page: reachable by link only, noindex, never listed. */
+  unlisted?: boolean;
   featuredOnHome: boolean;
   homeOrder: number;
   homeCardSize: HomeCardSize;
@@ -399,6 +403,8 @@ export interface SiteContent {
   mode: ContentMode;
   settings: SiteSettingsView;
   projects: ProjectView[];
+  /** Hidden pages: built at /work/<slug> for sharing, listed nowhere. */
+  hiddenProjects: ProjectView[];
   galleryEntries: WorkGalleryEntryView[];
   notes: NoteView[];
 }

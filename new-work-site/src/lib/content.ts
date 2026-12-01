@@ -314,6 +314,7 @@ function normalizeVideo(raw: UnknownRecord, projectTitle: string): VideoView {
     externalUrl: watch?.href,
     provider,
     providerId: typeof providerId === 'string' ? providerId : undefined,
+    providerHash: provider === 'vimeo' && watch?.provider === 'vimeo' && watch.providerId === vimeoId ? watch.providerHash : undefined,
     width: Number(raw.width) || undefined,
     height: Number(raw.height) || undefined,
     aspectRatio: normalizeAspectRatio(raw.aspectRatio),
@@ -631,6 +632,7 @@ export function normalizeProject(raw: UnknownRecord): ProjectView {
       ? raw.whatWeDid.filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
       : [],
     featuredOnHome: Boolean(raw.featuredOnHome),
+    unlisted: raw.unlisted === true,
     homeOrder: Number.isFinite(Number(raw.homeOrder))
       ? Number(raw.homeOrder)
       : Number.MAX_SAFE_INTEGER,
@@ -940,12 +942,26 @@ export function getFixtureProjects(): ProjectView[] {
   return sortProjects(fixtureProjectRecords.map(normalizeProject));
 }
 
+/**
+ * Hidden pages are built for sharing by link but never listed, featured or
+ * indexed, even when a gallery placement still points at them.
+ */
+export function splitHiddenProjects(projects: ProjectView[]): { listed: ProjectView[]; hidden: ProjectView[] } {
+  return {
+    listed: projects.filter((project) => !project.unlisted),
+    hidden: projects
+      .filter((project) => project.unlisted)
+      .map((project) => ({ ...project, featuredOnHome: false, seo: { ...project.seo, noIndex: true } })),
+  };
+}
+
 function prototypeContent(): SiteContent {
   const projects = sortProjects([...getFixtureProjects(), michaelPhotoWork]);
   return {
     mode: 'prototype',
     settings: normalizeSiteSettings(fixtureSiteSettings, 'prototype'),
     projects,
+    hiddenProjects: [],
     galleryEntries: buildPrototypeWorkGallery(projects, michaelPhotoWork.id),
     notes: [],
   };
@@ -1007,10 +1023,10 @@ async function sanityContent(mode: 'preview' | 'production'): Promise<SiteConten
     const eligibleProjects = mode === 'production'
       ? parsed.projects.filter((project) => isProductionEligible(project))
       : parsed.projects;
-    const projects = applyWorkGallery(
+    const { listed, hidden: hiddenProjects } = splitHiddenProjects(
       preferUnifiedWorkDocuments(eligibleProjects).map(normalizeProject),
-      settings.workGallery,
     );
+    const projects = applyWorkGallery(listed, settings.workGallery);
     if (mode === 'production' && (projects.length === 0 || !projects.some((project) => project.featuredOnHome))) {
       throw new Error('Production requires at least one approved project featured on the home page.');
     }
@@ -1022,7 +1038,7 @@ async function sanityContent(mode: 'preview' | 'production'): Promise<SiteConten
       projects.filter((project) => mode !== 'production' || project.featuredOnHome),
       settings.workGallery,
     );
-    return { mode, settings, projects, galleryEntries, notes };
+    return { mode, settings, projects, hiddenProjects, galleryEntries, notes };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Sanity ${mode} content could not be loaded; fixture fallback is disabled. ${message}`);

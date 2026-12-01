@@ -474,6 +474,7 @@ const PROJECT_DETAIL_FIELDS = `
   credits[]{_key, label, value, richValue, url},
   whatWeDid,
   featuredOnHome,
+  unlisted,
   homeOrder,
   homeCardSize,
   homeColumn,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getFixtureProjects } from '../../src/lib/content';
+import { getFixtureProjects, splitHiddenProjects } from '../../src/lib/content';
 import { inferredWorkTemplate } from '../../src/lib/content/normalization';
+import { parseApprovedWatchUrl } from '../../shared/content-policy';
 import {
   capProjectMedia,
   renderableProjectBlocks,
@@ -198,5 +199,25 @@ describe('project page length', () => {
     expect(media(capped)).toBe(6);
     const short = [image('x'), image('y')];
     expect(capProjectMedia(short)).toEqual(short);
+  });
+});
+
+describe('hidden project pages', () => {
+  it('keeps hidden projects out of every list and marks them noindex', () => {
+    const [a, b, c] = getFixtureProjects();
+    const hiddenSource = { ...b!, unlisted: true, featuredOnHome: true, seo: { metaTitle: 'Shared cut' } };
+    const { listed, hidden } = splitHiddenProjects([a!, hiddenSource, c!]);
+    expect(listed.map((project) => project.slug)).toEqual([a!.slug, c!.slug]);
+    expect(hidden).toHaveLength(1);
+    expect(hidden[0]).toMatchObject({ slug: b!.slug, featuredOnHome: false, seo: { metaTitle: 'Shared cut', noIndex: true } });
+  });
+});
+
+describe('unlisted Vimeo links', () => {
+  it('keeps the privacy hash from page and player URLs', () => {
+    expect(parseApprovedWatchUrl('https://vimeo.com/1220485701/2a33428db4')).toMatchObject({ provider: 'vimeo', providerId: '1220485701', providerHash: '2a33428db4' });
+    expect(parseApprovedWatchUrl('https://player.vimeo.com/video/1220485701?h=2a33428db4')).toMatchObject({ providerId: '1220485701', providerHash: '2a33428db4' });
+    expect(parseApprovedWatchUrl('https://vimeo.com/572637913')).not.toHaveProperty('providerHash');
+    expect(parseApprovedWatchUrl('https://vimeo.com/572637913/not-a-hash!')?.providerHash).toBeUndefined();
   });
 });

@@ -28,7 +28,7 @@ export const contactPage = defineType({
       description: 'Public inbox linked from Contact. The current placeholder may stay until your real inbox is ready.',
       validation: (Rule) => [Rule.required().email(), Rule.custom((value) => value?.endsWith('@lorem.ipsum') ? 'Replace this placeholder when your public inbox is ready.' : true).warning()],
     }),
-    defineField({name: 'location', title: 'Location or public address', type: 'text', rows: 3, group: 'content', description: 'Optional. Enter a city or approved public address, using line breaks as needed. Clear it to hide Location.', validation: (Rule) => Rule.max(240)}),
+    defineField({name: 'location', title: 'Location or public address', type: 'text', rows: 3, group: 'content', description: 'Not shown on the Contact page at present. Kept for later use.', validation: (Rule) => Rule.max(240)}),
     defineField({
       name: 'formspreeEndpoint',
       title: 'Formspree form endpoint',
@@ -42,7 +42,7 @@ export const contactPage = defineType({
     defineField({
       name: 'socialLinks',
       title: 'Social links',
-      description: 'Replace each placeholder label and URL, or remove links you do not want to show.',
+      description: 'Not shown on the Contact page at present. Real profile URLs still help search engines connect New Work to its accounts; remove placeholders.',
       type: 'array',
       group: 'content',
       of: [defineArrayMember({type: 'socialLink'})],

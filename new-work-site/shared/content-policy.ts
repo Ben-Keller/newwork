@@ -63,6 +63,8 @@ export function parseApprovedWatchUrl(value: unknown): {
   href: string;
   provider: 'vimeo' | 'youtube';
   providerId: string;
+  /** Unlisted Vimeo videos need their privacy hash to play when embedded. */
+  providerHash?: string;
 } | undefined {
   const url = parsedHttpsUrl(value);
   if (!url) return undefined;
@@ -73,8 +75,11 @@ export function parseApprovedWatchUrl(value: unknown): {
     const candidate = hostMatches(host, ['player.vimeo.com']) && segments[0] === 'video'
       ? segments[1]
       : segments[0];
+    const player = hostMatches(host, ['player.vimeo.com']);
+    const hash = player ? url.searchParams.get('h') : segments[1];
+    const providerHash = hash && /^[0-9a-f]{6,20}$/iu.test(hash) ? hash.toLowerCase() : undefined;
     return candidate && VIMEO_ID_PATTERN.test(candidate)
-      ? { href: url.href, provider: 'vimeo', providerId: candidate }
+      ? { href: url.href, provider: 'vimeo', providerId: candidate, ...(providerHash ? { providerHash } : {}) }
       : undefined;
   }
 

@@ -162,6 +162,14 @@ export const work = defineType({
           : true).warning(),
       ],
     }),
+    defineField({
+      name: 'unlisted',
+      title: 'Hidden page',
+      type: 'boolean',
+      group: 'overview',
+      initialValue: false,
+      description: 'On: the page is published at /work/<URL slug> for sharing by link, but it is left off the homepage gallery, next/previous project links and search engines. Still needs Approved for website and Publish.',
+    }),
     defineField({name: 'role', title: 'Role', type: 'string', group: 'overview', validation: (Rule) => Rule.max(120)}),
     defineField({
       name: 'contributors',

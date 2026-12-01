@@ -15,7 +15,10 @@ interface Props {
 
 const { work, content, selectedAssetId } = Astro.props;
 const project = selectWorkAsset(work, selectedAssetId);
-const { previous, next } = adjacentProjects(content.projects, work.slug);
+// A hidden page has no place in the order; it points on to the first listed project.
+const { previous, next } = work.unlisted
+  ? { previous: undefined, next: content.projects[0] }
+  : adjacentProjects(content.projects, work.slug);
 const presentation = resolveProjectPresentation(project);
 const description = project.seo?.metaDescription || project.shortDescription;
 const selectedAsset = work.assets.find((asset) => asset.id === selectedAssetId);

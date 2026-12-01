@@ -5,7 +5,7 @@ import type { ProjectView, SiteContent } from '../../../lib/types';
 
 export async function getStaticPaths() {
   const content = await getSiteContent();
-  return content.projects.flatMap((work) => {
+  return [...content.projects, ...content.hiddenProjects].flatMap((work) => {
     const assetRoutes = work.assets.map((asset) => ({
       params: {slug: work.slug, asset: asset.slug},
       props: {work, selectedAssetId: asset.id, content},

@@ -6,7 +6,6 @@ interface Props { settings: SiteSettingsView }
 const { settings } = Astro.props;
 ---
 <section class="utility-content contact-content" aria-labelledby="contact-heading">
-  <p class="eyebrow" data-motion-reveal="fade">{settings.workIntroName}</p>
   <h1 id="contact-heading" data-motion-split="words">{settings.contactHeading}</h1>
   {settings.contactIntroduction ? (
     <RichText value={settings.contactIntroduction} class="contact-introduction" />
@@ -22,10 +21,6 @@ const { settings } = Astro.props;
           </a>
         </div>
       ) : null}
-      <div class="contact-details-grid">
-        {settings.location ? <div><h2>Location</h2><p class="contact-location">{settings.location}</p></div> : null}
-        {settings.socialLinks.length ? <div><h2>Elsewhere</h2><ul class="social-list">{settings.socialLinks.map((item) => <li><a href={item.url} rel="noreferrer">{item.label} ↗</a></li>)}</ul></div> : null}
-      </div>
     </aside>
   </div>
 </section>
@@ -35,12 +30,7 @@ const { settings } = Astro.props;
   .contact-direct { min-width: 0; border-top: 1px solid var(--color-rule); padding-top: 1.2rem; }
   .contact-direct__heading { font: 600 .7rem/1.4 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
   .contact-direct .contact-email { border-top: 0; padding-block: .85rem 1.5rem; font-size: clamp(1.25rem, 2.4vw, 2.1rem); }
-  .contact-direct .contact-details-grid { gap: 2rem; grid-template-columns: 1fr; }
   @media (max-width: 767px) {
     .contact-layout { grid-template-columns: 1fr; gap: 3.5rem; }
-    .contact-direct .contact-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 360px) {
-    .contact-direct .contact-details-grid { grid-template-columns: 1fr; }
   }
 </style>

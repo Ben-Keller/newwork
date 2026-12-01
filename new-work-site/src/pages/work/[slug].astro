@@ -5,7 +5,8 @@ import type { ProjectView, SiteContent } from '../../lib/types';
 
 export async function getStaticPaths() {
   const content = await getSiteContent();
-  return content.projects.map((project) => ({ params: { slug: project.slug }, props: { project, content } }));
+  // Hidden pages are built too, so they can be shared by link.
+  return [...content.projects, ...content.hiddenProjects].map((project) => ({ params: { slug: project.slug }, props: { project, content } }));
 }
 
 interface Props { project: ProjectView; content: SiteContent }

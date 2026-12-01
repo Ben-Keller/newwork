@@ -4387,6 +4387,13 @@
         },
         "optional": false
       },
+      "unlisted": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
       "role": {
         "type": "objectAttribute",
         "value": {

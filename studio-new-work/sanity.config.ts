@@ -2,7 +2,7 @@ import {defineConfig} from 'sanity'
 import {presentationTool} from 'sanity/presentation'
 import {structureTool} from 'sanity/structure'
 import {NewWorkIcon} from './components/NewWorkIcon'
-import {workflowBadge} from './components/documentBadges'
+import {hiddenPageBadge, workflowBadge} from './components/documentBadges'
 import {schemaTypes} from './schemaTypes'
 import {presentationResolve} from './presentation'
 import {structure} from './structure'
@@ -124,7 +124,7 @@ export default defineConfig({
         ? previous.filter((action) => !['delete', 'duplicate'].includes(action.action ?? ''))
         : previous,
     badges: (previous, context) => {
-      if (context.schemaType === 'work') return [workflowBadge, ...previous]
+      if (context.schemaType === 'work') return [workflowBadge, hiddenPageBadge, ...previous]
       return previous
     },
   },

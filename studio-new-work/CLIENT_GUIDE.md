@@ -8,8 +8,7 @@ Open [New Work Studio](https://new-work.sanity.studio/) and choose **Website con
 | Homepage reel | Work page → Homepage reel preview → Vimeo reel URL (or Poster and Desktop source); enable the preview |
 | Public email | Contact page → Contact details → Contact email |
 | Enable website enquiries | Contact page → Enquiry form → Formspree form endpoint |
-| City or multiline address | Contact page → Contact details → Location or public address |
-| Social destinations | Contact page → Contact details → Social links; change the label and URL or remove an entry |
+| Social profiles (search only, not shown) | Contact page → Contact details → Social links |
 | Homepage tiles | Work page → Front gallery; select and order placements; set Gallery tiles shown (default 16, range 1–40) |
 | Keep unused placements | Work page → Front gallery → Reserve gallery assets; these do not appear on the site |
 | Homepage train-board messages | Work page → Homepage ticker → Ticker messages |
@@ -23,7 +22,7 @@ Open [New Work Studio](https://new-work.sanity.studio/) and choose **Website con
 | Horizontal, stacked and compact logos | Brand & navigation → Brand; each placement has its own field |
 | Header “film + photo…” wording | Brand & navigation → Brand → Header description |
 
-Contact placeholders are intentionally retained. Replace them whenever the real details are ready; no code change is needed. Clear the address to hide Location. Remove all social entries to hide Elsewhere. The email should be a valid public inbox. Placeholder email warnings are reminders and do not prevent publishing.
+Contact placeholders are intentionally retained. Replace them whenever the real details are ready; no code change is needed. The Contact page shows the form and email only; Location and social links are kept but not displayed. The email should be a valid public inbox. Placeholder email warnings are reminders and do not prevent publishing.
 
 The Contact form asks for a project brief, name and email. It sends directly through Formspree when a valid **Contact page → Enquiry form → Formspree form endpoint** is published. Without an endpoint, it stays in **Copy enquiry** mode and clearly says nothing has been sent. The public Contact email is a separate setting and remains available as an alternative.
 
@@ -80,6 +79,10 @@ Every Project page uses one of two templates. Choose it under **Project details 
 There is no size or layout switch: image sizes follow each picture's shape. Pages show the opening image or film plus up to six more, then the credits and the next project. Extra media stays saved in the Project but is not shown. Keep the short description brief; credits appear exactly as entered.
 
 The old **Featured** template is retired. Projects that still use it show a notice. Until you choose, the website shows them as Video when the project has a film and as Photo when it does not.
+
+## Hidden pages for sharing
+
+To share a project without showing it on the homepage, turn on **Project details → Hidden page**, choose **Approved for website** and Publish. The page goes live at the website address plus `/work/` and the URL slug (for example `/work/silver-peak-auto-body`) after the next update. It is left off the homepage gallery, next/previous project links and search engines, and its own page points on to the first listed project. Turn it off to list the project normally. Full films can use unlisted Vimeo links (`vimeo.com/123456789/abcdef1234`); the privacy part is kept so the film plays.
 
 ## V3 placeholders — 20 October 2026
 

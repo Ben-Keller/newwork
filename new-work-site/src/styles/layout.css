@@ -23,18 +23,13 @@
 .contact-page .contact-email { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 100%; padding: 1.4rem 0; border-block: 1px solid var(--color-rule); font-size: clamp(1.25rem,3.4vw,3rem); line-height: 1.2; letter-spacing: -.04em; }
 .contact-page .contact-email > span:first-child { overflow-wrap: anywhere; }
 .contact-page .contact-email__arrow { font-size: .8em; flex-shrink: 0; }
-.contact-page .contact-details-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; padding-top: 2rem; }
-.contact-page .contact-details-grid h2 { font-family: var(--font-body); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .8rem; }
-.contact-page .contact-location { white-space: pre-line; font-size: 1rem; line-height: 1.5; }
-.contact-page .social-list { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 0; font-size: 1rem; }
 .contact-page .contact-introduction { max-width: 42rem; font-size: 1.2rem; line-height: 1.5; margin-bottom: 1.5rem; }
 @media (hover: hover) and (pointer: fine) and (min-width: 1000px) { .home-page .project-card__label--overlay { visibility: hidden; } }
 @media (hover: none) { .project-card__label--overlay { opacity: 1; transform: none; } .project-card__label-mask > span { transform: none; } }
 @media (max-width: 767px) {
   .site-header__descriptor { font-size: .625rem; margin-right: .75rem; }
-  .contact-page .contact-details-grid { gap: 1.5rem; }
 }
-@media (max-width: 360px) { .site-header__descriptor { max-width: 85px; } .contact-page .contact-details-grid { grid-template-columns: 1fr; } }
+@media (max-width: 360px) { .site-header__descriptor { max-width: 85px; } }
 @media (prefers-reduced-motion: reduce) { .home-identity { transition: none !important; } }
 .work-index { --gallery-outer-bleed: 0px; --gallery-vertical-bleed: 0px; padding-top: 0; padding-inline: var(--page-gutter); }
 .contact-page .contact-email { margin: 0; color: var(--color-ink); background: transparent; font-family: var(--font-body); }

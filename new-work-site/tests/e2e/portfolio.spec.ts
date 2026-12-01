@@ -940,7 +940,7 @@ test('prototype filler copy completes the editorial review surfaces', async ({ p
   await expect(page.locator('.contact-content').getByRole('link', { name: 'hello@lorem.ipsum' }))
     .toHaveAttribute('href', 'mailto:hello@lorem.ipsum');
   await expect(page.locator('[data-site-footer]').getByRole('link', { name: 'hello@lorem.ipsum' })).toHaveCount(0);
-  await expect(page.locator('.social-list a')).toHaveCount(2);
+  await expect(page.locator('.social-list a')).toHaveCount(0);
   await expect(page.locator('.utility-content__meta')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Information');
 
