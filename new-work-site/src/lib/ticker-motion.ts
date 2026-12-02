@@ -8,9 +8,9 @@ const SCRAMBLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
  * entrance: the same shuffle, cascading left to right from a blank board.
  */
 const TIMINGS = {
-  ambient: { stepMs: 90, maxSteps: 14, staggerMs: 24, maxDelayMs: Infinity, scramble: 0 },
+  ambient: { stepMs: 65, maxSteps: 10, staggerMs: 16, maxDelayMs: Infinity, scramble: 0 },
   interactive: { stepMs: 38, maxSteps: 4, staggerMs: 4, maxDelayMs: 60, scramble: 3 },
-  entrance: { stepMs: 40, maxSteps: 4, staggerMs: 16, maxDelayMs: Infinity, scramble: 3 },
+  entrance: { stepMs: 34, maxSteps: 4, staggerMs: 10, maxDelayMs: Infinity, scramble: 3 },
 } as const;
 export type FlapPace = keyof typeof TIMINGS;
 

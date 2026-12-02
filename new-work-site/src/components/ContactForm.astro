@@ -228,7 +228,8 @@ const emailReady = isContactInboxReady(email);
   .contact-form textarea[aria-invalid="true"] { border-color: #9b2923; }
   .contact-form :is(input, textarea)::placeholder { color: var(--color-muted); opacity: 1; }
   .contact-form :is(input, textarea):focus { border-bottom-color: var(--color-ink); }
-  .contact-form :is(input, textarea):focus-visible { outline: 1px solid var(--color-ink); outline-offset: 5px; }
+  /* No extra rectangle on focus: the field's own border darkens instead. */
+  .contact-form :is(input, textarea):focus-visible { outline: none; }
   .contact-form__details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
   .contact-form__action { display: flex; align-items: center; gap: 1.25rem; }
   .contact-form__action button {

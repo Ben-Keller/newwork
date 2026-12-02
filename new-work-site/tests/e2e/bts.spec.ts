@@ -13,8 +13,14 @@ test('the smaller pinboard stays static and its photos do not navigate', async (
   await first.click();
   await expect(page).toHaveURL(url);
   await expect(page.locator('[data-bts] a, [data-bts] button, .bts__frame[tabindex]')).toHaveCount(0);
-  const width = await page.locator('[data-bts]').evaluate(el => el.getBoundingClientRect().width);
-  expect(width).toBeCloseTo(Math.min(page.viewportSize()!.width * .85, 1530), 0);
+  // The heading and board share the reel frame's left and right edges.
+  const edges = await page.evaluate(() => {
+    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+    return { reelLeft: box('.reel__frame').left, reelRight: box('.reel__frame').right, btsLeft: box('[data-bts]').left, btsRight: box('[data-bts]').right, heading: box('.bts__header h2').left };
+  });
+  expect(edges.btsLeft).toBeCloseTo(edges.reelLeft, 0);
+  expect(edges.btsRight).toBeCloseTo(edges.reelRight, 0);
+  expect(edges.heading).toBeCloseTo(edges.reelLeft, 0);
 });
 
 test('the permanent pinboard replaces the grid and swatch even on old comparison URLs', async ({ page }) => {

@@ -4,10 +4,10 @@ import { inferVideoMimeType } from './media/video-mime';
 import { withBase } from '../lib/base-path';
 import type { WorkGalleryEntryView } from '../lib/types';
 
-interface Props { entries: WorkGalleryEntryView[]; limit?: number }
-const { entries, limit = 12 } = Astro.props;
+interface Props { entries: WorkGalleryEntryView[]; slots?: number; pool?: number }
+const { entries, slots = 12, pool = 24 } = Astro.props;
 
-// Every frame carries its own page tint: a soft hue stepped around the wheel
+// Every piece carries its own page tint: a soft hue stepped around the wheel
 // by the golden angle, so neighbours never match. Mixed close to the canvas
 // so the shift is felt rather than seen.
 const CANVAS = '#f3f0e8';
@@ -15,30 +15,39 @@ const tint = (index: number) => `color-mix(in srgb, hsl(${Math.round((index * 13
 const videoFor = (entry: WorkGalleryEntryView) => entry.asset?.kind === 'video'
   ? entry.asset.video?.src
   : !entry.asset && !entry.photo ? entry.work.cover.previewVideo : undefined;
-const frames = entries.filter((entry) => entry.image?.src).slice(0, limit).map((entry, index) => ({
+const pieces = entries.filter((entry) => entry.image?.src).slice(0, pool).map((entry, index) => ({
   entry, tint: tint(index), video: videoFor(entry),
 }));
+// The strip stays still; pieces beyond the visible slots wait in reserve and
+// are swapped in one frame at a time.
+const shown = pieces.slice(0, slots);
+const reserve = pieces.slice(slots);
+const label = (entry: WorkGalleryEntryView) => `${entry.work.title}${entry.work.client ? `, ${entry.work.client}` : ''}`;
 ---
-{frames.length > 0 && (
+{shown.length > 0 && (
   <section class="film-strip" aria-label="Selected work" data-film-strip>
-    <div class="film-strip__track" data-film-strip-track>
-      {[0, 1].map((copy) => (
-        <ul class="film-strip__set" aria-hidden={copy === 1 ? 'true' : undefined}>
-          {frames.map(({ entry, tint, video }) => (
-            <li>
-              <a class="film-strip__frame" href={withBase(entry.href)} data-film-tint={tint}
-                tabindex={copy === 1 ? -1 : undefined}
-                aria-label={copy === 1 ? undefined : `${entry.work.title}${entry.work.client ? `, ${entry.work.client}` : ''}`}>
-                <ResponsiveImage image={entry.image} sizes="(min-width: 1000px) 160px, 120px" />
-                {video && <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-film-video>
-                  <source data-src={video} type={inferVideoMimeType(video)} />
-                </video>}
-              </a>
-            </li>
-          ))}
-        </ul>
+    <ul class="film-strip__set">
+      {shown.map(({ entry, tint, video }) => (
+        <li class="film-strip__slot" data-film-slot>
+          <a class="film-strip__frame" href={withBase(entry.href)} data-film-tint={tint} aria-label={label(entry)}>
+            <ResponsiveImage image={entry.image} sizes="(min-width: 1000px) 160px, 120px" />
+            {video && <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-film-video>
+              <source data-src={video} type={inferVideoMimeType(video)} />
+            </video>}
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
+    {reserve.length > 0 && <template data-film-reserve>
+      {reserve.map(({ entry, tint, video }) => (
+        <a class="film-strip__frame" href={withBase(entry.href)} data-film-tint={tint} aria-label={label(entry)}>
+          <ResponsiveImage image={entry.image} sizes="(min-width: 1000px) 160px, 120px" />
+          {video && <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-film-video>
+            <source data-src={video} type={inferVideoMimeType(video)} />
+          </video>}
+        </a>
+      ))}
+    </template>}
   </section>
 )}
 <style>
@@ -46,7 +55,8 @@ const frames = entries.filter((entry) => entry.image?.src).slice(0, limit).map((
   .film-strip {
     --frame-height: clamp(64px, 7.5vw, 104px);
     --sprocket: clamp(12px, 1.2vw, 16px);
-    position: relative; overflow: hidden; width: 100%;
+    /* Still: frames sit in place; any beyond the edge scroll sideways. */
+    position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; width: 100%;
     padding-block: var(--sprocket); background-color: #0d0d0c;
     background-image:
       repeating-linear-gradient(90deg, transparent 0 5px, #f3f0e826 5px 11px, transparent 11px 16px),
@@ -54,13 +64,15 @@ const frames = entries.filter((entry) => entry.image?.src).slice(0, limit).map((
     background-size: 100% 4px, 100% 4px;
     background-position: 0 calc(var(--sprocket) / 2 - 2px), 0 calc(100% - var(--sprocket) / 2 + 2px);
     background-repeat: repeat-x;
+    background-attachment: local;
   }
-  .film-strip__track { display: flex; width: max-content; }
-  .film-strip__set { display: flex; gap: 6px; margin: 0; padding: 0 3px; list-style: none; }
-  .film-strip__frame {
-    position: relative; display: block; height: var(--frame-height); aspect-ratio: 3 / 2;
-    overflow: hidden; background: #1c1c1a; outline-offset: 3px;
-  }
+  .film-strip::-webkit-scrollbar { display: none; }
+  .film-strip__set { display: flex; gap: 6px; width: max-content; margin: 0; padding: 0 3px; list-style: none; }
+  .film-strip__slot { position: relative; flex: none; height: var(--frame-height); aspect-ratio: 3 / 2; background: #1c1c1a; }
+  .film-strip__frame { position: absolute; inset: 0; display: block; overflow: hidden; background: #1c1c1a; outline-offset: 3px; }
+  /* A swapped-in piece slowly dissolves over the one it replaces. */
+  .film-strip__frame[data-entering] { opacity: 0; }
+  .film-strip__frame { transition: opacity 1400ms ease; }
   .film-strip__frame :global(.responsive-image), .film-strip__frame :global(picture), .film-strip__frame :global(img), .film-strip__frame video {
     position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
   }
@@ -71,18 +83,13 @@ const frames = entries.filter((entry) => entry.image?.src).slice(0, limit).map((
     box-shadow: inset 0 0 0 1px #ffffff14; transition: background-color 240ms ease;
   }
   .film-strip__frame:is(:hover, :focus-visible)::after { background: #ffffff12; }
-  @media (prefers-reduced-motion: no-preference) {
-    .film-strip__track { animation: film-strip-run 70s linear infinite; }
-    .film-strip:hover .film-strip__track, .film-strip:focus-within .film-strip__track { animation-play-state: paused; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .film-strip { overflow-x: auto; }
-    .film-strip__set[aria-hidden] { display: none; }
-  }
-  @keyframes film-strip-run { to { transform: translateX(-50%); } }
+  /* Animate one registered colour and feed it to --page-background, so the
+     page, header and footer (which all read that variable) fade together. */
+  @property --contact-tint { syntax: '<color>'; inherits: true; initial-value: #f3f0e8; }
   :global(body.contact-page) {
-    background-color: var(--page-background, var(--color-canvas));
-    transition: background-color 700ms ease;
+    --page-background: var(--contact-tint, var(--color-canvas));
+    background-color: var(--page-background);
+    transition: --contact-tint 700ms ease;
   }
   @media (prefers-reduced-motion: reduce) { :global(body.contact-page) { transition: none; } }
 </style>
@@ -96,8 +103,8 @@ const frames = entries.filter((entry) => entry.image?.src).slice(0, limit).map((
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const body = document.body;
     const setTint = (value?: string) => {
-      if (value) body.style.setProperty('--page-background', value);
-      else body.style.removeProperty('--page-background');
+      if (value) body.style.setProperty('--contact-tint', value);
+      else body.style.removeProperty('--contact-tint');
     };
     const frameAt = (target: EventTarget | null) => target instanceof Element ? target.closest<HTMLElement>('[data-film-tint]') : null;
     strip.addEventListener('pointerover', (event) => { const frame = frameAt(event.target); if (frame) setTint(frame.dataset.filmTint); }, { signal });
@@ -105,23 +112,62 @@ const frames = entries.filter((entry) => entry.image?.src).slice(0, limit).map((
     strip.addEventListener('focusin', (event) => setTint(frameAt(event.target)?.dataset.filmTint), { signal });
     strip.addEventListener('focusout', (event) => { if (!strip.contains(event.relatedTarget as Node | null)) setTint(); }, { signal });
 
-    // Films load only while their frame is on screen, and never for reduced motion.
-    const videos = [...strip.querySelectorAll<HTMLVideoElement>('[data-film-video]')];
-    const play = (video: HTMLVideoElement) => {
+    // Films load only while their slot is on screen, and never for reduced motion.
+    const visible = new Set<HTMLElement>();
+    const play = (frame: Element | null) => {
+      const video = frame?.querySelector<HTMLVideoElement>('[data-film-video]');
+      if (!video || reduced.matches || document.hidden) return;
       const source = video.querySelector<HTMLSourceElement>('source[data-src]');
       if (source && !source.src) { source.src = source.dataset.src!; video.load(); }
       video.play().then(() => { video.dataset.playing = ''; }).catch(() => {});
     };
+    const stop = (frame: Element | null) => {
+      const video = frame?.querySelector<HTMLVideoElement>('[data-film-video]');
+      if (video) { video.pause(); delete video.dataset.playing; }
+    };
+    const slots = [...strip.querySelectorAll<HTMLElement>('[data-film-slot]')];
     const observer = new IntersectionObserver((records) => {
       for (const record of records) {
-        const video = record.target.querySelector<HTMLVideoElement>('[data-film-video]');
-        if (!video) continue;
-        if (record.isIntersecting && !reduced.matches && !document.hidden) play(video);
-        else { video.pause(); delete video.dataset.playing; }
+        const slot = record.target as HTMLElement;
+        if (record.isIntersecting) { visible.add(slot); play(slot.querySelector('.film-strip__frame')); }
+        else { visible.delete(slot); stop(slot.querySelector('.film-strip__frame')); }
       }
-    }, { rootMargin: '0px 120px' });
-    videos.forEach((video) => observer.observe(video.parentElement!));
-    dispose = () => { controller.abort(); observer.disconnect(); videos.forEach((video) => video.pause()); setTint(); dispose = () => {}; };
+    }, { root: null, rootMargin: '0px' });
+    slots.forEach((slot) => observer.observe(slot));
+
+    // Every few seconds one visible frame dissolves into a piece from reserve;
+    // the piece it replaces goes to the back of the queue. Hovered or focused
+    // frames are left alone, and nothing swaps for reduced motion.
+    const template = strip.querySelector<HTMLTemplateElement>('template[data-film-reserve]');
+    const queue: HTMLElement[] = template ? [...template.content.children] as HTMLElement[] : [];
+    let swapTimer = 0; let held = false; let last: HTMLElement | undefined;
+    const swap = () => {
+      if (held || reduced.matches || document.hidden || !queue.length) return;
+      const candidates = [...visible].filter((slot) => slot !== last && !slot.matches(':hover, :focus-within') && slot.children.length === 1);
+      const slot = candidates[Math.floor(Math.random() * candidates.length)];
+      if (!slot) return;
+      last = slot;
+      const outgoing = slot.firstElementChild as HTMLElement;
+      const incoming = queue.shift()!;
+      incoming.dataset.entering = '';
+      slot.append(incoming);
+      play(incoming);
+      requestAnimationFrame(() => requestAnimationFrame(() => delete incoming.dataset.entering));
+      window.setTimeout(() => {
+        stop(outgoing); outgoing.remove(); queue.push(outgoing);
+      }, 1500);
+    };
+    const schedule = () => { clearInterval(swapTimer); swapTimer = window.setInterval(swap, 3600); };
+    strip.addEventListener('pointerenter', () => { held = true; }, { signal });
+    strip.addEventListener('pointerleave', () => { held = false; }, { signal });
+    document.addEventListener('visibilitychange', () => {
+      for (const slot of visible) { const frame = slot.lastElementChild; if (document.hidden) stop(frame); else play(frame); }
+    }, { signal });
+    schedule();
+    dispose = () => {
+      controller.abort(); observer.disconnect(); clearInterval(swapTimer);
+      strip.querySelectorAll('.film-strip__frame').forEach(stop); setTint(); dispose = () => {};
+    };
   }
   setup();
   document.addEventListener('astro:page-load', setup);

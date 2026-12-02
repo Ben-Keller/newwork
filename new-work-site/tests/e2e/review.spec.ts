@@ -208,7 +208,7 @@ test('pinboard uses lazy display-only photographs', async ({ page }) => {
 test('compact Contact, footer and header stay contained at narrow widths and 200 percent zoom equivalent', async ({ page }) => {
   for (const width of [1440,720,390,320]) {
     await page.setViewportSize({width,height:900}); await page.goto('/contact');
-    await expect(page.locator('.contact-content h1')).toHaveText('Contact');
+    await expect(page.locator('.contact-content h1')).toHaveText('Contact Us');
     await expect(page.locator('.contact-email')).toHaveAttribute('href', /^mailto:/);
     await expect.poll(() => page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
     expect(await page.locator('.contact-content h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(128);

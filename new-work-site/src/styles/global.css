@@ -672,7 +672,9 @@ html[data-work-project-transition="to-project"] .project-overlay__panel {
     width: calc(100% + (var(--gallery-outer-bleed) * 2));
     margin-inline: calc(var(--gallery-outer-bleed) * -1);
   }
-  .project-grid { padding-bottom: clamp(5rem, 12vh, 9rem); }
+  /* Reserve the tallest lane's lift so the staggered first row still starts
+     at the Work anchor: column 1 meets the edge, the others step down. */
+  .project-grid { padding-top: clamp(6rem, 9.375vw, 9.75rem); padding-bottom: clamp(5rem, 12vh, 9rem); }
   .project-card[data-desktop-column="1"] { grid-column: 1; }
   .project-card[data-desktop-column="2"] { grid-column: 2; }
   .project-card[data-desktop-column="3"] { grid-column: 3; }

@@ -33,7 +33,7 @@ export const workPage = defineType({
   fields: [
     defineField({name: 'galleryCount', title: 'Gallery tiles shown', type: 'number', group: 'gallery', initialValue: 16, description: 'Show the top eligible Front gallery entries, up to this number. Default: 16. Additional entries stay hidden. Multiples of four give complete desktop rows.', validation: Rule => Rule.integer().min(1).max(40)}),
     defineField({name: 'showBts', title: 'Show Behind the scenes', type: 'boolean', group: 'bts', initialValue: true, description: 'Turn off to hide the section without deleting its photos. Unset means shown.'}),
-    defineField({name: 'btsCount', title: 'BTS photos shown', type: 'number', group: 'bts', initialValue: 12, description: 'Show the top selected photographs, up to this number. Default: 12.', validation: Rule => Rule.integer().min(1).max(24)}),
+    defineField({name: 'btsCount', title: 'BTS photos shown', type: 'number', group: 'bts', initialValue: 12, description: 'Show the top selected photographs, up to this number. Default: 12. With the original storyboard, 11 fills three full rows on desktop.', validation: Rule => Rule.integer().min(1).max(24)}),
     defineField({name: 'btsUseFallback', title: 'Use portfolio photos when empty', type: 'boolean', group: 'bts', initialValue: true, description: 'Turn off to hide the section until you select BTS photographs. Unset keeps the existing portfolio fallback.'}),
     defineField({name: 'splash', title: 'Opening splash', type: 'splashSettings', group: 'splash'}),
     defineField({name: 'oliverRevision', title: 'Revision migration', type: 'string', hidden: true, readOnly: true}),

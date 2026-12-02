@@ -395,6 +395,9 @@ const preloadImageSizes = preloadEntry
     const wordmark = titleIntro ? setupWordmark(titleIntro, controller.signal) : null;
     const titleMoveDuration = 1_200;
     let titleSettleTimer = 0;
+    // Set part-way through the arrival so the departures board can start its
+    // entrance while the page finishes rising, instead of after it.
+    let titleNearTimer = 0;
     let titleAnimation: Animation | null = null;
 
     // The element is transformed from its own top-left, so placing it on the
@@ -454,6 +457,8 @@ const preloadImageSizes = preloadEntry
       if (!titleIntro || !titleStage) return;
       if (titleSettleTimer) window.clearTimeout(titleSettleTimer);
       titleSettleTimer = 0;
+      window.clearTimeout(titleNearTimer);
+      delete titleIntro.dataset.titleNear;
       titleAnimation?.cancel();
       mediaAnimation?.cancel();
       clearColumnEntrance();
@@ -481,6 +486,7 @@ const preloadImageSizes = preloadEntry
 
       // Both directions move the title and media together with identical timing.
       titleIntro.dataset.titleMotion = 'moving';
+      if (active) titleNearTimer = window.setTimeout(() => { titleIntro.dataset.titleNear = 'true'; }, titleMoveDuration * .55);
       titleAnimation = titleStage.animate(
         [{transform: active ? placement : 'none'},
          {transform: active ? 'none' : placement}],
@@ -513,6 +519,8 @@ const preloadImageSizes = preloadEntry
     const clearTitleState = (): void => {
       if (titleSettleTimer) window.clearTimeout(titleSettleTimer);
       titleSettleTimer = 0;
+      window.clearTimeout(titleNearTimer);
+      if (titleIntro) delete titleIntro.dataset.titleNear;
       titleAnimation?.cancel();
       mediaAnimation?.cancel();
       clearColumnEntrance();

@@ -106,7 +106,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         const home = document.querySelector('[data-logo-work-page]');
         const title = home?.querySelector<HTMLElement>('[data-logo-intro]');
         if (home && (home.getAttribute('data-handoff') !== 'true'
-          || title?.dataset.titleState !== 'home' || title?.dataset.titleMotion !== 'settled')) {
+          || title?.dataset.titleState !== 'home' || (title?.dataset.titleMotion !== 'settled' && title?.dataset.titleNear !== 'true'))) {
           samples.frames++;
           document.querySelectorAll<HTMLElement>('[data-flap-ticker]').forEach(board => {
             if (board.getClientRects().length && getComputedStyle(board).visibility === 'visible') {

@@ -869,7 +869,7 @@ export function normalizeSiteSettings(
     manifestoNeedsReview: !workPage && Boolean(fixtureFallback.manifestoNeedsReview),
     aboutPage: normalizeAboutPage(aboutPage || fixtureFallback.aboutPage),
     contactSeo: normalizeSeo(contactPage?.seo || fixtureFallback.contactSeo),
-    contactHeading: stringFrom(contactPage?.heading) || 'Contact',
+    contactHeading: stringFrom(contactPage?.heading) || 'Contact Us',
     contactIntroduction: normalizeRichText(contactPage?.introduction),
     contactEmail:
       approvedContactOverride || (isSafeEmail(contactPage?.email) ? contactPage.email : isSafeEmail(fixtureFallback.contactEmail) ? fixtureFallback.contactEmail : undefined),

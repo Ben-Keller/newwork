@@ -36,7 +36,7 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production'], c
   /* The board moves into body, outside the splash's content layers.
      Gate both boards in CSS so first paint, teardown and the frame before a
      scheduled position update cannot expose them over the splash. */
-  .home-page:not(:has([data-logo-work-page][data-handoff='true'] [data-logo-intro][data-title-state='home'][data-title-motion='settled']))
+  .home-page:not(:has([data-logo-work-page][data-handoff='true'] [data-logo-intro][data-title-state='home']:is([data-title-motion='settled'], [data-title-near='true'])))
     :is(.home-departures, [data-site-footer] [data-flap-ticker]) { display: none; }
   @media (max-width: 999px) { .home-departures { --home-flap-height: 1.2rem; --home-board-inset: var(--page-gutter); } }
 </style>
@@ -89,7 +89,7 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production'], c
         viewportHeight = innerHeight;
       }
       const active = document.body.classList.contains('home-page') && page.dataset.handoff === 'true'
-        && title.dataset.titleState === 'home' && title.dataset.titleMotion === 'settled'
+        && title.dataset.titleState === 'home' && (title.dataset.titleMotion === 'settled' || title.dataset.titleNear === 'true')
         && !gallery.closest('[data-gallery-layer-state="background"]');
       if (!active || reduced.matches) {
         entrance?.cancel(); entrance = null;
@@ -122,12 +122,14 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production'], c
           entrance = ticker.animate([
             { transform: `translateX(${offset}px)` },
             { transform: 'translateX(0)' },
-          ], { duration: 460, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
+          ], { duration: 320, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' });
           entrance.addEventListener('finish', () => { entrance = null; }, { once: true, signal });
-          ticker.dispatchEvent(new CustomEvent('new-work:ticker-entrance', { detail: { delay: 280 } }));
+          ticker.dispatchEvent(new CustomEvent('new-work:ticker-entrance', { detail: { delay: 120 } }));
         }
       }
       setLabel();
+      // While the page is still rising into place, follow the dock each frame.
+      if (active && title.dataset.titleMotion === 'moving') requestUpdate();
     };
     const requestUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
     const labelled = '[data-project-card], [data-bts-frame]';
@@ -144,7 +146,7 @@ const { wordmark, projects, splash, words = ['Film + photo', 'In production'], c
     document.addEventListener('new-work:work-layout-settled', requestUpdate, { signal });
     reduced.addEventListener('change', requestUpdate, { signal });
     const state = new MutationObserver(requestUpdate); state.observe(page, { attributes: true, attributeFilter: ['data-handoff'] });
-    state.observe(title, { attributes: true, attributeFilter: ['data-title-state', 'data-title-motion'] });
+    state.observe(title, { attributes: true, attributeFilter: ['data-title-state', 'data-title-motion', 'data-title-near'] });
     const resize = new ResizeObserver(requestUpdate); resize.observe(dock); resize.observe(gallery);
     update();
     disposeHome = () => {

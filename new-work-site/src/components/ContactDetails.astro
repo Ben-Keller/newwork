@@ -27,9 +27,12 @@ const { settings } = Astro.props;
 
 <style>
   .contact-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(3rem, 9vw, 8rem); }
-  .contact-direct { min-width: 0; border-top: 1px solid var(--color-rule); padding-top: 1.2rem; }
-  .contact-direct__heading { font: 600 .7rem/1.4 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
-  .contact-direct .contact-email { border-top: 0; padding-block: .85rem 1.5rem; font-size: clamp(1.25rem, 2.4vw, 2.1rem); }
+  /* Mirror the form's first field: the label sits on the "Your project" line
+     and the email's rules start level with the brief box. */
+  .contact-direct { min-width: 0; }
+  .contact-direct > div { display: grid; gap: .55rem; }
+  .contact-direct__heading { margin: 0; font: 600 .75rem/1.4 var(--font-body); }
+  .contact-direct .contact-email { padding-block: .9rem; font-size: clamp(1.25rem, 2.4vw, 2.1rem); }
   @media (max-width: 767px) {
     .contact-layout { grid-template-columns: 1fr; gap: 3.5rem; }
   }
