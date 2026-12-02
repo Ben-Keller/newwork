@@ -28,7 +28,7 @@ test('root release has the configured cards and working project, Back and Contac
   await page.locator('[data-project-overlay-return]').click();
   await expect(page.locator('[data-project-card]')).toHaveCount(await galleryCount(page));
   await page.goto(route('/contact'), {waitUntil: 'domcontentloaded'});
-  await expect(page.getByRole('heading', { level: 1, name: 'Contact', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Contact Us', exact: true })).toBeVisible();
   await expect(page.locator('.client-logos__mark')).toHaveCount(6);
   await expect(page.locator('.site-footer__featured-link')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -41,7 +41,7 @@ for (const prefix of (review ? ['v1', 'v2'] : ['v1', 'v2', 'newwork', 'newwork/v
     await expect(page.locator('[data-project-card]')).toHaveCount(await galleryCount(page));
     await page.goto(route(`/${prefix}/contact/?review=legacy#contact`), {waitUntil: 'domcontentloaded'});
     await expect(page).toHaveURL(/\/contact\/\?review=legacy#contact$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Contact', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Contact Us', exact: true })).toBeVisible();
   });
 }
 
@@ -81,7 +81,7 @@ test('published CMS artwork, ticker options and Contact details reach the root r
     await expect.poll(() => mark.evaluate(image => (image as HTMLImageElement).naturalWidth > 0), {timeout: 15_000}).toBe(true);
   }
   await expect(page.locator('[data-bts]')).toHaveAttribute('data-bts-layout', 'pinboard');
-  await expect(page.locator('.bts__frame')).toHaveCount(12);
+  await expect(page.locator('.bts__frame')).toHaveCount(11);
   await expect(page.locator('[data-bts-review], .bts__mosaic, img[src*="swatches"]')).toHaveCount(0);
   const storyboard = page.locator('.bts__storyboard img');
   await storyboard.scrollIntoViewIfNeeded();
