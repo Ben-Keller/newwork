@@ -22,7 +22,7 @@ const mobileMime = inferVideoMimeType(reel.mobileSource || reel.desktopSource);
     <div class="reel__stage">
       <div class="reel__projection" aria-hidden="true"></div>
       <div class="reel__frame" data-reel-shell data-media-frame style={`aspect-ratio:${reel.aspectRatio || '16 / 9'}`}>
-        {reel.vimeoUrl ? <VimeoReel url={reel.vimeoUrl} /> : <>
+        {reel.vimeoUrl ? <VimeoReel url={reel.vimeoUrl} poster={reel.poster} /> : <>
         <ResponsiveImage image={reel.poster!} sizes="(max-width: 599px) 88vw, 70vw" />
         <video
           id={id}

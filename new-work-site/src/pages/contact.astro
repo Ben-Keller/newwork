@@ -1,9 +1,11 @@
 ---
 import ContactDetails from '../components/ContactDetails.astro';
+import ContactFilmStrip from '../components/ContactFilmStrip.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getSiteContent } from '../lib/content';
 const content = await getSiteContent();
 ---
 <BaseLayout content={content} title="Contact" seo={content.settings.contactSeo} pageClass="utility-page contact-page">
+  <ContactFilmStrip entries={content.galleryEntries} />
   <ContactDetails settings={content.settings} />
 </BaseLayout>

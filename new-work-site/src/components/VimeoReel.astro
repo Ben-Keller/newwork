@@ -1,10 +1,31 @@
 ---
-interface Props { url: string }
-const { url } = Astro.props;
+import ResponsiveImage from './ResponsiveImage.astro';
+import type { ImageView } from '../lib/types';
+interface Props { url: string; poster?: ImageView }
+const { url, poster } = Astro.props;
+// Something to look at immediately: the CMS poster, else Vimeo's own
+// thumbnail resolved at build time. A failed lookup just means no poster.
+let thumbnail: string | undefined;
+if (!poster?.src) {
+  try {
+    const response = await fetch(`https://vimeo.com/api/oembed.json?width=1920&url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(5000) });
+    const data = response.ok ? await response.json() as { thumbnail_url?: unknown } : undefined;
+    const candidate = typeof data?.thumbnail_url === 'string' ? new URL(data.thumbnail_url) : undefined;
+    if (candidate?.protocol === 'https:' && candidate.hostname === 'i.vimeocdn.com') thumbnail = candidate.href;
+  } catch { /* Offline builds keep the plain black frame. */ }
+}
+const hasPoster = Boolean(poster?.src || thumbnail);
 ---
+<link rel="preconnect" href="https://player.vimeo.com" />
+<link rel="preconnect" href="https://i.vimeocdn.com" />
+<link rel="preconnect" href="https://f.vimeocdn.com" />
+<link rel="preconnect" href="https://vod-adaptive-ak.vimeocdn.com" />
 <div class="vimeo-reel" data-vimeo-reel data-reel-url={url}>
+  {hasPoster && <div class="vimeo-reel__poster" data-reel-poster aria-hidden="true">
+    {poster?.src ? <ResponsiveImage image={poster} sizes="(max-width: 599px) 88vw, 70vw" /> : <img src={thumbnail} alt="" decoding="async" loading="lazy" />}
+  </div>}
   <div class="vimeo-reel__player" data-reel-player></div>
-  <p class="vimeo-reel__status" data-reel-status>Loading reel…</p>
+  <p class="vimeo-reel__status" data-reel-status hidden={hasPoster}>Loading reel…</p>
   <a class="vimeo-reel__fallback" href={url} target="_blank" rel="noopener noreferrer" data-reel-fallback hidden>Watch reel on Vimeo ↗</a>
   <noscript><a href={url}>Watch reel on Vimeo ↗</a></noscript>
 </div>
@@ -21,11 +42,13 @@ const { url } = Astro.props;
       const mount = shell.querySelector<HTMLElement>('[data-reel-player]')!;
       const status = shell.querySelector<HTMLElement>('[data-reel-status]')!;
       const fallback = shell.querySelector<HTMLAnchorElement>('[data-reel-fallback]')!;
+      const posterLayer = shell.querySelector<HTMLElement>('[data-reel-poster]');
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
       const saveData = Boolean((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData);
       let player: Player | undefined;
       let loading = false;
       let timeout: ReturnType<typeof setTimeout> | undefined;
+      let posterTimer: ReturnType<typeof setTimeout> | undefined;
       let disposed = false;
       let inView = false;
       let ready = false;
@@ -56,6 +79,9 @@ const { url } = Astro.props;
             title: false, byline: false, portrait: false, dnt: true,
           });
           player.on('play', () => { commandedPause = false; userPaused = false; if (!inView || document.hidden) pause(); });
+          // Lift the poster once frames are actually moving, not when the iframe appears.
+          const reveal = () => { posterLayer?.setAttribute('data-hidden', ''); player?.off('timeupdate', reveal); };
+          player.on('timeupdate', reveal);
           player.on('pause', () => { if (!commandedPause) userPaused = true; });
           await player.ready();
           if (disposed) return;
@@ -64,12 +90,22 @@ const { url } = Astro.props;
           ready = true;
           fallback.hidden = true;
           status.hidden = true;
+          // Reduced motion never autoplays: show Vimeo's own still and controls.
+          if (reduced.matches || saveData) posterLayer?.setAttribute('data-hidden', '');
+          // If autoplay is blocked, lift it anyway so Vimeo's controls show.
+          posterTimer = setTimeout(() => posterLayer?.setAttribute('data-hidden', ''), 2500);
           sync();
         } catch {
           clearTimeout(timeout);
           if (!disposed) { status.textContent = 'Reel unavailable here.'; fallback.hidden = false; }
         }
       };
+      // Warm the player about a screen ahead, so it is ready by the time the
+      // reel is in view; playback itself still waits until it is 60% visible.
+      const warm = new IntersectionObserver(([entry]) => {
+        if (entry?.isIntersecting) { void load(); warm.disconnect(); }
+      }, {rootMargin: '0px 0px 100% 0px'});
+      warm.observe(shell);
       const observer = new IntersectionObserver(([entry]) => {
         inView = Boolean(entry && entry.intersectionRatio >= .6);
         if (inView) void load();
@@ -82,7 +118,9 @@ const { url } = Astro.props;
       cleanups.push(() => {
         disposed = true;
         clearTimeout(timeout);
+        clearTimeout(posterTimer);
         observer.disconnect();
+        warm.disconnect();
         unregister();
         document.removeEventListener('visibilitychange', sync);
         reduced.removeEventListener('change', sync);
@@ -98,6 +136,9 @@ const { url } = Astro.props;
 <style>
   .vimeo-reel { position: absolute; inset: 0; color: #fff; background: #000; }
   .vimeo-reel__player { width: 100%; height: 100%; }
+  .vimeo-reel__poster { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #000; transition: opacity 500ms ease; }
+  .vimeo-reel__poster :global(.responsive-image), .vimeo-reel__poster :global(picture), .vimeo-reel__poster :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vimeo-reel__poster[data-hidden] { opacity: 0; }
   .vimeo-reel__player :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .vimeo-reel__status { position: absolute; top: 42%; width: 100%; text-align: center; pointer-events: none; }
   .vimeo-reel__fallback { position: absolute; top: 58%; width: 100%; text-align: center; color: inherit; }

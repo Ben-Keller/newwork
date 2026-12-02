@@ -8,9 +8,7 @@ const emailReady = isContactInboxReady(email);
 ---
 
 <form data-confirmation-message={confirmationMessage} class="contact-form" data-contact-form data-contact-recipient={emailReady ? email : undefined}
-  action={endpoint} method="post" aria-labelledby="enquiry-heading">
-  <h2 id="enquiry-heading">Tell us what you have in mind.</h2>
-  <p class="contact-form__intro">A new project, an idea, or a question. Start here.</p>
+  action={endpoint} method="post" aria-label="Project enquiry">
   <fieldset disabled={!endpoint} data-enquiry-fields>
     <legend class="sr-only">Your enquiry — all fields required</legend>
     <input type="hidden" name="_subject" value="Website enquiry — New Work Agency" />
@@ -35,12 +33,11 @@ const emailReady = isContactInboxReady(email);
       </label>
     </div>
     <div class="contact-form__action">
-      <button type="submit" aria-describedby="enquiry-delivery-note">
+      <button type="submit" aria-describedby={endpoint ? undefined : 'enquiry-delivery-note'}>
         <span data-enquiry-submit-label>{endpoint ? 'Send enquiry' : 'Copy enquiry'}</span><span aria-hidden="true">↗</span>
       </button>
-      <p id="enquiry-delivery-note">{endpoint
-        ? 'Your brief goes straight to our team. We’ll reply by email.'
-        : 'Sending will be available soon. You can write and copy your enquiry for now.'}</p>
+      {/* Only the copy-only fallback needs explaining; a working form speaks for itself. */}
+      {!endpoint && <p id="enquiry-delivery-note">Sending will be available soon. You can write and copy your enquiry for now.</p>}
     </div>
   </fieldset>
   <p class="contact-form__status" role="status" aria-live="polite" tabindex="-1" data-enquiry-status></p>
@@ -212,8 +209,6 @@ const emailReady = isContactInboxReady(email);
 <style>
   .contact-form { min-width: 0; }
   .contact-form__honeypot { display: none; }
-  .contact-form h2 { max-width: 18ch; font: 600 clamp(1.8rem, 3vw, 2.8rem)/1.08 var(--font-body); letter-spacing: -.055em; }
-  .contact-form__intro { margin: .9rem 0 2rem; color: var(--color-muted); font-size: .95rem; }
   .contact-form fieldset { display: grid; gap: 1.65rem; min-width: 0; padding: 0; margin: 0; border: 0; }
   .contact-form__field { display: grid; gap: .55rem; min-width: 0; }
   .contact-form__field > span, .contact-form__fallback label { font-size: .75rem; font-weight: 600; }

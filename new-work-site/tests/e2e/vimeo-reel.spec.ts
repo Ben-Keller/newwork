@@ -26,6 +26,10 @@ test('Vimeo reel loads only near the viewport and retains manual controls', asyn
   const reel = page.locator('[data-vimeo-reel]');
   await expect(reel).toHaveAttribute('data-reel-url', 'https://vimeo.com/1043174924');
   await expect(reel.locator('iframe')).toHaveCount(0);
+  // A poster stands in from first paint; the black loading state is gone.
+  const poster = reel.locator('[data-reel-poster]');
+  await expect(poster.locator('img')).toHaveCount(1);
+  await expect(reel.locator('[data-reel-status]')).toBeHidden();
   await reel.scrollIntoViewIfNeeded();
   await expect(reel).toBeInViewport({ratio: .6});
   const iframe = reel.locator('iframe');
@@ -35,6 +39,8 @@ test('Vimeo reel loads only near the viewport and retains manual controls', asyn
   expect(src.searchParams.get('muted')).toBe('1');
   expect(src.searchParams.get('loop')).toBe('1');
   expect(src.searchParams.get('controls')).not.toBe('0');
+  // Reduced motion never autoplays, so the poster lifts to reveal Vimeo's controls.
+  await expect(poster).toHaveAttribute('data-hidden', '');
 });
 
 
