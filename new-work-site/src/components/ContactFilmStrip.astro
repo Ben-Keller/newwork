@@ -1,6 +1,7 @@
 ---
 import ResponsiveImage from './ResponsiveImage.astro';
 import { inferVideoMimeType } from './media/video-mime';
+import { withBase } from '../lib/base-path';
 import type { WorkGalleryEntryView } from '../lib/types';
 
 interface Props { entries: WorkGalleryEntryView[]; limit?: number }
@@ -25,7 +26,7 @@ const frames = entries.filter((entry) => entry.image?.src).slice(0, limit).map((
         <ul class="film-strip__set" aria-hidden={copy === 1 ? 'true' : undefined}>
           {frames.map(({ entry, tint, video }) => (
             <li>
-              <a class="film-strip__frame" href={entry.href} data-film-tint={tint}
+              <a class="film-strip__frame" href={withBase(entry.href)} data-film-tint={tint}
                 tabindex={copy === 1 ? -1 : undefined}
                 aria-label={copy === 1 ? undefined : `${entry.work.title}${entry.work.client ? `, ${entry.work.client}` : ''}`}>
                 <ResponsiveImage image={entry.image} sizes="(min-width: 1000px) 160px, 120px" />
