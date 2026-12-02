@@ -1,0 +1,3 @@
+# Generated output and locally licensed fonts stay out of the repository.
+build/
+fonts/

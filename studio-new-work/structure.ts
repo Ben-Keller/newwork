@@ -88,6 +88,10 @@ export const structure: StructureResolver = (S) =>
                         .schemaType('mediaItem')
                         .filter('_type == "mediaItem" && project._ref == $workId')
                         .params({workId})
+                        .initialValueTemplates([
+                          S.initialValueTemplateItem('media-image-for-project', {projectId: workId}),
+                          S.initialValueTemplateItem('media-video-for-project', {projectId: workId}),
+                        ])
                         .defaultOrdering([
                           {field: 'projectOrder', direction: 'asc'},
                           {field: 'title', direction: 'asc'},

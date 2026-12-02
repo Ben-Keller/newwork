@@ -65,9 +65,18 @@ Final project titles, copy and metadata still deserve editorial review. Rights a
 
 ## Projects and assets
 
-Create a Project with the Video or Photo starter (see Project templates below). Complete Project details, Work-page card, Project page, Credits, Approval & publishing and Search & sharing. Add supporting Assets with a Project reference and Project order. Choose **Approved for website** when the Project is ready, then Publish. Draft or incomplete Projects do not appear just because a page references them.
+The visual guide's **01 Projects** section walks through this step by step with screenshots.
 
-Every image, video or file has one Asset record with its description, caption and credit. Brand files may remain unlinked. Use Vimeo or YouTube for full films; small Sanity video uploads are for preview clips. Use meaningful image descriptions or an intentional decorative setting. Project page sections control authored supporting sequences.
+1. Click **+** and choose **Video project** or **Photo project**. Add the title, then **Generate** the slug (the page address; it is hidden once set).
+2. Fill in **Project details**: client, year, at least one output type, page template, role and a short description.
+3. In **Asset library → By project → your Project**, click **+** and choose **Image for this project** or **Film or short loop for this project** (the Project link is filled in). Add the media and an accessibility description, then **Publish** the Asset. Order **0** becomes the opening image or film of the Project page.
+4. **Work-page card**: a cover still with a description; an optional silent preview clip.
+5. **Project page**: add sections (images, films, text) in the order they should appear. Pages show the opening image plus up to six more.
+6. **Credits**, then **Approval & publishing → Approved for website**, then **Publish**.
+
+A Project appears only when it is approved and published, has a cover with a description, at least one linked Asset that is published and complete, and at least one image or video section. One unfinished Asset hides the whole Project. The warning triangle at the top right of a Project lists anything missing under “Before this can appear on the website”.
+
+Every image, video or file has one Asset record with its description, caption and credit. Brand files may remain unlinked. Use Vimeo or YouTube for full films (unlisted Vimeo links work); small Sanity video uploads are for preview clips.
 
 ## Project templates
 

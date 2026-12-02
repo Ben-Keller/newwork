@@ -794,7 +794,7 @@ export type WorkPage = {
   btsUseFallback?: boolean;
   splash?: SplashSettings;
   oliverRevision?: string;
-  introName: string;
+  introName?: string;
   manifesto?: string;
   gallery: Array<
     {
@@ -1464,7 +1464,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
             doNotPublishWithoutExplicitApproval: boolean | null;
           };
         }> | null;
-        introName: string;
+        introName: string | null;
         splash: {
           video: {
             _type: "editorialFile";
@@ -2069,7 +2069,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                 doNotPublishWithoutExplicitApproval: boolean | null;
               };
             }> | null;
-            introName: string;
+            introName: string | null;
             splash: {
               video: {
                 _type: "editorialFile";
@@ -2826,7 +2826,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                 doNotPublishWithoutExplicitApproval: boolean | null;
               };
             }> | null;
-            introName: string;
+            introName: string | null;
             splash: {
               video: {
                 _type: "editorialFile";

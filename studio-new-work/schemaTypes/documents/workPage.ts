@@ -42,9 +42,10 @@ export const workPage = defineType({
       title: 'Contact page brand label',
       type: 'string',
       group: 'copy',
-      description: 'The small brand label above the Contact page heading. Change logo artwork under Brand & navigation.',
+      description: 'Not shown on the website at present (removed from the Contact page, December 2026). Leave empty or as is.',
       initialValue: 'New Work',
-      validation: (Rule) => Rule.required().max(40),
+      hidden: ({value}) => !value,
+      validation: (Rule) => Rule.max(40),
     }),
     defineField({
       name: 'manifesto',

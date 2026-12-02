@@ -62,6 +62,51 @@ async function approvedProjectAssetsError(
     : `${blocked.length} linked Project assets cannot be published. Each needs valid media and accessibility text.`
 }
 
+/**
+ * Plain-language checklist of everything that keeps a Project off the website.
+ * A warning, never a block: it guides editors while the Project is a draft.
+ * Only published Assets count, because the website reads published content.
+ */
+async function projectReadinessWarning(
+  value: unknown,
+  context: ValidationContext,
+): Promise<true | string> {
+  if (!isRecord(value)) return true
+  const workId = String(value._id || context.document?._id || '').replace(/^drafts\./u, '')
+  const assets = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<Array<{
+    _id: string
+    complete: boolean
+  }>>(
+    `*[_type == "mediaItem" && project._ref == $workId]{
+      _id,
+      "complete": select(
+        kind == "image" => defined(image.asset),
+        kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),
+        kind == "file" => defined(file.asset),
+        false
+      ) && (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0)
+    }`,
+    {workId},
+  )
+  const published = new Set(assets.filter((a) => !a._id.startsWith('drafts.')).map((a) => a._id))
+  const unpublished = new Set(assets.filter((a) => a._id.startsWith('drafts.')).map((a) => a._id.replace(/^drafts\./u, ''))
+    .filter((id) => !published.has(id)))
+  const incomplete = assets.filter((a) => !a.complete).length
+  const cover = isRecord(value.cover) ? value.cover : {}
+  const poster = isRecord(cover.poster) ? cover.poster : undefined
+  const blocks = Array.isArray(value.contentBlocks) ? value.contentBlocks : []
+  const mediaTypes = new Set(['heroImage', 'heroVideo', 'fullBleedImage', 'containedImage', 'imagePair', 'imageGrid', 'video', 'shortLoop'])
+  const todo: string[] = []
+  if (!published.size && !unpublished.size) todo.push('link an Asset (Asset library → By project → this project → +)')
+  if (unpublished.size) todo.push(`publish ${unpublished.size} linked Asset${unpublished.size === 1 ? '' : 's'}`)
+  if (incomplete) todo.push(`finish ${incomplete} linked Asset${incomplete === 1 ? '' : 's'} (media plus an accessibility description)`)
+  if (!poster || !isRecord(poster.asset)) todo.push('add a cover image (Work-page card)')
+  else if (cover.decorative !== true && !(typeof cover.alt === 'string' && cover.alt.trim())) todo.push('describe the cover image (Work-page card)')
+  if (!blocks.some((block) => isRecord(block) && mediaTypes.has(String(block._type)))) todo.push('add an image or video under Project page')
+  if (value.editorialStatus !== 'approved') todo.push('choose Approved for website (Approval & publishing)')
+  return todo.length ? `Before this can appear on the website: ${todo.join('; ')}. Then click Publish.` : true
+}
+
 export const work = defineType({
   name: 'work',
   title: 'Project',
@@ -501,6 +546,7 @@ export const work = defineType({
   validation: (Rule) => [
     Rule.custom(workPublicationError),
     Rule.custom(approvedProjectAssetsError),
+    Rule.custom(projectReadinessWarning).warning(),
   ],
   orderings: [
     {title: 'Title', name: 'titleAsc', by: [{field: 'title', direction: 'asc'}]},

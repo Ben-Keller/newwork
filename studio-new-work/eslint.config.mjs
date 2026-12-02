@@ -7,6 +7,8 @@ const nodeGlobals = {
 }
 
 export default [
+  // The editing-guide builder is a local document tool, not Studio code.
+  {ignores: ['guide/**']},
   ...studio,
   {
     files: ['scripts/**/*.{js,mjs,cjs}'],

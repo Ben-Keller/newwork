@@ -5312,7 +5312,7 @@
         "value": {
           "type": "string"
         },
-        "optional": false
+        "optional": true
       },
       "manifesto": {
         "type": "objectAttribute",

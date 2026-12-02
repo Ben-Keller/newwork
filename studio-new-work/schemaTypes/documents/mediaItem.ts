@@ -99,8 +99,10 @@ export const mediaItem = defineType({
       title: 'Project',
       type: 'reference',
       group: 'usage',
-      description: 'Optionally link this asset to the Project it belongs to. Assets remain independent library records.',
+      description: 'The Project this asset belongs to. A Project needs at least one published, linked asset to appear on the website.',
       to: [{type: 'work'}],
+      // Weak, so an asset can be published before its new Project is.
+      weak: true,
       options: {disableNew: true},
     }),
     defineField({
@@ -108,7 +110,7 @@ export const mediaItem = defineType({
       title: 'Order within project',
       type: 'number',
       group: 'usage',
-      description: 'Assets with lower numbers appear first on the Project page.',
+      description: 'The lowest number becomes the opening image or film of the Project page. Other assets appear on the page only when added under Project page sections.',
       initialValue: 0,
       hidden: ({document}) => !document?.project,
       validation: (Rule) => [
