@@ -221,6 +221,7 @@ const WORK_ASSET_PROJECTION = `{
   decorative,
   caption,
   credit,
+  clientLabel,
   projectOrder,
   ${INTERNAL_SAFETY_PROJECTION}
 }`

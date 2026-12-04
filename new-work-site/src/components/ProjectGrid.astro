@@ -1,5 +1,6 @@
 ---
 import ProjectCard from './ProjectCard.astro';
+import FeatureDialog from './FeatureDialog.astro';
 import { displayCount } from '../lib/gallery-settings';
 import type { ContentMode, WorkGalleryEntryView } from '../lib/types';
 
@@ -83,6 +84,7 @@ const tabletColumnStarts = tabletColumns.map((column, index) =>
     </div>
   </div>
   <noscript><style>.project-grid-stage{transform:none!important}.project-card img[data-gallery-image]{opacity:1!important}</style></noscript>
+  {galleryEntries.some((entry) => entry.work.feature) ? <FeatureDialog /> : null}
 </section>
 
 <script>

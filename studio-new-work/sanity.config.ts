@@ -3,6 +3,7 @@ import {presentationTool} from 'sanity/presentation'
 import {structureTool} from 'sanity/structure'
 import {NewWorkIcon} from './components/NewWorkIcon'
 import {hiddenPageBadge, workflowBadge} from './components/documentBadges'
+import {guardWorkPageAssets} from './components/workPageGuard'
 import {schemaTypes} from './schemaTypes'
 import {presentationResolve} from './presentation'
 import {structure} from './structure'
@@ -145,10 +146,15 @@ export default defineConfig({
               !template.templateId.endsWith('-for-project'),
           )
         : previous,
-    actions: (previous, context) =>
-      SINGLETONS.includes(context.schemaType)
-        ? previous.filter((action) => !['delete', 'duplicate'].includes(action.action ?? ''))
-        : previous,
+    actions: (previous, context) => {
+      if (SINGLETONS.includes(context.schemaType)) {
+        return previous.filter((action) => !['delete', 'duplicate'].includes(action.action ?? ''))
+      }
+      if (context.schemaType === 'work') {
+        return previous.map((action) => ['delete', 'unpublish'].includes(action.action ?? '') ? guardWorkPageAssets(action) : action)
+      }
+      return previous
+    },
     badges: (previous, context) => {
       if (context.schemaType === 'work') return [workflowBadge, hiddenPageBadge, ...previous]
       return previous

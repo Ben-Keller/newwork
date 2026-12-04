@@ -515,6 +515,9 @@ function normalizeWorkAsset(value: unknown, index: number): WorkAssetView | unde
   if (!id || !kind) return undefined;
   const title = stringFrom(raw.title) || `Asset ${index + 1}`;
   const slug = stringFrom(raw.slug) || stringFrom(optionalRecord(raw.slug)?.current) || id;
+  const clientLabel = stringFrom(raw.clientLabel);
+  const caption = stringFrom(raw.caption);
+  const labels = {...(clientLabel ? {clientLabel} : {}), ...(caption ? {caption} : {})};
   if (kind === 'image') {
     const poster = resolveImage(raw.image, {
       alt: raw.alt,
@@ -522,11 +525,11 @@ function normalizeWorkAsset(value: unknown, index: number): WorkAssetView | unde
       caption: raw.caption,
       credit: raw.credit,
     });
-    return poster.src ? {id, slug, title, kind, poster} : undefined;
+    return poster.src ? {id, slug, title, kind, poster, ...labels} : undefined;
   }
   if (kind === 'video') {
     const video = normalizeVideo(raw, title);
-    return video.poster ? {id, slug, title, kind, poster: video.poster, video} : undefined;
+    return video.poster ? {id, slug, title, kind, poster: video.poster, video, ...labels} : undefined;
   }
   const fileUrl = sourceUrl(raw.file);
   return fileUrl ? {id, slug, title, kind, fileUrl} : undefined;
@@ -623,6 +626,7 @@ export function normalizeProject(raw: UnknownRecord): ProjectView {
         ? raw.shortDescription
         : undefined,
     template,
+    ...(stringFrom(raw.template) === 'feature' ? {feature: true} : {}),
     assets,
     photos,
     defaultPhotoId: defaultPhoto?.id,

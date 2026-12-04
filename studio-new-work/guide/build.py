@@ -208,10 +208,10 @@ def chapter():
           {shot('06-role-description', 255, 330, 255, F, SHOT_W)}
         </div>
         <table>
-          <tr><td>Client / commissioner</td><td>The client or brand. It is the label on the homepage train board when someone points at this Project. Use a numbered placeholder such as “Client 07” until the name is confirmed; never a person’s name.</td></tr>
+          <tr><td>Client / commissioner</td><td>The client or brand. It is the label on the homepage train board when someone points at this Project. In a Feature Project, an Asset’s own <b>Client label</b> replaces it for that card. Use a numbered placeholder such as “Client 07” until the name is confirmed; never a person’s name.</td></tr>
           <tr><td>Year</td><td>Optional.</td></tr>
           <tr><td>Output types</td><td>Tick at least one: Film, Photography, Campaign, Animation or BTS. Required.</td></tr>
-          <tr><td>Page template <span class="marker inline">1</span></td><td><b>Video</b> opens on the film, then a few stills. <b>Photo</b> opens on a lead photograph and the photographs form the page. Click a card to choose. There is no size or layout switch: pictures size themselves to their shape.</td></tr>
+          <tr><td>Page template <span class="marker inline">1</span></td><td><b>Video</b> opens on the film, then a few stills. <b>Photo</b> opens on a lead photograph and the photographs form the page. <b>Feature</b> has no page: clicking its gallery card brings that photo or film forward over the darkened gallery, and clicking outside closes it. Click a card to choose. There is no size or layout switch: pictures size themselves to their shape.</td></tr>
           <tr><td>Hidden page <span class="marker inline">2</span></td><td>Leave off for normal work. Turn on to share a Project by link only (see 1.8).</td></tr>
           <tr><td>Role</td><td>What New Work did, for example “Director, Editor”.</td></tr>
           <tr><td>Short description</td><td>Shown under the title on the Project page. Aim for 12–90 words; more than 160 is blocked. Keep it brief.</td></tr>
@@ -227,7 +227,7 @@ def chapter():
         <div class="text">
           {step('1', 'Open Asset library &gt; By project', 'and choose your Project.')}
           {step('2', 'Click + above Project assets.', 'Choose <b>Image for this project</b> or <b>Film or short loop for this project</b>. The Project link is filled in for you.')}
-          {step('3', 'Add the media.', '<b>Image:</b> upload it under Image. <b>Film:</b> add a <b>Video poster</b> still and paste the <b>Vimeo or YouTube URL</b> (unlisted Vimeo links work), or upload a short silent loop.')}
+          {step('3', 'Add the media.', '<b>Image:</b> upload it under Image. <b>Film:</b> add a <b>Video poster</b> still and paste the <b>Vimeo or YouTube URL</b> (unlisted Vimeo links work), or upload a short silent loop. In a Feature Project, add a <b>Client label</b> if this card should name its own client. The Asset title is only for finding it in the Studio.')}
         </div>
       </div>
       <div class="row">
@@ -240,7 +240,7 @@ def chapter():
         {shot('22-asset-project', 530, 280, 285, 209, SHOT_W, [(5, 209, 743)])}
         <div class="text">
           {step('5', 'Set Order within project.', '<b>0</b> is the opening image or film of the Project page. Other Assets appear on the page only when you add them as sections (1.5). Any Asset can also be chosen for the homepage gallery (1.8).')}
-          {step('6', 'Click Publish on each Asset.', 'An unpublished or incomplete Asset keeps the whole Project off the website.')}
+          {step('6', 'Click Publish on each Asset.', 'An unpublished or incomplete Asset keeps the whole Project off the website. To move an Asset to another Project, change its <b>Project</b>; the Studio warns if an old Project page still shows it, and will not publish a Work-page Asset without a published Project.')}
         </div>
       </div>
     '''))

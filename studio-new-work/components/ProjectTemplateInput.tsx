@@ -15,7 +15,14 @@ export const PROJECT_TEMPLATES = [
     title: 'Photo',
     description: 'Opens on a lead photograph; the photographs then form the page.',
   },
+  {
+    value: 'feature',
+    title: 'Feature',
+    description: 'No page: clicking a gallery card brings that photo or film forward over the darkened gallery. Click outside to close.',
+  },
 ] as const
+
+type TemplateValue = (typeof PROJECT_TEMPLATES)[number]['value']
 
 const Choice = styled.button`
   all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; border-radius: 3px;
@@ -27,8 +34,22 @@ const Pad = styled.div`display: grid; gap: .75rem; padding: .75rem;`
 const Sketch = styled.svg`display: block; width: 100%; height: auto; border-radius: 2px; background: #efede6;`
 
 /** Wireframe of each page: hero, body media, then credits and next project. */
-function TemplateSketch({value}: {value: 'video' | 'photo'}) {
+function TemplateSketch({value}: {value: TemplateValue}) {
   const ink = '#2b2c28'; const soft = '#c9c6bb'; const line = '#8f8c82'
+  if (value === 'feature') {
+    // The gallery dimmed behind one card brought forward.
+    return (
+      <Sketch viewBox="0 0 160 116" aria-hidden="true">
+        {[0, 1, 2, 3].flatMap((col) => [0, 1].map((row) => (
+          <rect key={`${col}-${row}`} x={10 + col * 36} y={8 + row * 52} width="32" height="48" rx="1" fill={soft} />
+        )))}
+        <rect x="0" y="0" width="160" height="116" fill={ink} opacity=".55" />
+        <rect x="52" y="14" width="56" height="78" rx="1.5" fill="#efede6" />
+        <rect x="56" y="18" width="48" height="64" rx="1" fill={ink} opacity=".82" />
+        <rect x="62" y="98" width="36" height="2.5" rx="1" fill="#efede6" />
+      </Sketch>
+    )
+  }
   return (
     <Sketch viewBox="0 0 160 116" aria-hidden="true">
       <rect x="10" y="8" width="60" height="5" rx="1" fill={ink} />
@@ -85,7 +106,9 @@ export function ProjectTemplateInput(props: StringInputProps) {
           )
         })}
       </Choices>
-      <Text size={1} muted>Pages show the opening image or film plus up to six more, then the credits and the next project.</Text>
+      <Text size={1} muted>{value === 'feature'
+        ? 'Feature needs only a cover and linked Assets. Each Asset can carry its own Client label for the gallery board and the pop-up. Project page sections are kept for later but not shown.'
+        : 'Pages show the opening image or film plus up to six more, then the credits and the next project.'}</Text>
     </Column>
   )
 }

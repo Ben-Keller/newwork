@@ -3,6 +3,7 @@ import ResponsiveImage from './ResponsiveImage.astro';
 import MediaControlIcon from './MediaControlIcon.astro';
 import MediaAccessibility from './media/MediaAccessibility.astro';
 import type { ContentMode, VideoView } from '../lib/types';
+import { filmEmbedUrl } from '../lib/media/embed';
 
 interface Props {
   video: VideoView;
@@ -13,11 +14,7 @@ interface Props {
 }
 
 const { video, title, mode, eagerPoster = false, sizes = '100vw' } = Astro.props;
-const embedUrl = video.provider === 'vimeo' && video.providerId
-  ? `https://player.vimeo.com/video/${encodeURIComponent(video.providerId)}?${video.providerHash ? `h=${encodeURIComponent(video.providerHash)}&` : ''}dnt=1&title=0&byline=0&portrait=0`
-  : video.provider === 'youtube' && video.providerId
-    ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.providerId)}?rel=0`
-    : undefined;
+const embedUrl = filmEmbedUrl(video);
 const externalUrl = video.externalUrl || (
   video.provider === 'vimeo' && video.providerId
     ? `https://vimeo.com/${video.providerId}${video.providerHash ? `/${video.providerHash}` : ''}`

@@ -3657,6 +3657,28 @@
         },
         "optional": false
       },
+      "project": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "work.reference"
+        },
+        "optional": true
+      },
+      "clientLabel": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "projectOrder": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "number"
+        },
+        "optional": true
+      },
       "migrationSourceKey": {
         "type": "objectAttribute",
         "value": {
@@ -3890,21 +3912,6 @@
           "of": {
             "type": "string"
           }
-        },
-        "optional": true
-      },
-      "project": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "inline",
-          "name": "work.reference"
-        },
-        "optional": true
-      },
-      "projectOrder": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "number"
         },
         "optional": true
       },
@@ -4382,6 +4389,10 @@
             {
               "type": "string",
               "value": "photo"
+            },
+            {
+              "type": "string",
+              "value": "feature"
             }
           ]
         },

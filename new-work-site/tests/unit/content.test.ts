@@ -757,3 +757,36 @@ describe('editable V3 client logos', () => {
     expect(logos[1]?.projectId).toBe('selected-project');
   });
 });
+
+describe('Feature Projects', () => {
+  const sanityImage = (id: string) => ({
+    asset: {_id: `image-${id}-1200x1500-webp`, url: `https://cdn.sanity.io/images/7un4plyu/production/${id}-1200x1500.webp`, metadata: {dimensions: {width: 1200, height: 1500}}},
+  });
+  const raw = (template: string) => ({
+    _id: 'feature-work',
+    title: 'Selected photography',
+    slug: 'selected-photography',
+    client: 'Studio',
+    types: ['Photography'],
+    template,
+    cover: {poster: sanityImage('cover'), alt: 'Cover'},
+    assets: [
+      {_id: 'a1', kind: 'image', title: 'ESTEE LAUDER', slug: 'a1', image: sanityImage('a1'), alt: 'Portrait', clientLabel: 'Estée Lauder', caption: 'Campaign stills'},
+      {_id: 'a2', kind: 'image', title: 'Still life', slug: 'a2', image: sanityImage('a2'), alt: 'Still life'},
+    ],
+  });
+
+  it('marks Feature Projects and keeps a Photo or Video page for links', () => {
+    const feature = normalizeProject(raw('feature'));
+    expect(feature.feature).toBe(true);
+    expect(feature.template).toBe('photo');
+    expect(normalizeProject(raw('photo')).feature).toBeUndefined();
+  });
+
+  it('carries each Asset\'s own client label and caption', () => {
+    const [first, second] = normalizeProject(raw('feature')).assets;
+    expect(first).toMatchObject({clientLabel: 'Estée Lauder', caption: 'Campaign stills'});
+    expect(second).not.toHaveProperty('clientLabel');
+    expect(second).not.toHaveProperty('caption');
+  });
+});

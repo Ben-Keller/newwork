@@ -157,7 +157,8 @@ export function workPublicationError(value: unknown): true | string {
     problems.push('add cover alt text or deliberately mark the poster decorative')
   }
 
-  if (!blocks.some((block) => isRecord(block) && PUBLIC_MEDIA_BLOCK_TYPES.has(String(block._type)))) {
+  // Feature Projects have no page: the gallery opens each Asset as a pop-up.
+  if (value.template !== 'feature' && !blocks.some((block) => isRecord(block) && PUBLIC_MEDIA_BLOCK_TYPES.has(String(block._type)))) {
     problems.push('add at least one public media block')
   }
 

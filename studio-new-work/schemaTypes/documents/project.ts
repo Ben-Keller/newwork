@@ -104,7 +104,7 @@ async function projectReadinessWarning(
   if (incomplete) todo.push(`finish ${incomplete} linked Asset${incomplete === 1 ? '' : 's'} (media plus an accessibility description)`)
   if (!poster || !isRecord(poster.asset)) todo.push('add a cover image (Work-page card)')
   else if (cover.decorative !== true && !(typeof cover.alt === 'string' && cover.alt.trim())) todo.push('describe the cover image (Work-page card)')
-  if (!blocks.some((block) => isRecord(block) && mediaTypes.has(String(block._type)))) todo.push('add an image or video under Project page')
+  if (value.template !== 'feature' && !blocks.some((block) => isRecord(block) && mediaTypes.has(String(block._type)))) todo.push('add an image or video under Project page')
   blocks.forEach((block, index) => {
     if (!isRecord(block) || !['heroVideo', 'video', 'shortLoop'].includes(String(block._type))) return
     if (!hasAssetReference(block.poster) && !isRecord(block.mediaItem)) todo.push(`add a poster to the film in Project page section ${index + 1}`)
@@ -204,7 +204,7 @@ export const work = defineType({
       title: 'Page template',
       type: 'string',
       group: 'overview',
-      description: 'Video opens on the film; Photo opens on a lead photograph. Presentation only: every image, video or file stays a linked Asset.',
+      description: 'Video opens on the film; Photo opens on a lead photograph; Feature has no page and opens each gallery card as a pop-up. Presentation only: every image, video or file stays a linked Asset.',
       options: {list: PROJECT_TEMPLATES.map(({title, value}) => ({title, value})), layout: 'radio'},
       components: {input: ProjectTemplateInput},
       initialValue: 'video',

@@ -199,6 +199,8 @@ export interface ProjectView {
   contributors: Contributor[];
   shortDescription?: string;
   template: WorkTemplate;
+  /** Feature mode: gallery cards open their Asset in a pop-up instead of a page. */
+  feature?: boolean;
   assets: WorkAssetView[];
   photos: WorkPhotoView[];
   defaultPhotoId?: string;
@@ -242,6 +244,9 @@ export interface WorkAssetView {
   poster?: ImageView;
   video?: VideoView;
   fileUrl?: string;
+  /** Feature Projects: the client named for this card instead of the Project's. */
+  clientLabel?: string;
+  caption?: string;
 }
 
 export interface WorkGalleryPlacementView {

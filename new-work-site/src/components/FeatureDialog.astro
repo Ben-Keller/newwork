@@ -1,0 +1,325 @@
+---
+// Pop-up for Feature Projects: the clicked gallery Asset comes forward over
+// the dimmed gallery. Clicking outside it, the Close button or Esc returns to
+// the gallery exactly as it was. The native modal dialog keeps keyboard focus
+// inside while open and makes the gallery behind it inert.
+---
+
+<dialog class="feature-dialog" data-feature-dialog aria-label="Featured work">
+  <div class="feature-dialog__stage" data-feature-stage>
+    <figure class="feature-dialog__figure">
+      <div class="feature-dialog__frame" data-feature-frame></div>
+      <figcaption class="feature-dialog__caption" data-feature-caption hidden>
+        <span class="feature-dialog__label" data-feature-label></span>
+        <span class="feature-dialog__text" data-feature-text></span>
+      </figcaption>
+    </figure>
+  </div>
+  <button class="feature-dialog__close" type="button" data-feature-close aria-label="Close">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" /></svg>
+  </button>
+</dialog>
+
+<style>
+  .feature-dialog {
+    --feature-pad: clamp(16px, 4vw, 64px);
+    --feature-caption-space: 3.25rem;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-canvas, #f3f0e8);
+    overflow: hidden;
+    /* The gallery wrappers switch pointer events off for their own layout;
+       the pop-up renders above them and must not inherit that. */
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  .feature-dialog::backdrop {
+    background: rgb(16 16 16 / 0.8);
+  }
+
+  .feature-dialog[open]::backdrop {
+    animation: feature-fade 0.28s ease-out;
+  }
+
+  .feature-dialog__stage {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    padding: var(--feature-pad);
+    place-items: center;
+    cursor: zoom-out;
+  }
+
+  .feature-dialog__figure {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+    max-width: 100%;
+    cursor: auto;
+  }
+
+  .feature-dialog[open] .feature-dialog__figure {
+    animation: feature-rise 0.36s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .feature-dialog__frame {
+    background: center / contain no-repeat;
+  }
+
+  /* Sized by the script from the Asset's dimensions, so the frame (and its
+     low-resolution placeholder) has its final size before the file arrives. */
+  .feature-dialog__frame :global(img) {
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .feature-dialog__frame :global(iframe),
+  .feature-dialog__frame :global(video) {
+    width: min(
+      calc(100vw - 2 * var(--feature-pad)),
+      1600px,
+      calc((100dvh - 2 * var(--feature-pad) - var(--feature-caption-space)) * var(--feature-ratio, 16 / 9))
+    );
+    height: auto;
+    aspect-ratio: var(--feature-ratio, 16 / 9);
+    border: 0;
+    background: #000;
+  }
+
+  .feature-dialog__caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    justify-content: center;
+    max-width: 60ch;
+    margin: 0;
+    color: var(--color-canvas, #f3f0e8);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .feature-dialog__label {
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .feature-dialog__label:empty,
+  .feature-dialog__text:empty {
+    display: none;
+  }
+
+  .feature-dialog__close {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(16 16 16 / 0.72);
+    color: var(--color-canvas, #f3f0e8);
+  }
+
+  .feature-dialog__close:hover {
+    background: rgb(16 16 16 / 0.9);
+  }
+
+  .feature-dialog__close:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  :global(html[data-feature-open]) {
+    overflow: hidden;
+  }
+
+  @keyframes feature-fade {
+    from { opacity: 0; }
+  }
+
+  @keyframes feature-rise {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feature-dialog[open]::backdrop,
+    .feature-dialog[open] .feature-dialog__figure {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  declare global {
+    interface Window {
+      __newWorkFeatureDialogReady?: boolean;
+    }
+  }
+
+  const featureLinkSelector = '[data-project-grid] a[data-feature]';
+  let opener: HTMLAnchorElement | undefined;
+  const maxFeatureWidth = 1600;
+
+  /** Fit the photo inside the stage, leaving room for the caption. */
+  const fitImage = (dialog: HTMLDialogElement) => {
+    const image = dialog.querySelector<HTMLImageElement>('[data-feature-frame] img');
+    const stage = dialog.querySelector<HTMLElement>('[data-feature-stage]');
+    // The attributes hold the Asset's own size; .width would report the
+    // rendered size once styled and could only ever shrink on resize.
+    const naturalWidth = Number(image?.getAttribute('width'));
+    const naturalHeight = Number(image?.getAttribute('height'));
+    if (!image || !stage || !naturalWidth || !naturalHeight) return;
+    const style = getComputedStyle(stage);
+    const caption = dialog.querySelector<HTMLElement>('[data-feature-caption]');
+    const captionSpace = caption && !caption.hidden ? caption.offsetHeight + 12 : 0;
+    const availableWidth = Math.min(maxFeatureWidth, stage.clientWidth
+      - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    const availableHeight = stage.clientHeight
+      - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - captionSpace;
+    const scale = Math.min(1, availableWidth / naturalWidth, availableHeight / naturalHeight);
+    image.style.width = `${Math.max(1, Math.floor(naturalWidth * scale))}px`;
+    image.style.height = `${Math.max(1, Math.floor(naturalHeight * scale))}px`;
+  };
+
+  const onResize = () => {
+    const dialog = document.querySelector<HTMLDialogElement>('[data-feature-dialog][open]');
+    if (dialog) fitImage(dialog);
+  };
+
+  const withAutoplay = (url: string) => `${url}${url.includes('?') ? '&' : '?'}autoplay=1`;
+
+  const fillFrame = (frame: HTMLElement, link: HTMLAnchorElement) => {
+    const data = link.dataset;
+    const title = data.featureTitle || 'Featured work';
+    frame.replaceChildren();
+    frame.style.removeProperty('--feature-ratio');
+    frame.style.removeProperty('background-image');
+    if (data.featureRatio) frame.style.setProperty('--feature-ratio', data.featureRatio.replace(':', ' / '));
+
+    if (data.featureEmbed) {
+      const iframe = document.createElement('iframe');
+      iframe.src = withAutoplay(data.featureEmbed);
+      iframe.title = `${title} film`;
+      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.append(iframe);
+      return;
+    }
+
+    if (data.featureVideo) {
+      const video = document.createElement('video');
+      video.src = data.featureVideo;
+      if (data.featureSrc) video.poster = data.featureSrc;
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.setAttribute('aria-label', `${title} film`);
+      frame.append(video);
+      return;
+    }
+
+    // Show the card's already-decoded image at once, then sharpen.
+    const cardImage = link.querySelector<HTMLImageElement>('img[data-gallery-image], img');
+    const placeholder = cardImage?.currentSrc || cardImage?.src;
+    if (placeholder) frame.style.backgroundImage = `url("${placeholder.replace(/"/gu, '%22')}")`;
+    const image = document.createElement('img');
+    if (data.featureSrcset) {
+      image.srcset = data.featureSrcset;
+      image.sizes = '(min-width: 768px) 80vw, 100vw';
+    }
+    image.src = data.featureSrc || placeholder || '';
+    image.alt = data.featureAlt || '';
+    if (data.featureWidth) image.width = Number(data.featureWidth);
+    if (data.featureHeight) image.height = Number(data.featureHeight);
+    image.decoding = 'async';
+    image.addEventListener('load', () => frame.style.removeProperty('background-image'), { once: true });
+    frame.append(image);
+  };
+
+  const openFeature = (dialog: HTMLDialogElement, link: HTMLAnchorElement) => {
+    const frame = dialog.querySelector<HTMLElement>('[data-feature-frame]');
+    const caption = dialog.querySelector<HTMLElement>('[data-feature-caption]');
+    if (!frame) return false;
+    fillFrame(frame, link);
+    const label = link.dataset.featureLabel || '';
+    const text = link.dataset.featureCaption || '';
+    dialog.querySelector('[data-feature-label]')!.textContent = label;
+    dialog.querySelector('[data-feature-text]')!.textContent = text;
+    if (caption) caption.hidden = !label && !text;
+    dialog.setAttribute('aria-label', link.dataset.featureTitle || 'Featured work');
+    opener = link;
+    document.documentElement.dataset.featureOpen = 'true';
+    dialog.showModal();
+    fitImage(dialog);
+    window.addEventListener('resize', onResize);
+    dialog.querySelector<HTMLButtonElement>('[data-feature-close]')?.focus({ preventScroll: true });
+    return true;
+  };
+
+  const onClose = (event: Event) => {
+    const dialog = event.currentTarget as HTMLDialogElement;
+    // Removing the player stops any film that is still playing.
+    dialog.querySelector<HTMLElement>('[data-feature-frame]')?.replaceChildren();
+    delete document.documentElement.dataset.featureOpen;
+    window.removeEventListener('resize', onResize);
+    opener?.focus({ preventScroll: true });
+    opener = undefined;
+  };
+
+  const onDialogClick = (event: MouseEvent) => {
+    const dialog = event.currentTarget as HTMLDialogElement;
+    const target = event.target as Element | null;
+    if (target?.closest('[data-feature-close]') || target === dialog || target?.matches('[data-feature-stage]')) {
+      dialog.close();
+    }
+  };
+
+  const bindDialogs = () => {
+    document.querySelectorAll<HTMLDialogElement>('[data-feature-dialog]:not([data-feature-bound])').forEach((dialog) => {
+      dialog.dataset.featureBound = 'true';
+      dialog.addEventListener('click', onDialogClick);
+      dialog.addEventListener('close', onClose);
+    });
+  };
+
+  // Window capture runs before the page-transition and backdrop listeners on
+  // document, so a Feature card never starts a navigation.
+  const onFeatureClick = (event: MouseEvent) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element
+      ? event.target.closest<HTMLAnchorElement>(featureLinkSelector)
+      : null;
+    const dialog = document.querySelector<HTMLDialogElement>('[data-feature-dialog]');
+    if (!link || !dialog || dialog.open || typeof dialog.showModal !== 'function') return;
+    event.preventDefault();
+    event.stopPropagation();
+    bindDialogs();
+    openFeature(dialog, link);
+  };
+
+  if (!window.__newWorkFeatureDialogReady) {
+    window.__newWorkFeatureDialogReady = true;
+    window.addEventListener('click', onFeatureClick, { capture: true });
+    document.addEventListener('astro:page-load', bindDialogs);
+    document.addEventListener('astro:before-swap', () => {
+      document.querySelector<HTMLDialogElement>('[data-feature-dialog][open]')?.close();
+    });
+  }
+  bindDialogs();
+</script>

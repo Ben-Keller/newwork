@@ -58,7 +58,9 @@ export function inferredWorkTemplate(
   hasFilm = types.includes('Film'),
 ): WorkTemplate {
   if (stored === 'photo' || stored === 'video') return stored;
-  if (stored === 'featured' || legacyLayout === 'campaign' || legacyLayout === 'experimental') {
+  // Feature Projects open as gallery pop-ups; their page (kept for links and
+  // no-JS visitors) reads like the retired Featured template.
+  if (stored === 'feature' || stored === 'featured' || legacyLayout === 'campaign' || legacyLayout === 'experimental') {
     return hasFilm ? 'video' : 'photo';
   }
   if (legacyLayout === 'photoEssay' || (types.includes('Photography') && !types.includes('Film'))) {
