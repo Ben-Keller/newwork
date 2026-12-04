@@ -4384,15 +4384,15 @@
           "of": [
             {
               "type": "string",
+              "value": "feature"
+            },
+            {
+              "type": "string",
               "value": "video"
             },
             {
               "type": "string",
               "value": "photo"
-            },
-            {
-              "type": "string",
-              "value": "feature"
             }
           ]
         },

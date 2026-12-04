@@ -67,7 +67,7 @@ Final project titles, copy and metadata still deserve editorial review. Rights a
 
 The visual guide's **01 Projects** section walks through this step by step with screenshots.
 
-1. Click **+** and choose **Video project** or **Photo project**. Add the title, then **Generate** the slug (the page address; it is hidden once set).
+1. Click **+** and choose **Feature project** (the default: each photo or film opens as a pop-up from the gallery, with no page to build), **Video project** or **Photo project**. Add the title, then **Generate** the slug (the page address; it is hidden once set).
 2. Fill in **Project details**: client, year, at least one output type, page template, role and a short description.
 3. In **Asset library → By project → your Project**, click **+** and choose **Image for this project** or **Film or short loop for this project** (the Project link is filled in). Add the media and an accessibility description, then **Publish** the Asset. Order **0** becomes the opening image or film of the Project page.
 4. **Work-page card**: a cover still with a description; an optional silent preview clip.

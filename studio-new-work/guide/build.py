@@ -148,7 +148,7 @@ def chapter():
     pages.append(page(p, '01 / Projects', f'''
       <p class="para">Every piece of work on the website is a <b>Project</b>. A Project brings together its title, client and description, its photos and films (called <b>Assets</b>), and the layout of its page. Follow these steps in order the first time; each one has its own page.</p>
       <div class="flow">
-        <div class="hot"><b>1.1</b><span>Start a Project from the Video or Photo starter</span></div>
+        <div class="hot"><b>1.1</b><span>Start a Project from the Feature, Video or Photo starter</span></div>
         <div><b>1.2</b><span>Fill in Project details</span></div>
         <div><b>1.3</b><span>Add its photos and films as Assets, and publish them</span></div>
         <div><b>1.4</b><span>Choose the Work-page card cover</span></div>
@@ -186,7 +186,7 @@ def chapter():
         {shot('01-new-menu', 52, 290, 240, 0, 360, [(1, 192, 54), (2, 0, 305)])}
         <div class="text">
           {step('1', 'Click + at the top of Sanity.', 'It sits next to <b>New Work</b>.')}
-          {step('2', 'Choose Video project or Photo project.', '<b>Video</b> opens the page on a film; <b>Photo</b> opens it on a lead photograph. You can switch later under Page template.')}
+          {step('2', 'Choose Feature project, Video project or Photo project.', '<b>Feature</b> is the default: each photo or film opens as a pop-up from the gallery, with no page to build. <b>Video</b> opens a page on a film; <b>Photo</b> opens one on a lead photograph. You can switch later under Page template.')}
           <p class="small">The other three options create single Assets. For a Project’s own photos and films, use the steps in 1.3 instead, so they are linked automatically.</p>
         </div>
       </div>
@@ -211,7 +211,7 @@ def chapter():
           <tr><td>Client / commissioner</td><td>The client or brand. It is the label on the homepage train board when someone points at this Project. In a Feature Project, an Asset’s own <b>Client label</b> replaces it for that card. Use a numbered placeholder such as “Client 07” until the name is confirmed; never a person’s name.</td></tr>
           <tr><td>Year</td><td>Optional.</td></tr>
           <tr><td>Output types</td><td>Tick at least one: Film, Photography, Campaign, Animation or BTS. Required.</td></tr>
-          <tr><td>Page template <span class="marker inline">1</span></td><td><b>Video</b> opens on the film, then a few stills. <b>Photo</b> opens on a lead photograph and the photographs form the page. <b>Feature</b> has no page: clicking its gallery card brings that photo or film forward over the darkened gallery, and clicking outside closes it. Click a card to choose. There is no size or layout switch: pictures size themselves to their shape.</td></tr>
+          <tr><td>Page template <span class="marker inline">1</span></td><td><b>Feature</b> (the default) has no page: clicking its gallery card brings that photo or film forward over the darkened gallery, and clicking outside closes it. <b>Video</b> opens a page on the film, then a few stills. <b>Photo</b> opens a page on a lead photograph and the photographs form the page. Click a card to choose. There is no size or layout switch: pictures size themselves to their shape.</td></tr>
           <tr><td>Hidden page <span class="marker inline">2</span></td><td>Leave off for normal work. Turn on to share a Project by link only (see 1.8).</td></tr>
           <tr><td>Role</td><td>What New Work did, for example “Director, Editor”.</td></tr>
           <tr><td>Short description</td><td>Shown under the title on the Project page. Aim for 12–90 words; more than 160 is blocked. Keep it brief.</td></tr>

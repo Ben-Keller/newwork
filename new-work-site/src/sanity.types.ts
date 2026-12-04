@@ -664,7 +664,7 @@ export type Work = {
   client?: string;
   year?: number;
   types: Array<string>;
-  template: "video" | "photo" | "feature";
+  template: "feature" | "video" | "photo";
   unlisted?: boolean;
   role?: string;
   contributors?: Array<

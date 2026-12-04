@@ -6,6 +6,11 @@ import styled from 'styled-components'
 /** Shown in the field, the editing guide and the docs. Keep them in step. */
 export const PROJECT_TEMPLATES = [
   {
+    value: 'feature',
+    title: 'Feature',
+    description: 'The default. No page: clicking a gallery card brings that photo or film forward over the darkened gallery. Click outside to close.',
+  },
+  {
     value: 'video',
     title: 'Video',
     description: 'Opens on the film, then a few stills, the description and credits.',
@@ -14,11 +19,6 @@ export const PROJECT_TEMPLATES = [
     value: 'photo',
     title: 'Photo',
     description: 'Opens on a lead photograph; the photographs then form the page.',
-  },
-  {
-    value: 'feature',
-    title: 'Feature',
-    description: 'No page: clicking a gallery card brings that photo or film forward over the darkened gallery. Click outside to close.',
   },
 ] as const
 

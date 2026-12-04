@@ -207,11 +207,12 @@ export const work = defineType({
       description: 'Video opens on the film; Photo opens on a lead photograph; Feature has no page and opens each gallery card as a pop-up. Presentation only: every image, video or file stays a linked Asset.',
       options: {list: PROJECT_TEMPLATES.map(({title, value}) => ({title, value})), layout: 'radio'},
       components: {input: ProjectTemplateInput},
-      initialValue: 'video',
+      // Feature is the default: no page to build, each card opens as a pop-up.
+      initialValue: 'feature',
       validation: (Rule) => [
         Rule.required(),
         Rule.custom((value) => value === 'featured'
-          ? 'Featured is retired. Choose Video or Photo; until then the website picks one from the project media.'
+          ? 'Featured is retired. Choose Feature, Video or Photo; until then the website shows a page chosen from the project media.'
           : true).warning(),
       ],
     }),
