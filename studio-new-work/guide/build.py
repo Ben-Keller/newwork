@@ -183,7 +183,7 @@ def chapter():
     # ---- 4: start
     pages.append(page(p, '1.1 / Start a Project', f'''
       <div class="row">
-        {shot('01-new-menu', 52, 290, 240, 0, 360, [(1, 192, 54), (2, 0, 305)])}
+        {shot('01-new-menu', 52, 320, 240, 0, 360, [(1, 192, 54), (2, 0, 192)])}
         <div class="text">
           {step('1', 'Click + at the top of Sanity.', 'It sits next to <b>New Work</b>.')}
           {step('2', 'Choose Feature project, Video project or Photo project.', '<b>Feature</b> is the default: each photo or film opens as a pop-up from the gallery, with no page to build. <b>Video</b> opens a page on a film; <b>Photo</b> opens one on a lead photograph. You can switch later under Page template.')}
@@ -204,7 +204,7 @@ def chapter():
     pages.append(page(p, '1.2 / Project details', f'''
       <div class="row">
         <div style="display:grid;gap:10pt">
-          {shot('05-template-hidden', 205, 545, 255, F, SHOT_W, [(1, F, 469), (2, F, 645)])}
+          {shot('05-template-hidden', 212, 588, 255, F, SHOT_W, [(1, F, 453), (2, F, 705)])}
           {shot('06-role-description', 255, 330, 255, F, SHOT_W)}
         </div>
         <table>
@@ -237,7 +237,7 @@ def chapter():
         </div>
       </div>
       <div class="row">
-        {shot('22-asset-project', 530, 280, 285, 209, SHOT_W, [(5, 209, 743)])}
+        {shot('22-asset-project', 425, 335, 285, 157, SHOT_W, [(5, 157, 631)])}
         <div class="text">
           {step('5', 'Set Order within project.', '<b>0</b> is the opening image or film of the Project page. Other Assets appear on the page only when you add them as sections (1.5). Any Asset can also be chosen for the homepage gallery (1.8).')}
           {step('6', 'Click Publish on each Asset.', 'An unpublished or incomplete Asset keeps the whole Project off the website. To move an Asset to another Project, change its <b>Project</b>; the Studio warns if an old Project page still shows it, and will not publish a Work-page Asset without a published Project.')}
