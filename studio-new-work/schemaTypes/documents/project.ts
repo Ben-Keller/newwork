@@ -4,6 +4,8 @@ import {
   PUBLIC_MEDIA_BLOCK_TYPES,
   hasAssetReference,
   isRecord,
+  collectBlockingSafetyFlags,
+  describeFlagLocations,
   workPublicationError,
   warningForMissing,
   wordCount,
@@ -103,6 +105,12 @@ async function projectReadinessWarning(
   if (!poster || !isRecord(poster.asset)) todo.push('add a cover image (Work-page card)')
   else if (cover.decorative !== true && !(typeof cover.alt === 'string' && cover.alt.trim())) todo.push('describe the cover image (Work-page card)')
   if (!blocks.some((block) => isRecord(block) && mediaTypes.has(String(block._type)))) todo.push('add an image or video under Project page')
+  blocks.forEach((block, index) => {
+    if (!isRecord(block) || !['heroVideo', 'video', 'shortLoop'].includes(String(block._type))) return
+    if (!hasAssetReference(block.poster) && !isRecord(block.mediaItem)) todo.push(`add a poster to the film in Project page section ${index + 1}`)
+  })
+  const flags = collectBlockingSafetyFlags({...value, needsReview: false, cover: {...cover, focalPoint: undefined}})
+  if (flags.length) todo.push(`untick the boxes under "Review required" on ${describeFlagLocations(flags)}`)
   if (value.editorialStatus !== 'approved') todo.push('choose Approved for website (Approval & publishing)')
   return todo.length ? `Before this can appear on the website: ${todo.join('; ')}. Then click Publish.` : true
 }

@@ -113,7 +113,9 @@ export function buildWorkGallery(
   };
 
   if (placements?.length) {
-    return filterWorkGalleryEntries(placements.flatMap((placement) => {
+    // Editors' Front gallery picks are shown as chosen; the old curation list
+    // applies only to the automatic fallback below.
+    return placements.flatMap((placement) => {
       const work = byId.get(placement.workId);
       return work ? [buildEntry(
         work,
@@ -122,7 +124,7 @@ export function buildWorkGallery(
         placement.treatment,
         placement.btsCaption,
       )] : [];
-    }));
+    });
   }
   return filterWorkGalleryEntries(sortProjects(projects).map((work) => buildEntry(work)));
 }

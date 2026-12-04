@@ -109,6 +109,25 @@ export function collectBlockingSafetyFlags(
   return issues
 }
 
+const FLAG_LOCATION_NAMES: Array<[RegExp, string]> = [
+  [/^cover\.poster\b/u, 'the cover image'],
+  [/^cover\.mobilePoster\b/u, 'the mobile cover image'],
+  [/^cover\.previewPosterOverride\b/u, 'the cover preview image'],
+  [/^cover\.previewVideo\b/u, 'the cover preview film'],
+  [/^cover\b/u, 'the cover'],
+  [/^seo\b/u, 'the sharing image'],
+]
+
+/** Turn internal flag paths into the places an editor can find them. */
+export function describeFlagLocations(paths: string[]): string {
+  const names = paths.map((path) => {
+    const block = /^contentBlocks\[(\d+)\]/u.exec(path)
+    if (block) return `Project page section ${Number(block[1]) + 1}`
+    return FLAG_LOCATION_NAMES.find(([pattern]) => pattern.test(path))?.[1] ?? 'this Project'
+  })
+  return [...new Set(names)].join(', ')
+}
+
 export function workPublicationError(value: unknown): true | string {
   if (!isRecord(value)) return true
   const approvedForWebsite = value.editorialStatus === 'approved' ||
@@ -119,9 +138,15 @@ export function workPublicationError(value: unknown): true | string {
   const cover = isRecord(value.cover) ? value.cover : undefined
   const blocks = Array.isArray(value.contentBlocks) ? value.contentBlocks : []
 
-  const safetyFlags = collectBlockingSafetyFlags({...value, needsReview: false})
+  // The cover's focal point is a hidden import fallback, so its old review flag
+  // can't be cleared by an editor and never blocks publishing.
+  const safetyFlags = collectBlockingSafetyFlags({
+    ...value,
+    needsReview: false,
+    cover: cover ? {...cover, focalPoint: undefined} : cover,
+  })
   if (safetyFlags.length > 0) {
-    problems.push(`clear publication safety flags: ${safetyFlags.join(', ')}`)
+    problems.push(`untick the review boxes under "Review required" on ${describeFlagLocations(safetyFlags)}`)
   }
 
   if (!cover || !hasAssetReference(cover.poster)) {

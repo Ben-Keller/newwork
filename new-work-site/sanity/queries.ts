@@ -33,7 +33,6 @@ export const PUBLIC_PROJECT_FILTER = `
   cover.needsReview != true &&
   cover.previewIsPlaceholder != true &&
   cover.prototypeOnly != true &&
-  cover.focalPoint.needsReview != true &&
   cover.poster.needsReview != true &&
   cover.poster.prototypeOnly != true &&
   cover.poster.altNeedsReview != true &&
@@ -197,12 +196,12 @@ const PUBLIC_BLOCK_PROJECTION = `{
   _type,
   ${INTERNAL_SAFETY_PROJECTION},
   _type == "heroImage" => {mediaItem->{_id, kind, image${IMAGE_PROJECTION}, alt, decorative, caption, credit}, image${IMAGE_PROJECTION}, alt, decorative, displayWidth, caption, credit},
-  _type == "heroVideo" => {mediaItem->{_id, kind, poster${IMAGE_PROJECTION}, videoUrl, alt, decorative, caption, credit}, source${FILE_PROJECTION}, remoteSource, vimeoId, youtubeId, externalUrl, poster${IMAGE_PROJECTION}, aspectRatio, durationSeconds, captionsFile${FILE_PROJECTION}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, caption, credit},
+  _type == "heroVideo" => {mediaItem->{_id, kind, poster${IMAGE_PROJECTION}, "source": videoFile${FILE_PROJECTION}, videoUrl, alt, decorative, caption, credit}, source${FILE_PROJECTION}, remoteSource, vimeoId, youtubeId, externalUrl, poster${IMAGE_PROJECTION}, aspectRatio, durationSeconds, captionsFile${FILE_PROJECTION}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, caption, credit},
   _type == "fullBleedImage" => {mediaItem->{_id, kind, image${IMAGE_PROJECTION}, alt, decorative, caption, credit}, image${IMAGE_PROJECTION}, alt, decorative, caption, credit},
   _type == "containedImage" => {mediaItem->{_id, kind, image${IMAGE_PROJECTION}, alt, decorative, caption, credit}, image${IMAGE_PROJECTION}, alt, decorative, width, alignment, caption, credit},
   _type == "imagePair" => {left${IMAGE_ITEM_PROJECTION}, right${IMAGE_ITEM_PROJECTION}, ratioHandling, sharedCaption, caption, credit},
   _type == "imageGrid" => {images[]${IMAGE_ITEM_PROJECTION}, desktopColumns, mobileLayout, caption, credit},
-  _type == "video" => {mediaItem->{_id, kind, poster${IMAGE_PROJECTION}, videoUrl, alt, decorative, caption, credit}, source${FILE_PROJECTION}, remoteSource, vimeoId, youtubeId, externalUrl, poster${IMAGE_PROJECTION}, aspectRatio, durationSeconds, captionsFile${FILE_PROJECTION}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, autoplay, caption, credit},
+  _type == "video" => {mediaItem->{_id, kind, poster${IMAGE_PROJECTION}, "source": videoFile${FILE_PROJECTION}, videoUrl, alt, decorative, caption, credit}, source${FILE_PROJECTION}, remoteSource, vimeoId, youtubeId, externalUrl, poster${IMAGE_PROJECTION}, aspectRatio, durationSeconds, captionsFile${FILE_PROJECTION}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, autoplay, caption, credit},
   _type == "shortLoop" => {source${FILE_PROJECTION}, remoteSource, poster${IMAGE_PROJECTION}, alt, decorative, autoplayPolicy, startMuted, loop, caption, credit},
   _type == "textNote" => {body, maxWidth, alignment, caption, credit},
   _type == "caption" => {text, credit, association}

@@ -113,6 +113,9 @@ const isSingleImageBlock = (
   block._type === 'heroImage' || block._type === 'fullBleedImage' || block._type === 'containedImage'
 );
 
+/** An embedded Vimeo or YouTube film: never a duplicate of an uploaded loop or poster. */
+const hasEmbed = (video?: { provider?: string; providerId?: string }): boolean => Boolean(video?.provider && video.providerId);
+
 const isVideoBlock = (
   block: ContentBlockView,
 ): block is Extract<ContentBlockView, { _type: 'heroVideo' | 'video' | 'shortLoop' }> => (
@@ -200,10 +203,18 @@ export const splitProjectContent = (
     }
   });
 
+  // A page that opens on a film Asset with no uploaded loop leads with its
+  // embedded (Vimeo/YouTube) film. A page opened from a still keeps the still.
+  const opensOnEmbed = project.cover.mediaType === 'motion' && !project.cover.previewVideo;
+  const embedIndex = project.template === 'video' && opensOnEmbed
+    ? blocks.findIndex((block) => (block._type === 'heroVideo' || block._type === 'video') && hasEmbed(block.video))
+    : -1;
+  const embedHero = embedIndex >= 0 ? blocks[embedIndex] as ProjectMediaBlock : undefined;
+
   return {
-    heroBlock: makeCoverHero(project),
+    heroBlock: embedHero ?? makeCoverHero(project),
     heroCaptions,
-    bodyBlocks: blocks.filter((_, index) => !duplicateIndexes.has(index) && !captionIndexes.has(index)),
+    bodyBlocks: blocks.filter((_, index) => index !== embedIndex && !duplicateIndexes.has(index) && !captionIndexes.has(index)),
   };
 };
 
@@ -226,8 +237,14 @@ export const capProjectMedia = (
 ): ContentBlockView[] => {
   let remaining = limit;
   const kept = new Map<number, ContentBlockView>();
+  // Films are placed first so a long image grid can never push one off the page.
   blocks.forEach((block, index) => {
-    if (!isProjectMediaBlock(block)) return;
+    if (!isProjectMediaBlock(block) || !isVideoBlock(block) || remaining < 1) return;
+    kept.set(index, block);
+    remaining -= 1;
+  });
+  blocks.forEach((block, index) => {
+    if (!isProjectMediaBlock(block) || kept.has(index)) return;
     const weight = mediaWeight(block);
     if (weight <= remaining) {
       kept.set(index, block);
@@ -305,15 +322,26 @@ export const selectWorkAsset = (project: ProjectView, requestedAssetId?: string)
     if (block._type !== 'heroVideo' && block._type !== 'video' && block._type !== 'shortLoop') {
       return true;
     }
+    if (hasEmbed(block.video)) return true;
     return block.video.src !== selectedVideo && block.video.poster?.src !== selectedPoster;
   });
+  const selectedEmbed = selected.kind === 'video' && !selectedVideo && selected.video && hasEmbed(selected.video)
+    ? selected.video
+    : undefined;
+  if (selectedEmbed) {
+    // The page opens on this Asset's own film: reuse its authored block when
+    // there is one, otherwise play the Asset's Vimeo/YouTube link.
+    const index = authoredBlocks.findIndex((block) => isVideoBlock(block) && block.video.providerId === selectedEmbed.providerId);
+    const [film] = index >= 0 ? authoredBlocks.splice(index, 1) : [];
+    authoredBlocks.unshift(film ?? { _key: `${selected.id}-film`, _type: 'heroVideo', video: selectedEmbed });
+  }
 
   return {
     ...project,
     cover: {
       ...project.cover,
       poster: selected.poster,
-      mediaType: selected.kind === 'video' && selected.video?.src ? 'motion' : 'still',
+      mediaType: selected.kind === 'video' && (selected.video?.src || selectedEmbed) ? 'motion' : 'still',
       previewVideo: selected.kind === 'video' ? selected.video?.src : undefined,
       previewPosterOverride: undefined,
       mobilePoster: undefined,

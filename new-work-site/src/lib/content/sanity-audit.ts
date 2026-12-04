@@ -1,5 +1,4 @@
 import {isNonEmptyString, isRecord, type UnknownRecord} from '../../../shared/content-policy';
-import {isExcludedWorkGalleryItem} from './work-gallery';
 
 const SINGLETON_IDS = [
   'siteSettings',
@@ -148,11 +147,6 @@ export function auditPublishedSanity(
     } else {
       galleryAssetIds.push(placement.assetId);
       if (placement.assetKind === 'video') galleryVideoPlacements += 1;
-    }
-    const workSlug = isNonEmptyString(placement.workSlug) ? placement.workSlug : undefined;
-    const assetSlug = isNonEmptyString(placement.assetSlug) ? placement.assetSlug : undefined;
-    if (isExcludedWorkGalleryItem(workSlug, assetSlug)) {
-      errors.push(`Gallery placement ${placementLabel} is still publishing a removed front-gallery item.`);
     }
     if (!isNonEmptyString(placement.workId) || placement.workType !== 'work') {
       errors.push(`Gallery Asset ${placementLabel} must link to a current Project.`);

@@ -130,13 +130,11 @@ describe('published Sanity release audit', () => {
     expect(auditPublishedSanity(snapshot, new Date('2026-08-27T00:00:00Z')).errors).toEqual([]);
   });
 
-  it('fails when Sanity still publishes removed gallery items', () => {
+  it('accepts any front-gallery item editors choose in Sanity', () => {
     const snapshot = validSnapshot();
     snapshot.workPage.gallery[0]!.workSlug = 'fellow';
 
-    expect(auditPublishedSanity(snapshot).errors).toContain(
-      'Gallery placement arc is still publishing a removed front-gallery item.',
-    );
+    expect(auditPublishedSanity(snapshot).errors.join(' ')).not.toMatch(/removed front-gallery item/u);
   });
 
   it('fails when public video assets exist but none are placed in the front gallery', () => {

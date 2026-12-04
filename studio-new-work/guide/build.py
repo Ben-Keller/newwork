@@ -19,7 +19,7 @@ from reportlab_pdf import GuidePdf
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / 'build'
 BUILD.mkdir(exist_ok=True)
-DATE = '2 December 2026'
+DATE = '5 December 2026'
 ORIGINAL = HERE / 'original.pdf'  # the 10 November ReportLab guide (git cc700bb)
 OUTPUT = HERE.parent / 'static' / 'New-Work-Visual-Editing-Guide.pdf'
 
@@ -247,7 +247,7 @@ def chapter():
     p += 1
     # ---- 7: card
     pages.append(page(p, '1.4 / Work-page card', f'''
-      <p class="para">The <b>Work-page card</b> is the Project’s own cover, used when it is shared or previewed and as a fallback image. The homepage tile itself shows the Asset you choose in the Front gallery (1.8).</p>
+      <p class="para">The <b>Work-page card</b> is the Project’s own cover. It appears in the next and previous Project links and in the footer’s client-logo previews. The homepage tile itself shows the Asset you choose in the Front gallery (1.8).</p>
       <div class="row">
         {shot('07-card-top', 470, 330, 250, F, SHOT_W, [(1, F, 592)])}
         <div class="text">{step('1', 'Poster.', 'Upload or select the cover still. Required. Use the crop tool on the image to frame it.')}</div>
@@ -256,17 +256,15 @@ def chapter():
         {shot('08-card-alt', 325, 400, 250, F, SHOT_W, [(2, F, 342), (3, F, 611)])}
         <div class="text">
           {step('2', 'Poster alt text.', 'Describe the image in a sentence. Required unless it only repeats the Project title.')}
-          {step('3', 'Hosted preview video (optional).', 'A silent 3–8 second clip that plays on the card. Add a Preview poster override only if the clip’s first frame is not a good still.')}
+          {step('3', 'Hosted preview video (optional).', 'A silent 3–8 second clip for the footer’s client-logo previews. Add a Preview poster override only if the clip’s first frame is not a good still.')}
         </div>
       </div>
       <div class="row">
         <div style="display:grid;gap:8pt">
-          {shot('09-card-media', 465, 125, 250, F, SHOT_W, [(4, F, 481)])}
-          {shot('10-card-crop', 580, 120, 250, F, SHOT_W, [(5, F, 596)])}
+          {shot('10-card-crop', 580, 120, 250, F, SHOT_W, [(4, F, 596)])}
         </div>
         <div class="text">
-          {step('4', 'Media type.', 'Choose <b>Motion</b> when you add a preview clip, otherwise <b>Still</b>.')}
-          {step('5', 'Crop tab.', 'Leave <b>Card ratio</b> on <b>Portrait — 4:5</b>; the homepage shows every card at 4:5. Add an optional mobile poster only for a different phone crop.')}
+          {step('4', 'Crop tab.', 'Leave <b>Card ratio</b> on <b>Portrait — 4:5</b>; the homepage shows every card at 4:5. Skip the mobile poster: phones use the same cover image.')}
         </div>
       </div>
     '''))

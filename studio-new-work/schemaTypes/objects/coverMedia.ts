@@ -115,6 +115,9 @@ export const coverMedia = defineType({
       type: 'string',
       group: 'media',
       initialValue: 'still',
+      // The opening image or film comes from the Project's Assets, so this
+      // stored value no longer changes the website.
+      hidden: true,
       options: {
         list: [
           {title: 'Still', value: 'still'},
@@ -130,6 +133,7 @@ export const coverMedia = defineType({
       type: 'string',
       group: 'crop',
       initialValue: 'portrait',
+      description: 'The website shows every card at 4:5, so leave this on Portrait.',
       options: {
         list: [
           {title: 'Portrait — 4:5', value: 'portrait'},
@@ -142,7 +146,7 @@ export const coverMedia = defineType({
         Rule.custom(wideFeaturePlacementWarning).warning(),
       ],
     }),
-    defineField({name: 'mobilePoster', title: 'Optional mobile poster', type: 'editorialImage', group: 'crop'}),
+    defineField({name: 'mobilePoster', title: 'Optional mobile poster', type: 'editorialImage', group: 'crop', description: 'Not shown on the website at present; phones use the cover image.'}),
     defineField({name: 'focalPoint', title: 'Fixture focal point', type: 'focalPoint', group: 'crop', hidden: true, readOnly: true}),
     defineField({
       name: 'previewIsPlaceholder',

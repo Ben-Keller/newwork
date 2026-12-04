@@ -269,7 +269,8 @@ function normalizeVideo(raw: UnknownRecord, projectTitle: string): VideoView {
     ...libraryAsset,
     ...raw,
     poster: raw.poster || libraryAsset.poster,
-    externalUrl: raw.externalUrl || libraryAsset.videoUrl,
+    source: raw.source || libraryAsset.source,
+    externalUrl: raw.externalUrl || libraryAsset.videoUrl || raw.videoUrl,
     alt: raw.alt || libraryAsset.alt,
     caption: raw.caption || libraryAsset.caption,
     credit: raw.credit || libraryAsset.credit,
@@ -759,7 +760,7 @@ function tickerWords(value: unknown, fallback: string[]): string[] {
   return words.length ? words : fallback;
 }
 
-function normalizeFooter(value: unknown): FooterSettingsView {
+function normalizeFooter(value: unknown, mode: ContentMode = 'prototype'): FooterSettingsView {
   const footer = recordOrEmpty(value);
   const strapline = Array.isArray(footer.strapline)
     ? footer.strapline.flatMap((candidate, index) => {
@@ -800,7 +801,7 @@ function normalizeFooter(value: unknown): FooterSettingsView {
       }
       return name ? [{key: stringFrom(item._key) || `client-${index}`, name,
         artwork, projectId: stringFrom(item.projectId), url: safeHttpsUrl(item.url)}] : [];
-    }) : placeholderLogos.map(item => ({key: item._key, name: item.name,
+    }) : mode === 'production' ? [] : placeholderLogos.map(item => ({key: item._key, name: item.name,
       artwork: {src: withBase(`/media/client-placeholders/${item.filename}`), width: item.width, height: item.height}})),
     strapline,
     calloutText: stringFrom(footer.calloutText) || 'Looking to create something impactful?',
@@ -886,7 +887,7 @@ export function normalizeSiteSettings(
     reel: normalizeReel(workPage?.reel || fixtureFallback.reel),
     notesEnabled: Boolean(workPage ? workPage.notesEnabled : fixtureFallback.notesEnabled),
     defaultSeo: normalizeSeo(raw.defaultSeo) || { noIndex: true },
-    footer: normalizeFooter(raw.footer),
+    footer: normalizeFooter(raw.footer, mode),
   };
 }
 

@@ -6,6 +6,7 @@ import {
   capProjectMedia,
   renderableProjectBlocks,
   resolveProjectPresentation,
+  selectWorkAsset,
   splitProjectContent,
 } from '../../src/lib/project-layout';
 import type { ContentBlockView, ProjectView } from '../../src/lib/types';
@@ -199,6 +200,42 @@ describe('project page length', () => {
     expect(media(capped)).toBe(6);
     const short = [image('x'), image('y')];
     expect(capProjectMedia(short)).toEqual(short);
+  });
+});
+
+describe('embedded films on project pages', () => {
+  const vimeo = (key: string, id: string): ContentBlockView => ({
+    _key: key, _type: 'heroVideo',
+    video: { provider: 'vimeo', providerId: id, externalUrl: `https://vimeo.com/${id}`, poster: { src: `https://cdn.sanity.io/${key}.jpg`, alt: '', width: 1600, height: 900 } },
+  } as ContentBlockView);
+  const still = { src: 'https://cdn.sanity.io/still.jpg', alt: 'Still', width: 1600, height: 900 };
+  const videoProject = (assets: ProjectView['assets'], contentBlocks: ContentBlockView[]): ProjectView => ({
+    ...getFixtureProjects()[0]!, template: 'video', assets, contentBlocks,
+  });
+
+  it('keeps a Vimeo block when the page opens on a still', () => {
+    const project = selectWorkAsset(videoProject([{ id: 'a', slug: 'a', title: 'Still', kind: 'image', poster: still }], [vimeo('film', '111')]), 'a');
+    const { heroBlock, bodyBlocks } = splitProjectContent(project);
+    expect(heroBlock._type).toBe('heroImage');
+    expect(bodyBlocks.map((block) => block._key)).toContain('film');
+  });
+
+  it('opens on the film when the opening Asset is a Vimeo link', () => {
+    const film = { id: 'f', slug: 'f', title: 'Film', kind: 'video' as const, poster: still,
+      video: { provider: 'vimeo' as const, providerId: '222', externalUrl: 'https://vimeo.com/222', poster: still } };
+    const authored = splitProjectContent(selectWorkAsset(videoProject([film], [vimeo('other', '111'), vimeo('own', '222')]), 'f'));
+    expect(authored.heroBlock._key).toBe('own');
+    expect(authored.bodyBlocks.map((block) => block._key)).toEqual(['other']);
+    const synthesised = splitProjectContent(selectWorkAsset(videoProject([film], []), 'f'));
+    expect(synthesised.heroBlock._type).toBe('heroVideo');
+  });
+
+  it('never trims a film to make room for grid images', () => {
+    const sixImages = { _key: 'g', _type: 'imageGrid',
+      images: Array.from({ length: 6 }, (_, i) => ({ src: `/g-${i}.webp`, width: 800, height: 1000, alt: `g ${i}` })) } as ContentBlockView;
+    const capped = capProjectMedia([sixImages, vimeo('film', '333')]);
+    expect(capped.map((block) => block._key)).toEqual(['g', 'film']);
+    expect((capped[0] as Extract<ContentBlockView, { _type: 'imageGrid' }>).images).toHaveLength(5);
   });
 });
 

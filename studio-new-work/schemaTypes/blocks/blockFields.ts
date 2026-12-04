@@ -176,7 +176,7 @@ export const videoSourceFields = [
           : 'Use an approved HTTPS Vimeo or YouTube watch URL.',
       ),
   }),
-  defineField({name: 'poster', title: 'Poster override', type: 'editorialImage', group: 'content', hidden: ({parent}) => Boolean(parent?.mediaItem)}),
+  defineField({name: 'poster', title: 'Poster', type: 'editorialImage', group: 'content', description: 'Required: the still shown before the film plays, including Vimeo and YouTube films.', hidden: ({parent}) => Boolean(parent?.mediaItem)}),
   defineField({
     name: 'aspectRatio',
     title: 'Aspect ratio',

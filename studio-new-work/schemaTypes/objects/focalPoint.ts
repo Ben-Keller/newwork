@@ -10,23 +10,19 @@ export const focalPoint = defineType({
       name: 'x',
       title: 'Horizontal position',
       type: 'number',
-      validation: (Rule) => Rule.required().min(0).max(1),
+      validation: (Rule) => Rule.min(0).max(1),
     }),
     defineField({
       name: 'y',
       title: 'Vertical position',
       type: 'number',
-      validation: (Rule) => Rule.required().min(0).max(1),
+      validation: (Rule) => Rule.min(0).max(1),
     }),
     defineField({
       name: 'needsReview',
       title: 'Crop needs review',
       type: 'boolean',
-      initialValue: true,
-      validation: (Rule) =>
-        Rule.custom((value) =>
-          value === true ? 'Tune the crop in Studio, then clear this flag.' : true,
-        ).warning(),
+      initialValue: false,
     }),
   ],
   preview: {

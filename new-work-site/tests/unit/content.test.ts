@@ -742,6 +742,8 @@ describe('editable V3 client logos', () => {
   it('uses review placeholders only before the collection exists; respects an editor clearing it', () => {
     expect(normalizeSiteSettings({}, 'prototype').footer.clientLogos).toHaveLength(6);
     expect(normalizeSiteSettings({footer: {clientLogos: []}}, 'production').footer.clientLogos).toEqual([]);
+    // Removing every logo in Studio can leave the field unset: still none in production.
+    expect(normalizeSiteSettings({footer: {}}, 'production').footer.clientLogos).toEqual([]);
   });
   it('keeps editor order, labels and optional destinations', () => {
     const logos = normalizeSiteSettings({footer: {clientLogos: [

@@ -57,7 +57,7 @@ describe('unified Project asset doorways', () => {
     ]);
   });
 
-  it('applies removed front-gallery items to Sanity placements too', () => {
+  it('shows Sanity placements as chosen, even items the old curation list removed', () => {
     const work = {
       ...michaelPhotoWork,
       assets: [{
@@ -78,7 +78,7 @@ describe('unified Project asset doorways', () => {
         cardSize: 'standard',
         treatment: 'standard',
       },
-    ])).toEqual([]);
+    ])).toHaveLength(1);
   });
 
   it('promotes the clicked photo and puts the rest of the shoot below it', () => {

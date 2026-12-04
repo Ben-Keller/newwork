@@ -156,7 +156,7 @@ export const provenanceFields = [
     name: 'needsReview',
     title: 'Asset needs review',
     type: 'boolean',
-    initialValue: true,
+    initialValue: false,
     description: 'Clear only after this imported asset has been reviewed.',
   }),
   defineField({

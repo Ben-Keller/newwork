@@ -19,7 +19,7 @@ export const workPlacement = defineType({
         disableNew: true,
         filter: 'kind in ["image", "video"] && defined(project)',
       },
-      validation: (Rule) => Rule.required().custom(async (value, context) => {
+      validation: (Rule) => [Rule.required(), Rule.custom(async (value, context) => {
         if (!value || typeof value !== 'object' || !('_ref' in value)) return true
         const assetId = String((value as {_ref?: string})._ref || '').replace(/^drafts\./u, '')
         const eligible = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<boolean>(
@@ -33,21 +33,23 @@ export const workPlacement = defineType({
           ]) > 0`,
           {assetId},
         )
-        return eligible ? true : 'Choose a complete visual Asset with a linked Project and accessibility text.'
-      }),
+        return eligible ? true : 'Not shown on the website: this Asset needs a linked Project, its image or poster, and an accessibility description. Fix the Asset, or remove this entry.'
+      }).warning()],
     }),
     defineField({
       name: 'cardSize',
       title: 'Card size',
       type: 'string',
-      description: 'Choose the editorial emphasis. The website handles responsive placement automatically.',
+      description: 'Standard sits in the staggered four-column grid. Wide spans the full row. Tall and Large currently display as Standard.',
       initialValue: 'standard',
+      // BTS photographs use the fixed pinboard layout, so size has no effect there.
+      hidden: ({path}) => path.some((segment) => segment === 'behindTheScenes'),
       options: {
         list: [
           {title: 'Standard', value: 'standard'},
-          {title: 'Tall', value: 'tall'},
-          {title: 'Large', value: 'large'},
-          {title: 'Wide feature', value: 'wide'},
+          {title: 'Tall (displays as Standard)', value: 'tall'},
+          {title: 'Large (displays as Standard)', value: 'large'},
+          {title: 'Wide: full row', value: 'wide'},
         ],
         layout: 'radio',
       },
@@ -58,6 +60,8 @@ export const workPlacement = defineType({
       title: 'Card treatment',
       type: 'string',
       initialValue: 'standard',
+      // Kept for stored values; the website does not style treatments at present.
+      hidden: true,
       options: {
         list: [
           {title: 'Standard', value: 'standard'},
@@ -77,11 +81,10 @@ export const workPlacement = defineType({
       fallbackMedia: 'asset.poster',
       asset: 'asset.title',
       size: 'cardSize',
-      treatment: 'treatment',
     },
-    prepare: ({title, media, fallbackMedia, asset, size, treatment}) => ({
+    prepare: ({title, media, fallbackMedia, asset, size}) => ({
       title: title || 'Choose a gallery Asset',
-      subtitle: [asset, size || 'standard', treatment !== 'standard' ? treatment : undefined]
+      subtitle: [asset, size === 'wide' ? 'Wide: full row' : undefined]
         .filter(Boolean)
         .join(' · '),
       media: media || fallbackMedia,

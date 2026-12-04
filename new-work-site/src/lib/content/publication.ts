@@ -133,7 +133,8 @@ export function isProductionEligible(project: UnknownRecord, now = new Date()): 
   })) return false;
   if (!Array.isArray(project.types) || project.types.length === 0) return false;
   if (project.featuredOnHome && !Number.isFinite(Number(project.homeOrder))) return false;
-  if (hasBlockedContent(cover)) return false;
+  // The cover's focal point is a hidden import fallback editors can't change.
+  if (hasBlockedContent({ ...cover, focalPoint: undefined })) return false;
   if (!cover.decorative && !isNonEmptyString(cover.alt || coverPoster.alt)) return false;
   if (cover.previewIsPlaceholder) return false;
   if (cover.previewVideo && !safeHostedVideoUrl(sourceUrl(cover.previewVideo))) return false;
