@@ -25,11 +25,11 @@ export const PROJECT_TEMPLATES = [
 type TemplateValue = (typeof PROJECT_TEMPLATES)[number]['value']
 
 const Choice = styled.button`
-  all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; border-radius: 3px;
+  all: unset; box-sizing: border-box; display: grid; width: 100%; cursor: pointer; border-radius: 3px;
   &:focus-visible { outline: 2px solid var(--card-focus-ring-color); outline-offset: 2px; }
 `
 const Column = styled.div`display: grid; gap: .75rem;`
-const Choices = styled.div`display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));`
+const Choices = styled.div`display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));`
 const Pad = styled.div`display: grid; gap: .75rem; padding: .75rem;`
 const Sketch = styled.svg`display: block; width: 100%; height: auto; border-radius: 2px; background: #efede6;`
 
