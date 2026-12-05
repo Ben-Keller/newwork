@@ -23,13 +23,16 @@ const pieces = entries.filter((entry) => entry.image?.src).slice(0, pool).map((e
 const shown = pieces.slice(0, slots);
 const reserve = pieces.slice(slots);
 const label = (entry: WorkGalleryEntryView) => `${entry.work.title}${entry.work.client ? `, ${entry.work.client}` : ''}`;
+// A piece whose Project page is not launched yet has no page to open, so it
+// is shown without a link.
+const href = (entry: WorkGalleryEntryView) => (entry.popup ? undefined : withBase(entry.href));
 ---
 {shown.length > 0 && (
   <section class="film-strip" aria-label="Selected work" data-film-strip>
     <ul class="film-strip__set">
       {shown.map(({ entry, tint, video }) => (
         <li class="film-strip__slot" data-film-slot>
-          <a class="film-strip__frame" href={withBase(entry.href)} data-film-tint={tint} aria-label={label(entry)}>
+          <a class="film-strip__frame" href={href(entry)} role={entry.popup ? 'img' : undefined} data-film-tint={tint} aria-label={label(entry)}>
             <ResponsiveImage image={entry.image} sizes="(min-width: 1000px) 160px, 120px" />
             {video && <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-film-video>
               <source data-src={video} type={inferVideoMimeType(video)} />
@@ -40,7 +43,7 @@ const label = (entry: WorkGalleryEntryView) => `${entry.work.title}${entry.work.
     </ul>
     {reserve.length > 0 && <template data-film-reserve>
       {reserve.map(({ entry, tint, video }) => (
-        <a class="film-strip__frame" href={withBase(entry.href)} data-film-tint={tint} aria-label={label(entry)}>
+        <a class="film-strip__frame" href={href(entry)} role={entry.popup ? 'img' : undefined} data-film-tint={tint} aria-label={label(entry)}>
           <ResponsiveImage image={entry.image} sizes="(min-width: 1000px) 160px, 120px" />
           {video && <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-film-video>
             <source data-src={video} type={inferVideoMimeType(video)} />
