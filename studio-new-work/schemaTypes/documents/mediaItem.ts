@@ -33,7 +33,8 @@ async function workPageLinkError(value: unknown, context: ValidationContext): Pr
   const places = await workPagePlacements(context)
   if (!places.length) return true
   const where = places.join(' and ')
-  if (!ref) return `This Asset is on the Work page (${where}), so it needs a Project. Choose one, or remove the Asset from ${where} first.`
+  // In no Project, it shows on its own and opens a pop-up.
+  if (!ref) return true
   const published = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<boolean>(
     'count(*[_id == $ref]) > 0',
     {ref: ref.replace(/^drafts\./u, '')},
@@ -49,7 +50,7 @@ async function projectLinkWarning(value: unknown, context: ValidationContext): P
   if (document?.kind === 'file') return true
   const id = String(document?._id ?? '').replace(/^drafts\./u, '')
   const ref = (value as {_ref?: string} | undefined)?._ref?.replace(/^drafts\./u, '')
-  if (!ref) return 'Not on the website until it belongs to a Project.'
+  if (!ref) return true
   const elsewhere = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<string[]>(
     `array::unique(*[_type == "work" && !(_id in [$ref, "drafts." + $ref]) && references($id)].title)`,
     {id, ref},
@@ -124,7 +125,7 @@ export const mediaItem = defineType({
       title: 'Project',
       type: 'reference',
       group: 'content',
-      description: 'Its gallery tile opens this Project and shows its client.',
+      description: 'Optional. Its gallery tile opens this Project. Leave empty until you know: the tile then opens a pop-up.',
       to: [{type: 'work'}],
       // Weak, so an asset can be published before its new Project is.
       weak: true,
@@ -141,9 +142,17 @@ export const mediaItem = defineType({
       title: 'Client label',
       type: 'string',
       group: 'content',
-      description: 'Optional. Shown instead of the Project’s client, for this tile only.',
+      description: 'The client shown on the homepage for this tile, instead of the Project’s. Needed while it is in no Project.',
       hidden: ({document}) => document?.kind === 'file',
-      validation: (Rule) => Rule.max(120),
+      validation: (Rule) => [
+        Rule.max(120),
+        Rule.custom((value, context) => {
+          const document = context.document as {project?: unknown; kind?: string} | undefined
+          return document?.kind !== 'file' && !document?.project && !value
+            ? 'Add the client: with no Project, this is what the homepage shows.'
+            : true
+        }).warning(),
+      ],
     }),
     defineField({
       name: 'projectOrder',
@@ -206,12 +215,12 @@ export const mediaItem = defineType({
     return true
   }),
   preview: {
-    select: {title: 'title', kind: 'kind', image: 'image', poster: 'poster', project: 'project.title', alt: 'alt', decorative: 'decorative'},
-    prepare: ({title, kind, image, poster, project, alt, decorative}) => ({
+    select: {title: 'title', kind: 'kind', image: 'image', poster: 'poster', project: 'project.title', clientLabel: 'clientLabel', alt: 'alt', decorative: 'decorative'},
+    prepare: ({title, kind, image, poster, project, clientLabel, alt, decorative}) => ({
       title: title || 'Untitled asset',
       subtitle: [
-        kind === 'video' ? 'Video' : kind === 'file' ? 'File' : 'Image',
-        project || 'Not assigned to a Project',
+        kind === 'video' ? 'Film' : kind === 'file' ? 'File' : 'Photo',
+        project || (clientLabel ? `${clientLabel}, not in a Project` : 'Not in a Project'),
         kind !== 'file' && decorative !== true && !alt ? 'Needs description' : undefined,
       ].filter(Boolean).join(' · '),
       media: kind === 'video' ? poster : image,

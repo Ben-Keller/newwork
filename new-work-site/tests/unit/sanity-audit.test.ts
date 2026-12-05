@@ -112,9 +112,29 @@ describe('published Sanity release audit', () => {
       expect.stringContaining('openingHeadline'),
       expect.stringContaining('Hidden approved work'),
       expect.stringContaining('must reference a flat Asset document'),
-      expect.stringContaining('must link to a current Project'),
     ]));
-    expect(result.warnings).toContain('16 legacy Project rollback documents remain in the dataset.');
+    expect(result.warnings).toEqual(expect.arrayContaining([
+      '16 legacy Project rollback documents remain in the dataset.',
+      expect.stringContaining('is in no Project and is not ready to show'),
+    ]));
+  });
+
+  it('accepts a finished gallery Asset that is in no Project yet', () => {
+    const snapshot = validSnapshot();
+    const placement = snapshot.workPage.gallery[0];
+    snapshot.workPage.gallery.push({
+      ...placement,
+      _key: 'loose',
+      assetId: 'asset.loose',
+      workId: undefined,
+      workSlug: undefined,
+      workType: undefined,
+      looseAssetPublic: true,
+    });
+
+    const result = auditPublishedSanity(snapshot, new Date('2026-08-27T00:00:00Z'));
+    expect(result.errors.join('\n')).not.toContain('loose');
+    expect(result.warnings.join('\n')).not.toContain('loose');
   });
 
   it('does not treat future approved Work as a current release failure', () => {

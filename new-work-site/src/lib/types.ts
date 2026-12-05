@@ -259,6 +259,8 @@ export interface WorkGalleryPlacementView {
   photoId?: string;
   cardSize: HomeCardSize;
   treatment: HomeTreatment;
+  /** A photo or film in no Project yet, standing in for one: its tile opens a pop-up. */
+  looseWork?: ProjectView;
 }
 
 export interface WorkGalleryEntryView {

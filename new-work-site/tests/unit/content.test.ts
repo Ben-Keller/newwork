@@ -6,6 +6,7 @@ import localFixtureProjectsJson from '../../src/content/local/projects.json';
 import localFixtureSettingsJson from '../../src/content/local/site-settings.json';
 import {
   adjacentProjects,
+  buildWorkGallery,
   getContentMode,
   getFixtureProjects,
   isProductionEligible,
@@ -92,6 +93,28 @@ function approvedRawProject() {
 }
 
 describe('content mode', () => {
+  it('shows a finished photo in no Project as its own pop-up tile', () => {
+    const settings = normalizeSiteSettings({workPage: {gallery: [{
+      _key: 'loose',
+      assetId: 'asset-loose',
+      looseAsset: {
+        _id: 'asset-loose',
+        slug: 'loose-photo',
+        title: 'Internal title',
+        kind: 'image',
+        clientLabel: 'ESTEE LAUDER',
+        image: {asset: {url: 'https://cdn.sanity.io/images/example/loose.jpg'}},
+        alt: 'A red suit',
+      },
+    }, {_key: 'blocked', assetId: 'asset-blocked', looseAsset: {_id: 'asset-blocked', slug: 'blocked', kind: 'image', needsReview: true, image: {asset: {url: 'https://cdn.sanity.io/images/example/blocked.jpg'}}, alt: 'Blocked'}}]}}, 'production');
+    const [entry, ...rest] = buildWorkGallery([], settings.workGallery);
+
+    expect(rest).toHaveLength(0);
+    expect(entry).toMatchObject({popup: true, asset: {id: 'asset-loose', clientLabel: 'ESTEE LAUDER'}});
+    expect(entry!.work).toMatchObject({title: 'ESTEE LAUDER', client: 'ESTEE LAUDER', page: 'notYet'});
+    expect(entry!.image.src).toContain('loose.jpg');
+  });
+
   it('accepts the public Vimeo reel and rejects management or unrelated URLs', () => {
     const reel = (vimeoUrl: string) => normalizeSiteSettings({workPage: {reel: {enabled: true, vimeoUrl}}}, 'production').reel;
     expect(reel('https://vimeo.com/1043174924').vimeoUrl).toBe('https://vimeo.com/1043174924');

@@ -22,7 +22,7 @@ const pieces = entries.filter((entry) => entry.image?.src).slice(0, pool).map((e
 // are swapped in one frame at a time.
 const shown = pieces.slice(0, slots);
 const reserve = pieces.slice(slots);
-const label = (entry: WorkGalleryEntryView) => `${entry.work.title}${entry.work.client ? `, ${entry.work.client}` : ''}`;
+const label = (entry: WorkGalleryEntryView) => `${entry.work.title}${entry.work.client && entry.work.client !== entry.work.title ? `, ${entry.work.client}` : ''}`;
 // A piece whose Project page is not launched yet has no page to open, so it
 // is shown without a link.
 const href = (entry: WorkGalleryEntryView) => (entry.popup ? undefined : withBase(entry.href));

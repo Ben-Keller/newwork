@@ -743,13 +743,40 @@ function normalizeAboutPage(value: unknown): AboutPageView {
   };
 }
 
+/**
+ * A published photo or film that is in no Project yet. It shows in the gallery
+ * on its own: the tile opens a pop-up and shows the Asset's client label.
+ * It never has a page of its own.
+ */
+function looseAssetWork(value: unknown): ProjectView | undefined {
+  const raw = optionalRecord(value);
+  if (!raw || hasBlockedContent(raw)) return undefined;
+  const asset = normalizeWorkAsset(raw, 0);
+  if (!asset?.poster || asset.kind === 'file') return undefined;
+  const work = normalizeProject({
+    _id: `asset-${asset.id}`,
+    title: asset.clientLabel || 'New Work',
+    slug: `asset-${asset.slug}`,
+    client: asset.clientLabel,
+    pageStatus: 'notYet',
+    editorialStatus: 'approved',
+    types: [asset.kind === 'video' ? 'Film' : 'Photography'],
+    assets: [raw],
+  });
+  return {...work, cover: {...work.cover, poster: asset.poster}};
+}
+
 function normalizeWorkGallery(value: unknown): WorkGalleryPlacementView[] | undefined {
   if (!Array.isArray(value)) return undefined;
   return value.flatMap((candidate, index): WorkGalleryPlacementView[] => {
     const placement = optionalRecord(candidate);
-    const workId = stringFrom(placement?.workId) || stringFrom(placement?.projectId);
+    const looseWork = stringFrom(placement?.workId) || stringFrom(placement?.projectId)
+      ? undefined
+      : looseAssetWork(placement?.looseAsset);
+    const workId = stringFrom(placement?.workId) || stringFrom(placement?.projectId) || looseWork?.id;
     if (!workId) return [];
     return [{
+      ...(looseWork ? {looseWork} : {}),
       _key: stringFrom(placement?._key) || `gallery-${index + 1}`,
       btsCaption: stringFrom(placement?.btsCaption)?.slice(0, 100),
       workId: workId.replace(/^drafts\./u, ''),

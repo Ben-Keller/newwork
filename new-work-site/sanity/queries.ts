@@ -6,9 +6,9 @@
 
 import {defineQuery} from 'groq';
 
-export const PUBLIC_ASSET_FILTER = `
+/** A published photo, film or file that is complete enough to show. */
+export const PUBLIC_MEDIA_FILTER = `
   !(_id in path("drafts.**")) &&
-  defined(project) &&
   defined(slug.current) && length(slug.current) > 0 &&
   (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&
   select(
@@ -17,6 +17,12 @@ export const PUBLIC_ASSET_FILTER = `
     kind == "file" => defined(file.asset),
     false
   )
+`;
+
+/** A public media item that belongs to a Project. */
+export const PUBLIC_ASSET_FILTER = `
+  defined(project) &&
+  ${PUBLIC_MEDIA_FILTER}
 `;
 
 export const PUBLIC_PROJECT_FILTER = `
@@ -289,9 +295,9 @@ const WORK_PAGE_PROJECTION = `{
   tickerCities,
   btsHeading,
   btsSubtitle,
-  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment},
+  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
   manifesto,
-  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment},
+  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
   reel${REEL_PROJECTION},
   notesEnabled,
   seo${SEO_PROJECTION}
@@ -367,7 +373,8 @@ export const SANITY_RELEASE_AUDIT_QUERY = defineQuery(/* groq */ `{
       "assetSlug": asset->slug.current,
       "workId": asset->project->_id,
       "workSlug": asset->project->slug.current,
-      "workType": asset->project->_type
+      "workType": asset->project->_type,
+      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}]) > 0
     }
   },
   "workDocuments": *[_type == "work" && !(_id in path("drafts.**"))]{

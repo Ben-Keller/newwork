@@ -148,12 +148,15 @@ export function auditPublishedSanity(
       galleryAssetIds.push(placement.assetId);
       if (placement.assetKind === 'video') galleryVideoPlacements += 1;
     }
-    if (!isNonEmptyString(placement.workId) || placement.workType !== 'work') {
-      errors.push(`Gallery Asset ${placementLabel} must link to a current Project.`);
-    } else {
-      if (!publicWorkIds.has(placement.workId)) {
-        warnings.push(`Gallery Asset ${placementLabel} links to a Project that is not currently public.`);
+    if (!isNonEmptyString(placement.workId)) {
+      // An Asset in no Project yet shows on its own, opening a pop-up.
+      if (placement.looseAssetPublic !== true) {
+        warnings.push(`Gallery Asset ${placementLabel} is in no Project and is not ready to show.`);
       }
+    } else if (placement.workType !== 'work') {
+      errors.push(`Gallery Asset ${placementLabel} must link to a current Project.`);
+    } else if (!publicWorkIds.has(placement.workId)) {
+      warnings.push(`Gallery Asset ${placementLabel} links to a Project that is not currently public.`);
     }
   }
   const duplicatePlacements = duplicateValues(galleryAssetIds);

@@ -16,10 +16,10 @@ export const workPlacement = defineType({
       title: 'Gallery asset',
       type: 'reference',
       to: [{type: 'mediaItem'}],
-      description: 'Any finished photo or film. Its Project decides where the tile leads.',
+      description: 'Any finished photo or film. In a Project, its tile leads there; in none yet, it opens a pop-up.',
       options: {
         disableNew: true,
-        filter: 'kind in ["image", "video"] && defined(project)',
+        filter: 'kind in ["image", "video"]',
       },
       validation: (Rule) => [Rule.required(), Rule.custom(async (value, context) => {
         if (!value || typeof value !== 'object' || !('_ref' in value)) return true
@@ -28,14 +28,13 @@ export const workPlacement = defineType({
           `count(*[
             _type == "mediaItem" &&
             _id == $assetId &&
-            defined(project) &&
             kind in ["image", "video"] &&
             select(kind == "image" => defined(image.asset), defined(poster.asset)) &&
             (decorative == true || length(coalesce(alt, "")) > 0)
           ]) > 0`,
           {assetId},
         )
-        return eligible ? true : 'Not shown on the website: this Asset needs a linked Project, its image or poster, and an accessibility description. Fix the Asset, or remove this entry.'
+        return eligible ? true : 'Not shown on the website until it is published with its picture and a description. Fix it, or remove this tile.'
       }).warning()],
     }),
     defineField({
@@ -86,12 +85,12 @@ export const workPlacement = defineType({
       placementKey: '_key',
     },
     prepare: ({title, media, fallbackMedia, asset, clientLabel, projectClient, btsCaption, placementKey}) => ({
-      title: btsCaption || title || 'Choose a gallery Asset',
+      title: btsCaption || title || clientLabel || asset || 'Choose a photo or film',
       // Read by the grid tile caption (components/GalleryTile).
       client: clientLabel || projectClient,
       placementKey,
       // An Asset's own client label is what the gallery board shows.
-      subtitle: clientLabel || asset,
+      subtitle: title ? clientLabel || asset : 'Not in a Project yet',
       media: media || fallbackMedia,
     }),
   },

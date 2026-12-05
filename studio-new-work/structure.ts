@@ -55,6 +55,10 @@ export const structure: StructureResolver = (S) =>
             .items([
               S.documentTypeListItem('mediaItem').title('Everything'),
               S.listItem()
+                .id('assets-loose')
+                .title('Not in a Project')
+                .child(S.documentList().id('assets-loose-list').title('Not in a Project').schemaType('mediaItem').filter('_type == "mediaItem" && kind in ["image", "video"] && !defined(project)').defaultOrdering([{field: '_createdAt', direction: 'desc'}])),
+              S.listItem()
                 .id('assets-images')
                 .title('Photos')
                 .child(S.documentList().id('assets-images-list').title('Photos').schemaType('mediaItem').filter('_type == "mediaItem" && kind == "image"').defaultOrdering([{field: 'title', direction: 'asc'}])),

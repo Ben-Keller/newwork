@@ -83,6 +83,9 @@ export function buildWorkGallery(
     byId.set(project.id, project);
     byId.set(project.id.replace(/^drafts\./u, ''), project);
   });
+  placements?.forEach((placement) => {
+    if (placement.looseWork) byId.set(placement.workId, placement.looseWork);
+  });
 
   const buildEntry = (
     work: ProjectView,

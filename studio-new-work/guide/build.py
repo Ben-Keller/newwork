@@ -168,7 +168,7 @@ page('1.1 / Project details', f'''
 ''')
 
 page('1.2 / Photos &amp; films', f'''
-  <p class="lead">Each photo or film belongs to its Project. Add and arrange them on the Project’s <b>Photos &amp; films</b> tab.</p>
+  <p class="lead">Add and arrange a Project’s photos and films on its <b>Photos &amp; films</b> tab. One you cannot place yet can wait in <b>Asset library → Not in a Project</b>.</p>
   {row(shot('photos', PROJ, 790, 280, 510, 265, [(1, 129, 377), (2, 700, 352), (3, 129, 745), (4, 129, 475)]),
       step(1, 'Drop photos onto the box,', 'or click <b>Add photos</b>. Each becomes part of this Project.'),
       step(2, 'Add film', 'opens a new film beside the Project. Paste its Vimeo or YouTube link, then click <b>Use the film’s own still</b> for its poster.'),
@@ -224,6 +224,7 @@ page('02 / Homepage gallery', f'''
       step('', 'Reserve.', 'Tiles past the number shown wait, dimmed and dashed. Drag one up into the homepage to use it, or drag a homepage tile down to rest it. Nothing is deleted.'))}
   {row(shot('tile', DOC, 790, 195, 560, 240),
       step('', 'Click a tile', 'to edit its Project right there: title, client, Project page and layout. Changes are the same as editing the Project itself. <b>Open full project</b> opens everything else.'),
+      step('', 'Not sure of the Project yet?', 'A photo or film can go in the gallery without one: its tile opens a pop-up showing the <b>Client</b> you type on the tile. Find these in <b>Asset library → Not in a Project</b>, and choose a Project when you know.'),
       tip('Publish the Work page after changing the gallery. If you changed a Project from a tile, publish that Project too.'))}
 ''')
 
