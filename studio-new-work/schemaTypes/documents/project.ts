@@ -18,7 +18,7 @@ import {PROJECT_TEMPLATES, ProjectTemplateInput} from '../../components/ProjectT
 import {PROJECT_PAGE_OPTIONS, pageIsOn, projectPage} from '../projectPage'
 import {ProjectChecklistInput} from '../../components/ProjectChecklist'
 import {ProjectPreview} from '../../components/ProjectPreview'
-import {READINESS_ASSETS_QUERY, projectReadinessItems, projectReadinessMessage, type ReadinessAsset} from '../projectReadiness'
+import {READINESS_ASSETS_QUERY, latestAssets, projectReadinessItems, projectReadinessMessage, type ReadinessAsset} from '../projectReadiness'
 
 async function isUniqueSlug(slug: string | undefined, context: ValidationContext): Promise<boolean> {
   if (!slug) return true
@@ -46,7 +46,7 @@ async function approvedProjectAssetsError(
 ): Promise<true | string> {
   if (!isRecord(value)) return true
   const workId = String(value._id || context.document?._id || '').replace(/^drafts\./u, '')
-  const assets = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<Array<{
+  const assets = latestAssets(await context.getClient({apiVersion: SANITY_API_VERSION}).withConfig({perspective: 'raw'}).fetch<Array<{
     _id: string
     accessible: boolean
     hasMedia: boolean
@@ -62,7 +62,7 @@ async function approvedProjectAssetsError(
       "accessible": kind == "file" || decorative == true || length(coalesce(alt, "")) > 0
     }`,
     {workId},
-  )
+  ))
   if (!assets.length) return 'Add at least one photo or film in the Photos & films tab before publishing.'
   const blocked = assets.filter((asset) => !asset.hasMedia || !asset.accessible)
   return blocked.length === 0 ? true
@@ -80,7 +80,7 @@ async function projectReadinessWarning(
 ): Promise<true | string> {
   if (!isRecord(value)) return true
   const workId = String(value._id || context.document?._id || '').replace(/^drafts\./u, '')
-  const assets = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<ReadinessAsset[]>(READINESS_ASSETS_QUERY, {workId})
+  const assets = latestAssets(await context.getClient({apiVersion: SANITY_API_VERSION}).withConfig({perspective: 'raw'}).fetch<ReadinessAsset[]>(READINESS_ASSETS_QUERY, {workId}))
   const items = projectReadinessItems(value, assets)
   return items.length ? projectReadinessMessage(items) : true
 }
@@ -145,15 +145,16 @@ export const work = defineType({
     }),
     defineField({
       name: 'owner',
-      title: 'Internal owner',
+      title: 'Owner',
       type: 'string',
-      group: 'advanced',
+      group: 'overview',
+      description: 'Who looks after this Project. Shown on the Projects board, never on the website.',
       options: {list: [
         {title: 'Oliver', value: 'oliver'},
         {title: 'Michael', value: 'michael'},
         {title: 'Collective', value: 'collective'},
         {title: 'Other', value: 'other'},
-      ]},
+      ], layout: 'radio', direction: 'horizontal'},
     }),
     defineField({
       name: 'client',
@@ -194,7 +195,7 @@ export const work = defineType({
       title: 'Hidden page',
       type: 'boolean',
       group: 'overview',
-      // Replaced by Project page: Live, by link only. Kept for stored values.
+      // Replaced by Project page: Hidden. Kept for stored values.
       hidden: true,
     }),
     defineField({name: 'role', title: 'Role', type: 'string', group: 'overview', validation: (Rule) => Rule.max(120)}),

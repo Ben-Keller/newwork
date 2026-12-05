@@ -16,7 +16,7 @@ export const hiddenPageBadge: DocumentBadgeComponent = ({draft, published}) => {
     case 'notYet':
       return {label: 'Page not launched', title: 'Its gallery tiles open a pop-up until the page is set to Live', color: 'primary'}
     case 'byLink':
-      return {label: 'Page by link only', title: 'Shared by link only; not listed on the website', color: 'warning'}
+      return {label: 'Hidden page', title: 'Works for anyone with the link; not listed on the website or in search', color: 'warning'}
     default:
       return null
   }

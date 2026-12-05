@@ -18,19 +18,23 @@ type Row = {
   template?: string
   unlisted?: boolean
   cover?: string
+  owner?: string
 }
 
 type Project = Row & {id: string; page: ProjectPage; draft: boolean; published: boolean}
 
 const QUERY = `*[_type == "work" && !(_id in path("versions.**"))]{
-  _id, title, client, pageStatus, template, unlisted, "cover": cover.poster.asset->url
+  _id, title, client, owner, pageStatus, template, unlisted, "cover": cover.poster.asset->url
 }`
 
 const COLUMNS: Array<{page: ProjectPage; title: string; note: string}> = [
   {page: 'notYet', title: 'Not launched yet', note: 'Gallery tiles open a pop-up'},
   {page: 'live', title: 'Live', note: 'Gallery tiles open the page'},
-  {page: 'byLink', title: 'Live, by link only', note: 'Off the homepage and search'},
+  {page: 'byLink', title: 'Hidden', note: 'Works by link; off the homepage and search'},
 ]
+
+/** Who looks after a Project, shown on its card. */
+const OWNERS: Record<string, string> = {oliver: 'Oliver', michael: 'Michael', collective: 'Collective'}
 
 /** The three columns side by side when there is room, stacked when not. */
 const Columns = styled.div`
@@ -90,7 +94,7 @@ function ProjectCard({project, selected, onDragStart}: {project: Project; select
         </Card>
         <Stack gap={2} padding={3}>
           <Text size={1} weight="semibold" textOverflow="ellipsis">{project.title || 'Untitled Project'}</Text>
-          <Text size={0} muted textOverflow="ellipsis">{project.client || ' '}</Text>
+          <Text size={0} muted textOverflow="ellipsis">{[project.client, OWNERS[project.owner ?? '']].filter(Boolean).join(' · ') || ' '}</Text>
           {!project.published ? <Box><Badge tone="caution" fontSize={0}>Not published yet</Badge></Box>
             : project.draft ? <Box><Badge tone="caution" fontSize={0}>Unpublished changes</Badge></Box> : null}
         </Stack>

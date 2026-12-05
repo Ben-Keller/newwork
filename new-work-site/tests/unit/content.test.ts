@@ -7,6 +7,7 @@ import localFixtureSettingsJson from '../../src/content/local/site-settings.json
 import {
   adjacentProjects,
   buildWorkGallery,
+  hiddenAssetWorks,
   getContentMode,
   getFixtureProjects,
   isProductionEligible,
@@ -93,6 +94,34 @@ function approvedRawProject() {
 }
 
 describe('content mode', () => {
+  it('builds hidden pages for single photos and films, never listed or indexed', () => {
+    const [film, blocked] = [
+      hiddenAssetWorks([{
+        asset: {
+          _id: 'asset-film',
+          slug: 'wild-oyster-promo',
+          kind: 'video',
+          videoUrl: 'https://vimeo.com/1220485701/2a33428db4',
+          poster: {asset: {url: 'https://cdn.sanity.io/images/example/film.jpg'}},
+          alt: 'A boat on an oyster farm',
+        },
+        projectTitle: 'Wild Oyster Project — Promo',
+        projectClient: 'Wild Oyster Project',
+      }]),
+      hiddenAssetWorks([{asset: {_id: 'b', slug: 'b', kind: 'image', needsReview: true, image: {asset: {url: 'https://cdn.sanity.io/images/example/b.jpg'}}, alt: 'B'}}]),
+    ];
+    expect(film).toHaveLength(1);
+    expect(film[0]).toMatchObject({
+      title: 'Wild Oyster Project — Promo',
+      client: 'Wild Oyster Project',
+      page: 'byLink',
+      unlisted: true,
+      seo: {noIndex: true},
+      assets: [{slug: 'wild-oyster-promo', kind: 'video'}],
+    });
+    expect(blocked).toHaveLength(0);
+  });
+
   it('shows a finished photo in no Project as its own pop-up tile', () => {
     const settings = normalizeSiteSettings({workPage: {gallery: [{
       _key: 'loose',

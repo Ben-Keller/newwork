@@ -3870,6 +3870,13 @@
         },
         "optional": true
       },
+      "hiddenPage": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
       "clientLabel": {
         "type": "objectAttribute",
         "value": {

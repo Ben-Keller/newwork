@@ -748,22 +748,40 @@ function normalizeAboutPage(value: unknown): AboutPageView {
  * on its own: the tile opens a pop-up and shows the Asset's client label.
  * It never has a page of its own.
  */
-function looseAssetWork(value: unknown): ProjectView | undefined {
+function looseAssetWork(
+  value: unknown,
+  page: {status: 'notYet' | 'byLink'; title?: string; client?: string} = {status: 'notYet'},
+): ProjectView | undefined {
   const raw = optionalRecord(value);
   if (!raw || hasBlockedContent(raw)) return undefined;
   const asset = normalizeWorkAsset(raw, 0);
   if (!asset?.poster || asset.kind === 'file') return undefined;
+  const client = asset.clientLabel || page.client;
   const work = normalizeProject({
     _id: `asset-${asset.id}`,
-    title: asset.clientLabel || 'New Work',
+    title: page.title || client || 'New Work',
     slug: `asset-${asset.slug}`,
-    client: asset.clientLabel,
-    pageStatus: 'notYet',
+    client,
+    pageStatus: page.status,
+    seo: page.status === 'byLink' ? {noIndex: true} : undefined,
     editorialStatus: 'approved',
     types: [asset.kind === 'video' ? 'Film' : 'Photography'],
     assets: [raw],
   });
   return {...work, cover: {...work.cover, poster: asset.poster}};
+}
+
+/** Photos and films with a hidden page: built, but never listed or indexed. */
+export function hiddenAssetWorks(value: unknown): ProjectView[] {
+  return (Array.isArray(value) ? value : []).flatMap((candidate) => {
+    const record = optionalRecord(candidate);
+    const work = looseAssetWork(record?.asset, {
+      status: 'byLink',
+      title: stringFrom(record?.projectTitle),
+      client: stringFrom(record?.projectClient),
+    });
+    return work ? [work] : [];
+  });
 }
 
 function normalizeWorkGallery(value: unknown): WorkGalleryPlacementView[] | undefined {
@@ -1001,6 +1019,7 @@ function prototypeContent(): SiteContent {
     settings: normalizeSiteSettings(fixtureSiteSettings, 'prototype'),
     projects,
     hiddenProjects: [],
+    hiddenAssets: [],
     galleryEntries: buildPrototypeWorkGallery(projects, michaelPhotoWork.id),
     notes: [],
   };
@@ -1077,7 +1096,8 @@ async function sanityContent(mode: 'preview' | 'production'): Promise<SiteConten
       projects.filter((project) => mode !== 'production' || project.featuredOnHome),
       settings.workGallery,
     );
-    return { mode, settings, projects, hiddenProjects, galleryEntries, notes };
+    const hiddenAssets = hiddenAssetWorks((settingsRaw as UnknownRecord).hiddenAssets);
+    return { mode, settings, projects, hiddenProjects, hiddenAssets, galleryEntries, notes };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Sanity ${mode} content could not be loaded; fixture fallback is disabled. ${message}`);

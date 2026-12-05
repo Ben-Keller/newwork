@@ -1,0 +1,23 @@
+---
+import WorkDetailPage from '../../components/WorkDetailPage.astro';
+import { getSiteContent } from '../../lib/content';
+import type { ProjectView, SiteContent } from '../../lib/types';
+
+/** A single film with a hidden page: it works by link, but is never listed. */
+export async function getStaticPaths() {
+  const content = await getSiteContent();
+  return content.hiddenAssets.flatMap((work) => work.assets
+    .filter((asset) => asset.kind === 'video')
+    .map((asset) => ({params: {asset: asset.slug}, props: {work, selectedAssetId: asset.id, content}})));
+}
+
+interface Props {
+  work: ProjectView;
+  selectedAssetId: string;
+  content: SiteContent;
+}
+
+const { work, selectedAssetId, content } = Astro.props;
+---
+
+<WorkDetailPage work={work} selectedAssetId={selectedAssetId} content={content} />

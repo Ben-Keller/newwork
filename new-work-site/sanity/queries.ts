@@ -280,6 +280,18 @@ const REEL_PROJECTION = `{
   aspectRatio
 }`
 
+/** Photos and films given a hidden page of their own: shared by link only. */
+const HIDDEN_ASSETS_PROJECTION = `"hiddenAssets": *[
+  _type == "mediaItem" &&
+  hiddenPage == true &&
+  kind in ["image", "video"] &&
+  ${PUBLIC_MEDIA_FILTER}
+]{
+  "asset": ${WORK_ASSET_PROJECTION},
+  "projectTitle": project->title,
+  "projectClient": project->client
+}`
+
 const WORK_PAGE_PROJECTION = `{
   galleryCount,
   showBts,
@@ -423,7 +435,8 @@ const SITE_SETTINGS_PROJECTION = `{
   "workPage": *[_id == "workPage"][0]${WORK_PAGE_PROJECTION},
   "aboutPage": *[_id == "aboutPage"][0]${ABOUT_PAGE_PROJECTION},
   "contactPage": *[_id == "contactPage"][0]${CONTACT_PAGE_PROJECTION},
-  "footer": *[_id == "footerSettings"][0]${FOOTER_PROJECTION}
+  "footer": *[_id == "footerSettings"][0]${FOOTER_PROJECTION},
+  ${HIDDEN_ASSETS_PROJECTION}
 }`
 
 const PREVIEW_SITE_SETTINGS_PROJECTION = `{
@@ -437,7 +450,8 @@ const PREVIEW_SITE_SETTINGS_PROJECTION = `{
   "workPage": *[_id == "workPage"][0]${WORK_PAGE_PROJECTION},
   "aboutPage": *[_id == "aboutPage"][0]${ABOUT_PAGE_PROJECTION},
   "contactPage": *[_id == "contactPage"][0]${CONTACT_PAGE_PROJECTION},
-  "footer": *[_id == "footerSettings"][0]${FOOTER_PROJECTION}
+  "footer": *[_id == "footerSettings"][0]${FOOTER_PROJECTION},
+  ${HIDDEN_ASSETS_PROJECTION}
 }`
 
 export const SITE_SETTINGS_QUERY = defineQuery(/* groq */ `*[_id == "siteSettings" &&

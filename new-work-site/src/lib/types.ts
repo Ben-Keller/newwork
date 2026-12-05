@@ -417,6 +417,8 @@ export interface SiteContent {
   projects: ProjectView[];
   /** Hidden pages: built at /work/<slug> for sharing, listed nowhere. */
   hiddenProjects: ProjectView[];
+  /** Single photos and films with a hidden page of their own, at /film/ or /photo/ plus their slug. */
+  hiddenAssets: ProjectView[];
   galleryEntries: WorkGalleryEntryView[];
   notes: NoteView[];
 }

@@ -4,8 +4,8 @@
  *
  * - notYet: no page is built; gallery cards open their photo or film in a
  *   pop-up. The page can be worked on and published meanwhile.
- * - byLink: the page is built for sharing by link, but left off the homepage,
- *   next/previous links and search engines.
+ * - byLink ("Hidden"): the page is built for sharing by link, but left off the
+ *   homepage, next/previous links and search engines.
  * - live: the page is built and gallery cards open it.
  */
 export type ProjectPage = 'notYet' | 'byLink' | 'live'
@@ -13,7 +13,7 @@ export type ProjectPage = 'notYet' | 'byLink' | 'live'
 export const PROJECT_PAGE_OPTIONS: {value: ProjectPage; title: string; short: string}[] = [
   {value: 'notYet', title: 'Not launched yet: its gallery tiles open a pop-up', short: 'Pop-up only'},
   {value: 'live', title: 'Live: its gallery tiles open the page', short: 'Page live'},
-  {value: 'byLink', title: 'Live, by link only: off the homepage and search', short: 'Page by link only'},
+  {value: 'byLink', title: 'Hidden: works by link, off the homepage and search', short: 'Hidden page'},
 ]
 
 /**

@@ -136,8 +136,8 @@ page('01 / Projects', f'''
       step(3, 'The board has three columns,', 'one for each state of a Project’s page:'),
       table(('Not launched yet', 'Its gallery tiles open a pop-up of their photo or film. Build the page meanwhile.'),
             ('Live', 'Its gallery tiles open the Project page.'),
-            ('Live, by link only', 'The page works for anyone with the link, but is off the homepage and search.')),
-      step(4, 'Click a card', 'to open the Project beside the board. Drag a card to another column to change its page, then Publish the Project.'),
+            ('Hidden', 'The page works for anyone with the link, but is off the homepage and search.')),
+      step(4, 'Click a card', 'to open the Project beside the board. Each card shows its client and who looks after it. Drag a card to another column to change its page, then Publish the Project.'),
       '<p class="small">A badge on a card means it has changes waiting to be published.</p>')}
   <div class="callout">
     <h2>A Project is on the website once it is published and has</h2>
@@ -162,7 +162,8 @@ page('1.1 / Project details', f'''
          ('Client', 'The brand, shown on the homepage train board. Use a placeholder such as “Client 07” until it is confirmed; never a person’s name.'),
          ('Year', 'Optional.'),
          ('Type of work', 'Tick at least one: Film, Photography, Campaign, Animation or BTS.'),
-         ('Project page', 'Not launched yet, Live, or Live by link only (page 1.4). The same as dragging its card on the board.'),
+         ('Project page', 'Not launched yet, Live, or Hidden (page 1.4). The same as dragging its card on the board.'),
+         ('Owner', 'Who looks after the Project: Oliver, Michael or Collective. Shown on the board only.'),
          ('Role', 'What New Work did, for example “Director, Editor”.'),
          ('Short description', 'One short paragraph under the title on the Project page, up to about 90 words.'))}
 ''')
@@ -180,7 +181,8 @@ page('1.2 / Photos &amp; films', f'''
             ('Decorative', 'Only when the picture adds nothing the nearby text does not already say.'),
             ('Title', 'For finding it in the Studio. Not shown on the website.'),
             ('Project', 'Optional. Its gallery tile opens this Project; with none yet, the tile opens a pop-up.'),
-            ('Client label', 'The client the homepage shows for this tile. Needed while it is in no Project.'),
+            ('Client label', 'Optional. The client the homepage shows for this tile; leave empty for none.'),
+            ('Hidden page', 'A page of its own to share by link, even if it is in no gallery. The link shows once it is on.'),
             ('Caption &amp; credit', 'An optional caption under its pop-up, and a credit.')),
       tip('When you publish the Project, its finished photos and films publish with it: the button reads <b>Publish with 3 photos and films</b>.'))}
 ''')
@@ -205,7 +207,7 @@ page('1.4 / Publish, launch and edit', f'''
   {step('', 'Publish.', 'Click <b>Publish</b> at the bottom right of the Project. Its finished photos and films publish with it. If Publish is greyed out, a tab with a red mark has a required field to fill in.')}
   {step('', 'Put it on the homepage.', 'Add one of its photos or films to the Front gallery (section 02) and publish the Work page.')}
   {step('', 'Launch its page.', 'When the page is ready, drag its card into <b>Live</b> on the Projects board (or set Project page to Live) and Publish. Every gallery tile of the Project now opens its page.')}
-  {step('', 'Share it quietly.', 'Choose <b>Live, by link only</b>: the page works at <i>ben-keller.github.io/newwork/work/</i> plus its slug, but is not listed anywhere.')}
+  {step('', 'Share it quietly.', 'Choose <b>Hidden</b>: the page works at <i>ben-keller.github.io/newwork/work/</i> plus its slug, but is not on the homepage or in search. A single photo or film can have a hidden page too: turn on its <b>Hidden page</b> switch and copy the link shown.')}
   {step('', 'Edit later.', 'Open it from <b>Projects</b>, change what you need and Publish. To take work off the homepage, remove its tile from the Front gallery. To take a Project offline, choose <b>Unpublish</b> from the menu beside Publish.')}
   <div class="label" style="margin-top:6pt">Not showing up?</div>
   {table(('Not on the website at all', 'Read the panel at the top of the Project: it lists what is missing.'),

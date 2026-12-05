@@ -1,3 +1,4 @@
+import {HiddenPageInput} from '../../components/HiddenPageInput'
 import {videoPosterInput} from '../../components/VideoPosterInput'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {defineArrayMember, defineField, defineType, type ValidationContext} from 'sanity'
@@ -138,21 +139,22 @@ export const mediaItem = defineType({
       ],
     }),
     defineField({
+      name: 'hiddenPage',
+      title: 'Hidden page',
+      type: 'boolean',
+      group: 'content',
+      description: 'A page of its own to share by link, even if it is in no gallery. Never listed on the website or in search.',
+      hidden: ({document}) => document?.kind === 'file',
+      components: {input: HiddenPageInput},
+    }),
+    defineField({
       name: 'clientLabel',
       title: 'Client label',
       type: 'string',
       group: 'content',
-      description: 'The client shown on the homepage for this tile, instead of the Project’s. Needed while it is in no Project.',
+      description: 'Optional. The client the homepage shows for this tile, instead of its Project’s. Leave empty to show none.',
       hidden: ({document}) => document?.kind === 'file',
-      validation: (Rule) => [
-        Rule.max(120),
-        Rule.custom((value, context) => {
-          const document = context.document as {project?: unknown; kind?: string} | undefined
-          return document?.kind !== 'file' && !document?.project && !value
-            ? 'Add the client: with no Project, this is what the homepage shows.'
-            : true
-        }).warning(),
-      ],
+      validation: (Rule) => Rule.max(120),
     }),
     defineField({
       name: 'projectOrder',

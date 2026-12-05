@@ -174,7 +174,7 @@ function LooseAssetSettings({assetId, onOpen}: {assetId: string; onOpen: () => v
         <LinkedText
           label="Client"
           value={label}
-          placeholder="Shown on the homepage, e.g. ESTEE LAUDER"
+          placeholder="Optional, e.g. ESTEE LAUDER"
           onCommit={(next) => patch.execute([next ? {set: {clientLabel: next}} : {unset: ['clientLabel']}])}
         />
         {changed && errors.length > 0 ? (

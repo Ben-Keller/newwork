@@ -20,6 +20,20 @@ export const READINESS_ASSETS_QUERY = `*[_type == "mediaItem" && project._ref ==
 
 export type ReadinessAsset = {_id: string; complete: boolean}
 
+/**
+ * One row per Asset, its draft winning: a new Project's films are often still
+ * drafts, and publishing the Project publishes them with it. Fetch with the
+ * raw perspective so drafts are included at all.
+ */
+export function latestAssets<T extends {_id: string}>(rows: T[]): T[] {
+  const byId = new Map<string, T>()
+  for (const row of rows) {
+    const id = row._id.replace(/^drafts\./u, '')
+    if (row._id !== id || !byId.has(id)) byId.set(id, row)
+  }
+  return [...byId.values()]
+}
+
 export type ReadinessItem = {
   /** What to do, starting with a verb. */
   text: string

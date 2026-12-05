@@ -9,6 +9,7 @@ import {projectPage} from '../schemaTypes/projectPage'
 import {SANITY_API_VERSION} from '../sanity.constants'
 import {
   READINESS_ASSETS_QUERY,
+  latestAssets,
   READINESS_TAB_NAMES,
   projectReadinessItems,
   type ReadinessAsset,
@@ -23,13 +24,14 @@ const CHECKLIST_QUERY = `{
 
 /** Linked Assets and gallery picks, refreshed whenever one of them changes. */
 function useChecklistData(workId: string): ChecklistData | undefined {
-  const client = useClient({apiVersion: SANITY_API_VERSION})
+  const base = useClient({apiVersion: SANITY_API_VERSION})
+  const client = useMemo(() => base.withConfig({perspective: 'raw'}), [base])
   const [data, setData] = useState<ChecklistData>()
   useEffect(() => {
     if (!workId) return undefined
     let current = true
     const load = () => client.fetch<ChecklistData>(CHECKLIST_QUERY, {workId})
-      .then((result) => { if (current) setData(result) })
+      .then((result) => { if (current) setData({...result, assets: latestAssets(result.assets)}) })
       .catch(() => undefined)
     load()
     let timer: ReturnType<typeof setTimeout> | undefined
