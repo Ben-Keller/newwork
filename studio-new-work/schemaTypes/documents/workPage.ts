@@ -19,9 +19,8 @@ function uniqueGalleryAssets(value: unknown): true | string {
 /**
  * The gallery grids always show every tile: the Studio's "Show all items"
  * collapse would hide the order the client is arranging.
- * (collapseItemsAfter arrived in a later Sanity than the installed types.)
  */
-const GRID_OPTIONS = {layout: 'grid' as const, collapseItemsAfter: false}
+const GRID_OPTIONS = {layout: 'grid' as const, collapseItemsAfter: false as const}
 export const workPage = defineType({
   name: 'workPage',
   title: 'Work page',
