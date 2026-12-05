@@ -1,5 +1,6 @@
 import {ProjectsIcon} from '@sanity/icons/Projects'
 import {defineField, defineType} from 'sanity'
+import {PlacementPreview} from '../../components/GalleryTile'
 import {SANITY_API_VERSION} from '../../sanity.constants'
 
 export const workPlacement = defineType({
@@ -74,6 +75,7 @@ export const workPlacement = defineType({
       validation: (Rule) => Rule.required(),
     }),
   ],
+  components: {preview: PlacementPreview},
   preview: {
     select: {
       title: 'asset.project.title',
@@ -81,10 +83,16 @@ export const workPlacement = defineType({
       fallbackMedia: 'asset.poster',
       asset: 'asset.title',
       clientLabel: 'asset.clientLabel',
+      projectClient: 'asset.project.client',
+      btsCaption: 'btsCaption',
+      placementKey: '_key',
       size: 'cardSize',
     },
-    prepare: ({title, media, fallbackMedia, asset, clientLabel, size}) => ({
-      title: title || 'Choose a gallery Asset',
+    prepare: ({title, media, fallbackMedia, asset, clientLabel, projectClient, btsCaption, placementKey, size}) => ({
+      title: btsCaption || title || 'Choose a gallery Asset',
+      // Read by the grid tile caption (components/GalleryTile).
+      client: clientLabel || projectClient,
+      placementKey,
       // A Feature card's own client is what the gallery board shows.
       subtitle: [clientLabel || asset, size === 'wide' ? 'Wide: full row' : undefined]
         .filter(Boolean)
