@@ -327,7 +327,7 @@ def chapter():
     # ---- 10: show, edit, troubleshoot
     pages.append(page(p, '1.8 – 1.10 / Show, edit and check', f'''
       <div class="row">
-        {shot('23-front-gallery', 205, 395, 250, 90, SHOT_W, [(1, 350, 581)])}
+        {shot('23-front-gallery', 236, 498, 250, 100, 750, [(1, 352, 717)])}
         <div class="text">
           {step('1.8', 'Put it on the homepage.', 'Open <b>Work page &gt; Front gallery</b>, click <b>Add item</b> and choose one of the Project’s Assets. Drag it into place and Publish the Work page. Only entries up to <b>Gallery tiles shown</b> (16) appear; later ones are dimmed and marked <b>Not shown</b>. A Feature project can only be opened from the gallery, so add its Assets here.')}
           {step('', 'Or share it by link only.', 'Turn on <b>Hidden page</b> in Project details, approve and publish. The page lives at <i>ben-keller.github.io/newwork/work/</i> plus its slug, and stays off the homepage, next/previous links and search engines.')}
