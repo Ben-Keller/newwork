@@ -1,4 +1,4 @@
-import {ControlsIcon} from '@sanity/icons/Controls'
+import {BlockElementIcon} from '@sanity/icons/BlockElement'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {hiddenAllFieldsGroup} from '../clientGroups'
 
@@ -6,7 +6,7 @@ export const footerSettings = defineType({
   name: 'footerSettings',
   title: 'Footer',
   type: 'document',
-  icon: ControlsIcon,
+  icon: BlockElementIcon,
   groups: [
     {name: 'strapline', title: 'Callout & ticker', default: true},
     {name: 'directory', title: 'Client logos'},

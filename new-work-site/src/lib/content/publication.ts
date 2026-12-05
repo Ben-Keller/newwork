@@ -106,6 +106,23 @@ function blockHasAccessibleMedia(block: UnknownRecord): boolean {
   return true;
 }
 
+const isFeatureProject = (project: UnknownRecord) => project.template === 'feature';
+
+/**
+ * A Feature Project keeps only the page sections that are fit to show; every
+ * other eligible Project already has nothing but fit sections.
+ */
+export function withPublicContentBlocks(project: UnknownRecord): UnknownRecord {
+  if (!isFeatureProject(project) || !Array.isArray(project.contentBlocks)) return project;
+  return {
+    ...project,
+    contentBlocks: project.contentBlocks.filter((block: unknown) => {
+      const record = recordOrEmpty(block);
+      return !hasBlockedContent(record) && blockHasAccessibleMedia(record);
+    }),
+  };
+}
+
 export function isProductionEligible(project: UnknownRecord, now = new Date()): boolean {
   const approvedForWebsite = project.editorialStatus === 'approved'
     || (project.editorialStatus === undefined && project.visible === true);
@@ -142,6 +159,10 @@ export function isProductionEligible(project: UnknownRecord, now = new Date()): 
   if (cover.previewPosterOverride && !isApprovedSanityAsset(cover.previewPosterOverride, 'image')) return false;
   if (cover.mobilePoster && !isApprovedSanityAsset(cover.mobilePoster, 'image')) return false;
   if (typeof project.publishAt === 'string' && new Date(project.publishAt) > now) return false;
+  // Feature Projects have no page to build: the gallery opens each Asset as a
+  // pop-up. Their page sections are optional, and unfit ones are dropped by
+  // withPublicContentBlocks rather than keeping the Project off the website.
+  if (isFeatureProject(project)) return true;
   const contentBlocks = Array.isArray(project.contentBlocks) ? project.contentBlocks : [];
   if (contentBlocks.length === 0) return false;
   if (!contentBlocks.some((block: UnknownRecord) => (

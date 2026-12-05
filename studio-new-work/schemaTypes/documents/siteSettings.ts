@@ -1,4 +1,4 @@
-import {CogIcon} from '@sanity/icons/Cog'
+import {ColorWheelIcon} from '@sanity/icons/ColorWheel'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {collectBlockingSafetyFlags, isRecord} from '../validation'
 import {hiddenAllFieldsGroup} from '../clientGroups'
@@ -7,7 +7,7 @@ export const siteSettings = defineType({
   name: 'siteSettings',
   title: 'Brand & navigation',
   type: 'document',
-  icon: CogIcon,
+  icon: ColorWheelIcon,
   groups: [
     {name: 'brand', title: 'Brand', default: true},
     {name: 'navigation', title: 'Navigation'},

@@ -1,4 +1,5 @@
-import {CogIcon} from '@sanity/icons/Cog'
+import {BlockElementIcon} from '@sanity/icons/BlockElement'
+import {ColorWheelIcon} from '@sanity/icons/ColorWheel'
 import {DashboardIcon} from '@sanity/icons/Dashboard'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {HomeIcon} from '@sanity/icons/Home'
@@ -7,6 +8,7 @@ import {ProjectsIcon} from '@sanity/icons/Projects'
 import type {ComponentType} from 'react'
 import type {StructureBuilder, StructureResolver} from 'sanity/structure'
 import {ClientDashboard} from './components/ClientDashboard'
+import {SANITY_API_VERSION} from './sanity.constants'
 
 const singleton = (
   S: StructureBuilder,
@@ -39,26 +41,42 @@ export const structure: StructureResolver = (S) =>
           S.list()
             .title('Projects')
             .items([
+              // Named after Editorial status, so they never read like
+              // Sanity's own Draft and Published labels.
               S.listItem()
                 .id('work-drafts')
-                .title('Drafts')
+                .title('In progress')
                 .child(
                   S.documentList()
                     .id('work-drafts-list')
-                    .title('Drafts')
+                    .title('In progress')
                     .schemaType('work')
                     .filter('_type == "work" && editorialStatus == "draft"')
                     .defaultOrdering([{field: '_updatedAt', direction: 'desc'}]),
                 ),
               S.listItem()
                 .id('work-live')
-                .title('Approved')
+                .title('Approved for website')
                 .child(
                   S.documentList()
                     .id('work-live-list')
-                    .title('Approved')
+                    .title('Approved for website')
                     .schemaType('work')
                     .filter('_type == "work" && editorialStatus == "approved"')
+                    .defaultOrdering([{field: 'title', direction: 'asc'}]),
+                ),
+              S.divider(),
+              // Approved and published: what the website reads.
+              S.listItem()
+                .id('work-published')
+                .title('Live on the website')
+                .child(
+                  S.documentList()
+                    .id('work-published-list')
+                    .title('Live on the website')
+                    .schemaType('work')
+                    .apiVersion(SANITY_API_VERSION)
+                    .filter('_type == "work" && editorialStatus == "approved" && !(_id in path("drafts.**"))')
                     .defaultOrdering([{field: 'title', direction: 'asc'}]),
                 ),
             ]),
@@ -114,6 +132,6 @@ export const structure: StructureResolver = (S) =>
         ),
       S.divider(),
       singleton(S, 'contactPage', 'Contact page', EnvelopeIcon),
-      singleton(S, 'footerSettings', 'Footer', CogIcon),
-      singleton(S, 'siteSettings', 'Brand & navigation', CogIcon),
+      singleton(S, 'footerSettings', 'Footer', BlockElementIcon),
+      singleton(S, 'siteSettings', 'Brand & navigation', ColorWheelIcon),
     ])

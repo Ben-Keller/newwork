@@ -80,11 +80,13 @@ export const workPlacement = defineType({
       media: 'asset.image',
       fallbackMedia: 'asset.poster',
       asset: 'asset.title',
+      clientLabel: 'asset.clientLabel',
       size: 'cardSize',
     },
-    prepare: ({title, media, fallbackMedia, asset, size}) => ({
+    prepare: ({title, media, fallbackMedia, asset, clientLabel, size}) => ({
       title: title || 'Choose a gallery Asset',
-      subtitle: [asset, size === 'wide' ? 'Wide: full row' : undefined]
+      // A Feature card's own client is what the gallery board shows.
+      subtitle: [clientLabel || asset, size === 'wide' ? 'Wide: full row' : undefined]
         .filter(Boolean)
         .join(' · '),
       media: media || fallbackMedia,

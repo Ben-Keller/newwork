@@ -1,0 +1,125 @@
+import {CheckmarkCircleIcon} from '@sanity/icons/CheckmarkCircle'
+import {CircleIcon} from '@sanity/icons/Circle'
+import {InfoOutlineIcon} from '@sanity/icons/InfoOutline'
+import {Box, Button, Card, Flex, Stack, Text} from '@sanity/ui'
+import {useEffect, useMemo, useState} from 'react'
+import {useClient, type ObjectInputProps} from 'sanity'
+import {SANITY_API_VERSION} from '../sanity.constants'
+import {
+  READINESS_ASSETS_QUERY,
+  READINESS_TAB_NAMES,
+  projectReadinessItems,
+  type ReadinessAsset,
+} from '../schemaTypes/projectReadiness'
+
+type ChecklistData = {assets: ReadinessAsset[]; inGallery: boolean}
+
+const CHECKLIST_QUERY = `{
+  "assets": ${READINESS_ASSETS_QUERY},
+  "inGallery": count(*[_id == "workPage"][0].gallery[asset._ref in *[_type == "mediaItem" && project._ref == $workId]._id]) > 0
+}`
+
+/** Linked Assets and gallery picks, refreshed whenever one of them changes. */
+function useChecklistData(workId: string): ChecklistData | undefined {
+  const client = useClient({apiVersion: SANITY_API_VERSION})
+  const [data, setData] = useState<ChecklistData>()
+  useEffect(() => {
+    if (!workId) return undefined
+    let current = true
+    const load = () => client.fetch<ChecklistData>(CHECKLIST_QUERY, {workId})
+      .then((result) => { if (current) setData(result) })
+      .catch(() => undefined)
+    load()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const subscription = client
+      .listen(`*[(_type == "mediaItem" && project._ref == $workId) || _id in ["workPage", "drafts.workPage"]]`, {workId}, {includeResult: false, visibility: 'query'})
+      .subscribe(() => {
+        clearTimeout(timer)
+        timer = setTimeout(load, 400)
+      })
+    return () => {
+      current = false
+      clearTimeout(timer)
+      subscription.unsubscribe()
+    }
+  }, [client, workId])
+  return data
+}
+
+function ProjectChecklist(props: ObjectInputProps) {
+  const value = props.value as Record<string, unknown> | undefined
+  const id = typeof value?._id === 'string' ? value._id : ''
+  const workId = id.replace(/^drafts\./u, '')
+  const data = useChecklistData(workId)
+  const items = useMemo(() => (data ? projectReadinessItems(value, data.assets) : []), [data, value])
+  if (!value || !data) return null
+
+  const hasDraft = id.startsWith('drafts.')
+  const hidden = value.unlisted === true
+  const feature = value.template === 'feature'
+  const openTab = (tab: keyof typeof READINESS_TAB_NAMES) => props.onFieldGroupSelect(tab)
+
+  const galleryNote = !hidden && !data.inGallery ? (
+    <Flex gap={2} align="flex-start">
+      <Text size={1} muted><InfoOutlineIcon /></Text>
+      <Stack gap={2} flex={1}>
+        <Text size={1} muted>
+          {feature
+            ? 'None of its Assets are in the Front gallery, so visitors cannot open it. Add them under Work page → Front gallery.'
+            : 'None of its Assets are in the Front gallery, so it is reachable only from other Project pages. Add one under Work page → Front gallery.'}
+        </Text>
+      </Stack>
+    </Flex>
+  ) : null
+
+  if (items.length === 0) {
+    return (
+      <Card padding={3} radius={2} border tone="positive">
+        <Stack gap={3}>
+          <Flex gap={2} align="center">
+            <Text size={1}><CheckmarkCircleIcon /></Text>
+            <Text size={1} weight="semibold">
+              {hasDraft
+                ? 'Ready. Click Publish to send your changes to the website.'
+                : hidden ? 'On the website as a hidden page (by link only).' : 'On the website.'}
+            </Text>
+          </Flex>
+          {galleryNote}
+        </Stack>
+      </Card>
+    )
+  }
+
+  return (
+    <Card padding={3} radius={2} border tone="caution">
+      <Stack gap={3}>
+        <Text size={1} weight="semibold">
+          Before this can go on the website ({items.length} to do)
+        </Text>
+        <Stack gap={2} as="ul" style={{margin: 0, padding: 0, listStyle: 'none'}}>
+          {items.map((item) => (
+            <Flex key={item.text} as="li" gap={2} align="center">
+              <Text size={1} muted><CircleIcon /></Text>
+              <Box flex={1}><Text size={1}>{item.text}</Text></Box>
+              {item.tab ? (
+                <Button mode="bleed" padding={2} fontSize={1} text={`Open ${READINESS_TAB_NAMES[item.tab]}`} onClick={() => openTab(item.tab!)} />
+              ) : null}
+            </Flex>
+          ))}
+        </Stack>
+        <Text size={1} muted>Then click Publish.</Text>
+        {galleryNote}
+      </Stack>
+    </Card>
+  )
+}
+
+/** The Project form with its checklist above the tabs. */
+export function ProjectChecklistInput(props: ObjectInputProps) {
+  return (
+    <Stack gap={5}>
+      <ProjectChecklist {...props} />
+      {props.renderDefault(props)}
+    </Stack>
+  )
+}

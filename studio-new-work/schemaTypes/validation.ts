@@ -136,12 +136,16 @@ export function workPublicationError(value: unknown): true | string {
 
   const problems: string[] = []
   const cover = isRecord(value.cover) ? value.cover : undefined
-  const blocks = Array.isArray(value.contentBlocks) ? value.contentBlocks : []
+  // Feature Projects have no page and their page tabs are hidden, so their
+  // page sections are optional: the website leaves out any unfit ones.
+  const feature = value.template === 'feature'
+  const blocks = !feature && Array.isArray(value.contentBlocks) ? value.contentBlocks : []
 
   // The cover's focal point is a hidden import fallback, so its old review flag
   // can't be cleared by an editor and never blocks publishing.
   const safetyFlags = collectBlockingSafetyFlags({
     ...value,
+    ...(feature ? {contentBlocks: []} : {}),
     needsReview: false,
     cover: cover ? {...cover, focalPoint: undefined} : cover,
   })
@@ -157,8 +161,7 @@ export function workPublicationError(value: unknown): true | string {
     problems.push('add cover alt text or deliberately mark the poster decorative')
   }
 
-  // Feature Projects have no page: the gallery opens each Asset as a pop-up.
-  if (value.template !== 'feature' && !blocks.some((block) => isRecord(block) && PUBLIC_MEDIA_BLOCK_TYPES.has(String(block._type)))) {
+  if (!feature && !blocks.some((block) => isRecord(block) && PUBLIC_MEDIA_BLOCK_TYPES.has(String(block._type)))) {
     problems.push('add at least one public media block')
   }
 

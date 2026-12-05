@@ -4,6 +4,7 @@ import {structureTool} from 'sanity/structure'
 import {NewWorkIcon} from './components/NewWorkIcon'
 import {hiddenPageBadge, workflowBadge} from './components/documentBadges'
 import {guardWorkPageAssets} from './components/workPageGuard'
+import {StartAtOverview} from './components/StartAtOverview'
 import {schemaTypes} from './schemaTypes'
 import {presentationResolve} from './presentation'
 import {structure} from './structure'
@@ -37,6 +38,8 @@ export default defineConfig({
         ]
       : []),
   ],
+
+  studio: {components: {activeToolLayout: StartAtOverview}},
 
   releases: {enabled: false},
   scheduledDrafts: {enabled: false},

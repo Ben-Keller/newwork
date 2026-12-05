@@ -1,4 +1,4 @@
-import {hasEligibleEnabledReel} from '../../src/lib/content/publication';
+import {hasEligibleEnabledReel, withPublicContentBlocks} from '../../src/lib/content/publication';
 import { describe, expect, it } from 'vitest';
 import canonicalFixtureProjectsJson from '../../../content/projects.json';
 import canonicalFixtureSettingsJson from '../../../content/site-settings.json';
@@ -254,6 +254,33 @@ describe('production eligibility', () => {
     ['missing content', { contentBlocks: [] }],
   ])('rejects a %s', (_label, override) => {
     expect(isProductionEligible({ ...approvedRawProject(), ...override }, reviewTime)).toBe(false);
+  });
+
+  it('accepts a Feature project with no page sections', () => {
+    expect(isProductionEligible({ ...approvedRawProject(), template: 'feature', contentBlocks: [] }, reviewTime)).toBe(true);
+  });
+
+  it('keeps a Feature project but drops page sections that are not fit to show', () => {
+    const project = approvedRawProject();
+    const fit = project.contentBlocks[0]!;
+    const feature = {
+      ...project,
+      template: 'feature',
+      contentBlocks: [
+        fit,
+        { ...fit, needsApprovedMaster: true },
+        { _type: 'containedImage', alt: 'Words without an image' },
+      ],
+    };
+
+    expect(isProductionEligible(feature, reviewTime)).toBe(true);
+    expect(withPublicContentBlocks(feature).contentBlocks).toEqual([fit]);
+  });
+
+  it('leaves the page sections of other templates untouched', () => {
+    const project = { ...approvedRawProject(), template: 'photo' };
+
+    expect(withPublicContentBlocks(project)).toBe(project);
   });
 
   it('rejects a project without a cover poster', () => {

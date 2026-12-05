@@ -132,7 +132,7 @@ def contents():
     body = f'''
       <div class="toc-hero">
         <h2><span>01 Projects</span><small>Start here · page 3</small></h2>
-        <p>Everything you need to add new work, edit it and get it onto the website, step by step and in the order Sanity expects.</p>
+        <p>How to add a Project, edit it and publish it to the website, in the order the Studio asks for.</p>
         <ol>{items}</ol>
         <div><img src="thumbs/projectpage.png"><img src="../shots/03-details-top.jpg" style="margin-top:8pt;height:120pt;object-fit:cover;object-position:top"></div>
       </div>
@@ -164,18 +164,18 @@ def chapter():
           <li>It has a <b>Title</b>, a URL <b>Slug</b> and at least one <b>Output type</b>.</li>
           <li>Its <b>Work-page card</b> has a cover image with a description.</li>
           <li>At least one <b>Asset</b> is linked to it, and every linked Asset is <b>published</b> and complete (media plus a description). One unfinished Asset hides the whole Project.</li>
-          <li>Its <b>Project page</b> has at least one image or video section.</li>
+          <li>For a Video or Photo project, its <b>Project page</b> has at least one image or video section. A Feature project has no page, so it skips this.</li>
         </ul>
-        <p class="small">Sanity checks these for you: open the warning triangle at the top right of a Project to see “Before this can appear on the website” and what is still missing.</p>
+        <p class="small">Sanity checks these for you. A checklist at the top of each Project lists what is still missing, with a button that opens the right tab. It turns green once the Project is ready.</p>
       </div>
       <div class="row">
         {shot('00-projects', 100, 320, 200, 0, 360, [(1, 0, 243), (2, 0, 280), (3, 0, 206)])}
         <div class="text">
           <div class="label">Where things live in Sanity</div>
-          {step('1', 'Projects', 'holds every Project: <b>Drafts</b> for work in progress, <b>Approved</b> for work that can be on the website.')}
+          {step('1', 'Projects', 'holds every Project, in three lists: <b>In progress</b>, <b>Approved for website</b>, and <b>Live on the website</b> (approved and published).')}
           {step('2', 'Asset library', 'holds the photos and films. <b>By project</b> lists each Project’s Assets.')}
           {step('3', 'Work page', 'controls the homepage, including the <b>Front gallery</b>.')}
-          <div class="tip"><b>Publish</b> makes your saved changes available to the website; edits save automatically as drafts until then. <b>Approved for website</b> is a switch inside the Project that says it is ready to be shown. A Project needs both.</div>
+          <div class="tip"><b>Publish</b> makes your saved changes available to the website; edits save automatically as drafts until then. <b>Approved for website</b> is the Editorial status inside the Project that says it is ready to be shown. A Project needs both.</div>
         </div>
       </div>
     '''))
@@ -194,8 +194,8 @@ def chapter():
         {shot('03-details-top', 160, 600, 285, F, SHOT_W, [(3, F, 497), (4, F, 363)])}
         <div class="text">
           {step('3', 'Type the Title,', 'then click <b>Generate</b> under <b>Slug</b>. The slug is the page address, for example <i>/work/down-the-line</i>. Check it now: once set it is hidden, so links you share keep working.')}
-          {step('4', 'Work through the tabs.', '<b>Project details</b>, <b>Work-page card</b>, <b>Project page</b>, <b>Credits</b>, <b>Approval &amp; publishing</b> and <b>Search &amp; sharing</b>. The next pages take them in order.')}
-          <div class="tip">Everything saves automatically as a draft. Find it again under <b>Projects &gt; Drafts</b>. Nothing appears on the website until you approve and publish it (1.7).</div>
+          {step('4', 'Work through the tabs.', '<b>Project details</b>, <b>Work-page card</b>, <b>Project page</b>, <b>Credits</b>, <b>Approval &amp; publishing</b> and <b>Search &amp; sharing</b>. A Feature project has no page, so it shows no Project page or Credits tab. The next pages take them in order.')}
+          <div class="tip">Everything saves automatically as a draft. Find it again under <b>Projects &gt; In progress</b>. Nothing appears on the website until you approve and publish it (1.7).</div>
         </div>
       </div>
     '''))
@@ -302,7 +302,7 @@ def chapter():
       <div class="row">
         {shot('14-credits', 395, 400, 240, F, SHOT_W)}
         <div class="text">
-          {step('1.6', 'Credits.', '<b>Contributors</b> (name and role), <b>Credits</b> (a label and value, for example “Director — Oliver Hamilton”) and <b>What we did</b> appear at the bottom of the Project page exactly as entered.')}
+          {step('1.6', 'Credits (Video and Photo projects).', '<b>Contributors</b> (name and role), <b>Credits</b> (a label and value, for example “Director — Oliver Hamilton”) and <b>What we did</b> appear at the bottom of the Project page exactly as entered.')}
           {step('', 'Search &amp; sharing.', 'Optional. Leave the meta title and description empty to use the Project title and short description.')}
         </div>
       </div>
@@ -313,13 +313,13 @@ def chapter():
         </div>
         <div class="text">
           {step('1.7', 'Approve.', 'In <b>Approval &amp; publishing</b>, choose <b>Approved for website</b>.')}
-          {step('', 'Check what is missing.', 'Click the warning triangle at the top right. Under “Before this can appear on the website”, Sanity lists anything still to do. A red mark on a tab means a required field; Publish stays greyed out until it is fixed.')}
+          {step('', 'Check what is missing.', 'The checklist at the top of the Project lists anything still to do; its buttons open the right tab. A red mark on a tab means a required field; Publish stays greyed out until it is fixed.')}
           {step('', 'Publish.', 'Click <b>Publish</b> at the bottom right, and publish its Assets too. The website updates within about 15 minutes (section 07).')}
         </div>
       </div>
       <div class="mock">
-        <div class="warn"><b>Before this can appear on the website:</b><span>publish 1 linked Asset; add an image or video under Project page; choose Approved for website (Approval &amp; publishing). Then click Publish.</span></div>
-        <p class="small" style="margin-top:5pt">An example of the checklist in the warning panel. It disappears once everything is in place.</p>
+        <div class="warn"><b>Before this can go on the website (3 to do):</b><span>Publish 1 linked Asset · Add an image or video section · Choose Approved for website. Then click Publish.</span></div>
+        <p class="small" style="margin-top:5pt">An example of the checklist at the top of a Project. It turns green once everything is in place.</p>
       </div>
     ''', title_size=22))
     p += 1
@@ -328,14 +328,14 @@ def chapter():
       <div class="row">
         {shot('23-front-gallery', 465, 330, 250, 53, SHOT_W, [(1, 53, 639)])}
         <div class="text">
-          {step('1.8', 'Put it on the homepage.', 'Open <b>Work page &gt; Front gallery</b>, click <b>Add item</b> and choose one of the Project’s Assets. Drag it into place and Publish the Work page. Only entries up to <b>Gallery tiles shown</b> (16) appear.')}
+          {step('1.8', 'Put it on the homepage.', 'Open <b>Work page &gt; Front gallery</b>, click <b>Add item</b> and choose one of the Project’s Assets. Drag it into place and Publish the Work page. Only entries up to <b>Gallery tiles shown</b> (16) appear; later ones are dimmed and marked <b>Not shown</b>. A Feature project can only be opened from the gallery, so add its Assets here.')}
           {step('', 'Or share it by link only.', 'Turn on <b>Hidden page</b> in Project details, approve and publish. The page lives at <i>ben-keller.github.io/newwork/work/</i> plus its slug, and stays off the homepage, next/previous links and search engines.')}
         </div>
       </div>
-      {step('1.9', 'Edit a Project later.', 'Open <b>Projects &gt; Approved</b>, change what you need and Publish. Replace a photo or film in <b>Asset library &gt; By project</b>, then publish that Asset. To take work off the homepage, remove its Front gallery item and publish the Work page; the Project stays. To take a Project offline, set it back to <b>Draft</b> and Publish.')}
+      {step('1.9', 'Edit a Project later.', 'Open <b>Projects &gt; Approved for website</b>, change what you need and Publish. Replace a photo or film in <b>Asset library &gt; By project</b>, then publish that Asset. To take work off the homepage, remove its Front gallery item and publish the Work page; the Project stays. To take a Project offline, set its Editorial status back to <b>In progress</b> and Publish.')}
       <div class="label" style="margin-top:2pt">1.10 Not showing up?</div>
       <table>
-        <tr><td>Not on the website at all</td><td>Open the warning triangle on the Project. Usually an Asset is unpublished or missing its description, the cover has no description, or the Project page has no image or video section.</td></tr>
+        <tr><td>Not on the website at all</td><td>Read the checklist at the top of the Project. Usually an Asset is unpublished or missing its description, the cover has no description, or a Video or Photo project has no image or video section.</td></tr>
         <tr><td>Publish is greyed out</td><td>A required field is empty. Look for a red mark on a tab, or open the ! panel at the top right.</td></tr>
         <tr><td>Changes not visible yet</td><td>Wait about 15 minutes and refresh. Check that every changed Asset, Project and page was published.</td></tr>
         <tr><td>Not on the homepage</td><td>Add one of its Assets to the Front gallery and publish the Work page. Check Hidden page is off.</td></tr>

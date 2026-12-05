@@ -4,8 +4,6 @@ import {
   PUBLIC_MEDIA_BLOCK_TYPES,
   hasAssetReference,
   isRecord,
-  collectBlockingSafetyFlags,
-  describeFlagLocations,
   workPublicationError,
   warningForMissing,
   wordCount,
@@ -14,6 +12,9 @@ import {rightsApprovalFieldsFor} from '../objects/rightsFields'
 import {hiddenAllFieldsGroup, hideResolvedReviewField} from '../clientGroups'
 import {SANITY_API_VERSION} from '../../sanity.constants'
 import {PROJECT_TEMPLATES, ProjectTemplateInput} from '../../components/ProjectTemplateInput'
+import {ProjectChecklistInput} from '../../components/ProjectChecklist'
+import {ProjectPreview} from '../../components/ProjectPreview'
+import {READINESS_ASSETS_QUERY, projectReadinessItems, projectReadinessMessage, type ReadinessAsset} from '../projectReadiness'
 
 async function isUniqueSlug(slug: string | undefined, context: ValidationContext): Promise<boolean> {
   if (!slug) return true
@@ -67,7 +68,7 @@ async function approvedProjectAssetsError(
 /**
  * Plain-language checklist of everything that keeps a Project off the website.
  * A warning, never a block: it guides editors while the Project is a draft.
- * Only published Assets count, because the website reads published content.
+ * The same list shows as a card at the top of the Project form.
  */
 async function projectReadinessWarning(
   value: unknown,
@@ -75,45 +76,13 @@ async function projectReadinessWarning(
 ): Promise<true | string> {
   if (!isRecord(value)) return true
   const workId = String(value._id || context.document?._id || '').replace(/^drafts\./u, '')
-  const assets = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<Array<{
-    _id: string
-    complete: boolean
-  }>>(
-    `*[_type == "mediaItem" && project._ref == $workId]{
-      _id,
-      "complete": select(
-        kind == "image" => defined(image.asset),
-        kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),
-        kind == "file" => defined(file.asset),
-        false
-      ) && (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0)
-    }`,
-    {workId},
-  )
-  const published = new Set(assets.filter((a) => !a._id.startsWith('drafts.')).map((a) => a._id))
-  const unpublished = new Set(assets.filter((a) => a._id.startsWith('drafts.')).map((a) => a._id.replace(/^drafts\./u, ''))
-    .filter((id) => !published.has(id)))
-  const incomplete = assets.filter((a) => !a.complete).length
-  const cover = isRecord(value.cover) ? value.cover : {}
-  const poster = isRecord(cover.poster) ? cover.poster : undefined
-  const blocks = Array.isArray(value.contentBlocks) ? value.contentBlocks : []
-  const mediaTypes = new Set(['heroImage', 'heroVideo', 'fullBleedImage', 'containedImage', 'imagePair', 'imageGrid', 'video', 'shortLoop'])
-  const todo: string[] = []
-  if (!published.size && !unpublished.size) todo.push('link an Asset (Asset library → By project → this project → +)')
-  if (unpublished.size) todo.push(`publish ${unpublished.size} linked Asset${unpublished.size === 1 ? '' : 's'}`)
-  if (incomplete) todo.push(`finish ${incomplete} linked Asset${incomplete === 1 ? '' : 's'} (media plus an accessibility description)`)
-  if (!poster || !isRecord(poster.asset)) todo.push('add a cover image (Work-page card)')
-  else if (cover.decorative !== true && !(typeof cover.alt === 'string' && cover.alt.trim())) todo.push('describe the cover image (Work-page card)')
-  if (value.template !== 'feature' && !blocks.some((block) => isRecord(block) && mediaTypes.has(String(block._type)))) todo.push('add an image or video under Project page')
-  blocks.forEach((block, index) => {
-    if (!isRecord(block) || !['heroVideo', 'video', 'shortLoop'].includes(String(block._type))) return
-    if (!hasAssetReference(block.poster) && !isRecord(block.mediaItem)) todo.push(`add a poster to the film in Project page section ${index + 1}`)
-  })
-  const flags = collectBlockingSafetyFlags({...value, needsReview: false, cover: {...cover, focalPoint: undefined}})
-  if (flags.length) todo.push(`untick the boxes under "Review required" on ${describeFlagLocations(flags)}`)
-  if (value.editorialStatus !== 'approved') todo.push('choose Approved for website (Approval & publishing)')
-  return todo.length ? `Before this can appear on the website: ${todo.join('; ')}. Then click Publish.` : true
+  const assets = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<ReadinessAsset[]>(READINESS_ASSETS_QUERY, {workId})
+  const items = projectReadinessItems(value, assets)
+  return items.length ? projectReadinessMessage(items) : true
 }
+
+/** Feature Projects have no page, so the page and credits tabs stay out of the way. */
+const hiddenForFeature = ({document}: {document?: Record<string, unknown>}) => document?.template === 'feature'
 
 export const work = defineType({
   name: 'work',
@@ -123,8 +92,8 @@ export const work = defineType({
   groups: [
     {name: 'overview', title: 'Project details', default: true},
     {name: 'card', title: 'Work-page card'},
-    {name: 'page', title: 'Project page'},
-    {name: 'credits', title: 'Credits'},
+    {name: 'page', title: 'Project page', hidden: hiddenForFeature},
+    {name: 'credits', title: 'Credits', hidden: hiddenForFeature},
     {name: 'publishing', title: 'Approval & publishing'},
     {name: 'seo', title: 'Search & sharing'},
     {name: 'advanced', title: 'Page style', hidden: true},
@@ -286,10 +255,11 @@ export const work = defineType({
       ],
       validation: (Rule) => Rule.custom((value, context) => {
         const blocks = Array.isArray(value) ? value : []
-        const document = context.document as {editorialStatus?: string; visible?: boolean}
+        const document = context.document as {editorialStatus?: string; visible?: boolean; template?: string}
         const publicProject = document?.editorialStatus === 'approved' ||
           (document?.editorialStatus === undefined && document?.visible === true)
-        if (!publicProject) return true
+        // Feature Projects have no page, so they need no page sections.
+        if (!publicProject || document?.template === 'feature') return true
         return blocks.some((block) => isRecord(block) && PUBLIC_MEDIA_BLOCK_TYPES.has(String(block._type)))
           ? true
           : 'A public Project requires at least one media block.'
@@ -301,7 +271,9 @@ export const work = defineType({
       type: 'array',
       group: 'credits',
       of: [defineArrayMember({type: 'credit'})],
-      validation: (Rule) => Rule.custom((value) => warningForMissing(value, 'Credits')).warning(),
+      validation: (Rule) => Rule.custom((value, context) => (context.document as {template?: string} | undefined)?.template === 'feature'
+        ? true
+        : warningForMissing(value, 'Credits')).warning(),
     }),
     defineField({
       name: 'whatWeDid',
@@ -474,10 +446,10 @@ export const work = defineType({
       title: 'Editorial status',
       type: 'string',
       group: 'publishing',
-      description: 'Drafts stay off the website. Approved projects become eligible after you click Publish.',
+      description: 'In progress keeps the Project off the website. Approved for website lets it go live once you click Publish.',
       options: {
         list: [
-          {title: 'Draft', value: 'draft'},
+          {title: 'In progress', value: 'draft'},
           {title: 'Approved for website', value: 'approved'},
         ],
         layout: 'radio',
@@ -537,7 +509,7 @@ export const work = defineType({
     defineField({name: 'seo', title: 'SEO overrides', type: 'seoFields', group: 'seo'}),
   ],
   initialValue: {
-    template: 'video',
+    template: 'feature',
     visible: false,
     editorialStatus: 'draft',
     needsReview: true,
@@ -561,24 +533,29 @@ export const work = defineType({
     {title: 'Title', name: 'titleAsc', by: [{field: 'title', direction: 'asc'}]},
     {title: 'Year, newest', name: 'yearDesc', by: [{field: 'year', direction: 'desc'}]},
   ],
+  components: {input: ProjectChecklistInput, preview: ProjectPreview},
   preview: {
     select: {
+      projectId: '_id',
       title: 'title',
       media: 'cover.poster',
       blocked: 'doNotPublishWithoutExplicitApproval',
       status: 'editorialStatus',
+      template: 'template',
+      unlisted: 'unlisted',
       types: 'types',
-      year: 'year',
     },
-    prepare: ({title, media, blocked, status, types, year}) => ({
+    prepare: ({projectId, title, media, blocked, status, template, unlisted, types}) => ({
       title: title || 'Untitled Project',
       subtitle: [
-        status === 'approved' ? 'Approved' : 'Draft',
+        status === 'approved' ? 'Approved' : 'In progress',
+        PROJECT_TEMPLATES.find((option) => option.value === template)?.title,
         Array.isArray(types) ? types.join(' / ') : undefined,
-        typeof year === 'number' ? String(year) : undefined,
+        unlisted ? 'hidden page' : undefined,
         blocked ? 'approval blocked' : undefined,
       ].filter(Boolean).join(' · '),
       media,
+      projectId,
     }),
   },
 })

@@ -2,6 +2,7 @@ import {HomeIcon} from '@sanity/icons/Home'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {collectBlockingSafetyFlags, isRecord, wordCount} from '../validation'
 import {hiddenAllFieldsGroup} from '../clientGroups'
+import {limitedItem} from '../../components/LimitedGalleryItem'
 
 function uniqueGalleryAssets(value: unknown): true | string {
   if (!Array.isArray(value)) return true
@@ -21,9 +22,9 @@ export const workPage = defineType({
   type: 'document',
   icon: HomeIcon,
   groups: [
-    {name: 'copy', title: 'Page copy', default: true},
+    // Opens on the gallery: it is what editors change most.
+    {name: 'gallery', title: 'Front gallery', default: true},
     {name: 'splash', title: 'Opening splash'},
-    {name: 'gallery', title: 'Front gallery'},
     {name: 'ticker', title: 'Homepage ticker'},
     {name: 'bts', title: 'Behind the scenes'},
     {name: 'modules', title: 'Homepage reel preview'},
@@ -41,10 +42,9 @@ export const workPage = defineType({
       name: 'introName',
       title: 'Contact page brand label',
       type: 'string',
-      group: 'copy',
-      description: 'Not shown on the website at present (removed from the Contact page, December 2026). Leave empty or as is.',
+      description: 'Not shown on the website (removed from the Contact page, December 2026).',
       initialValue: 'New Work',
-      hidden: ({value}) => !value,
+      hidden: true,
       validation: (Rule) => Rule.max(40),
     }),
     defineField({
@@ -54,7 +54,6 @@ export const workPage = defineType({
       deprecated: {reason: 'The current website does not display this legacy statement.'},
       title: 'Work-page statement',
       type: 'string',
-      group: 'copy',
       description: 'Aim for one specific line of 8–18 words.',
       validation: (Rule) => [
         Rule.max(160),
@@ -71,11 +70,12 @@ export const workPage = defineType({
       title: 'Front gallery',
       type: 'array',
       group: 'gallery',
-      description: 'The top eligible entries appear, up to Gallery tiles shown (default 16). Drag to change selection order; the website distributes films across the rows. Additional entries stay hidden. Removing a placement never deletes its Asset or Project.',
-      of: [defineArrayMember({type: 'workPlacement'})],
+      description: 'Drag to reorder. The first entries appear on the homepage, up to Gallery tiles shown (16 unless changed); later ones are dimmed and marked Not shown. Films are spread across the rows. Removing an entry never deletes its Asset or Project.',
+      of: [defineArrayMember({type: 'workPlacement', components: {item: limitedItem('galleryCount', 16)}})],
+      options: {layout: 'grid'},
       validation: (Rule) => Rule.required().min(1).custom(uniqueGalleryAssets),
     }),
-    defineField({name: 'galleryReserve', title: 'Reserve gallery assets', type: 'array', group: 'gallery', description: 'Saved placements that are not shown on the homepage. To use one, replace an item in Front gallery with the same Asset.', of: [defineArrayMember({type: 'workPlacement'})]}),
+    defineField({name: 'galleryReserve', title: 'Reserve gallery assets', type: 'array', group: 'gallery', description: 'Saved placements that are not shown on the homepage. To use one, replace an item in Front gallery with the same Asset.', of: [defineArrayMember({type: 'workPlacement'})], options: {layout: 'grid'}}),
     defineField({name: 'tickerWords', title: 'Ticker messages', type: 'array', group: 'ticker', description: 'Messages rotate with the selected city clocks. Long messages page within the single-line Tall board.', of: [defineArrayMember({type: 'string', validation: (Rule) => Rule.required().max(60)})], initialValue: ['Film + photo', 'In production'], validation: (Rule) => Rule.min(1).max(12)}),
     defineField({name: 'tickerCities', title: 'City clocks', type: 'array', group: 'ticker', description: 'Actual local times rotate between messages. Leave empty for messages only.', of: [defineArrayMember({type: 'string', options: {list: [{title: 'San Francisco', value: 'sf'}, {title: 'Los Angeles', value: 'la'}, {title: 'New York', value: 'nyc'}]}})], initialValue: ['sf', 'la', 'nyc'], validation: (Rule) => Rule.unique().max(3)}),
     defineField({name: 'btsShowCaptions', title: 'Show photo captions', type: 'boolean', group: 'bts', initialValue: true, description: 'Unset keeps captions visible.'}),
@@ -84,7 +84,7 @@ export const workPage = defineType({
     defineField({name: 'btsArtworks', title: 'Custom artwork pieces', type: 'array', group: 'bts', of: [defineArrayMember({type: 'btsArtwork'})], hidden: ({document}) => document?.btsArtworkMode !== 'custom', description: 'Add, remove or hide pieces independently. These are decorative, display-only images and do not count toward BTS photos shown.'}),
     defineField({name: 'btsHeading', title: 'Section heading', type: 'string', group: 'bts', description: 'The word Behind is outlined when it begins the heading.', initialValue: 'Behind the scenes', validation: (Rule) => Rule.max(60)}),
     defineField({name: 'btsSubtitle', title: 'Small caption', type: 'string', group: 'bts', description: 'Optional. Leave empty to show only the section heading.', validation: (Rule) => Rule.max(60)}),
-    defineField({name: 'behindTheScenes', title: 'Pinboard photographs', type: 'array', group: 'bts', description: 'Drag photographs into order. The top entries appear up to BTS photos shown (default 12); extra entries stay hidden. Photos are display-only on the website. Add photographs to the Asset library first. Use the controls above to hide the section or disable portfolio fallback.', of: [defineArrayMember({type: 'workPlacement'})], validation: Rule => Rule.custom(uniqueGalleryAssets)}),
+    defineField({name: 'behindTheScenes', title: 'Pinboard photographs', type: 'array', group: 'bts', description: 'Drag photographs into order. The top entries appear up to BTS photos shown (default 12); extra entries stay hidden. Photos are display-only on the website. Add photographs to the Asset library first. Use the controls above to hide the section or disable portfolio fallback.', of: [defineArrayMember({type: 'workPlacement', components: {item: limitedItem('btsCount', 12)}})], options: {layout: 'grid'}, validation: Rule => Rule.custom(uniqueGalleryAssets)}),
     defineField({
       name: 'reel',
       title: 'Homepage reel preview',

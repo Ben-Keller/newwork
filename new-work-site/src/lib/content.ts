@@ -40,6 +40,7 @@ import {
   hasBlockedContent,
   hasEligibleEnabledReel,
   isProductionEligible,
+  withPublicContentBlocks,
   isProductionEligibleNote,
 } from './content/publication';
 import {
@@ -1026,7 +1027,7 @@ async function sanityContent(mode: 'preview' | 'production'): Promise<SiteConten
       throw new Error('The enabled Reel is missing an approved poster or hosted source.');
     }
     const eligibleProjects = mode === 'production'
-      ? parsed.projects.filter((project) => isProductionEligible(project))
+      ? parsed.projects.filter((project) => isProductionEligible(project)).map(withPublicContentBlocks)
       : parsed.projects;
     const { listed, hidden: hiddenProjects } = splitHiddenProjects(
       preferUnifiedWorkDocuments(eligibleProjects).map(normalizeProject),
