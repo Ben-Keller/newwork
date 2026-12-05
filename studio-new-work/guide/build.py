@@ -169,7 +169,7 @@ def chapter():
         <p class="small">Sanity checks these for you. A checklist at the top of each Project lists what is still missing, with a button that opens the right tab. It turns green once the Project is ready.</p>
       </div>
       <div class="row">
-        {shot('00-projects', 100, 320, 200, 0, 360, [(1, 0, 243), (2, 0, 280), (3, 0, 206)])}
+        {shot('00-projects', 100, 320, 300, 0, 700, [(1, 0, 244), (2, 0, 281), (3, 0, 207)])}
         <div class="text">
           <div class="label">Where things live in Sanity</div>
           {step('1', 'Projects', 'holds every Project, in three lists: <b>In progress</b>, <b>Approved for website</b>, and <b>Live on the website</b> (approved and published).')}
@@ -191,10 +191,11 @@ def chapter():
         </div>
       </div>
       <div class="row">
-        {shot('03-details-top', 160, 600, 285, F, SHOT_W, [(3, F, 497), (4, F, 363)])}
+        {shot('03-details-top', 160, 600, 285, F, SHOT_W, [(3, F, 680), (4, F, 546), (5, F, 368)])}
         <div class="text">
           {step('3', 'Type the Title,', 'then click <b>Generate</b> under <b>Slug</b>. The slug is the page address, for example <i>/work/down-the-line</i>. Check it now: once set it is hidden, so links you share keep working.')}
           {step('4', 'Work through the tabs.', '<b>Project details</b>, <b>Work-page card</b>, <b>Project page</b>, <b>Credits</b>, <b>Approval &amp; publishing</b> and <b>Search &amp; sharing</b>. A Feature project has no page, so it shows no Project page or Credits tab. The next pages take them in order.')}
+          {step('5', 'Read the checklist.', 'The card at the top lists what still keeps this Project off the website, with buttons that open the right tab. It turns green when the Project is ready.')}
           <div class="tip">Everything saves automatically as a draft. Find it again under <b>Projects &gt; In progress</b>. Nothing appears on the website until you approve and publish it (1.7).</div>
         </div>
       </div>
@@ -308,8 +309,8 @@ def chapter():
       </div>
       <div class="row">
         <div style="display:grid;gap:8pt">
-          {shot('15-approval', 425, 165, 240, F, SHOT_W, [(1, F, 556)])}
-          {shot('15-approval', 805, 36, 240, F, SHOT_W, [(3, 625, 823)])}
+          {shot('15-approval', 665, 160, 240, F, SHOT_W, [(1, F, 796)])}
+          {shot('15-approval', 915, 40, 240, F, SHOT_W, [(2, 625, 935)])}
         </div>
         <div class="text">
           {step('1.7', 'Approve.', 'In <b>Approval &amp; publishing</b>, choose <b>Approved for website</b>.')}
@@ -317,16 +318,16 @@ def chapter():
           {step('', 'Publish.', 'Click <b>Publish</b> at the bottom right, and publish its Assets too. The website updates within about 15 minutes (section 07).')}
         </div>
       </div>
-      <div class="mock">
-        <div class="warn"><b>Before this can go on the website (3 to do):</b><span>Publish 1 linked Asset · Add an image or video section · Choose Approved for website. Then click Publish.</span></div>
-        <p class="small" style="margin-top:5pt">An example of the checklist at the top of a Project. It turns green once everything is in place.</p>
+      <div class="row" style="align-items:center">
+        {shot('03-details-top', 345, 165, 285, F, SHOT_W)}
+        <p class="small">The checklist at the top of a Project. Its buttons open the tab where each item is done, and it turns green once everything is in place.</p>
       </div>
     ''', title_size=22))
     p += 1
     # ---- 10: show, edit, troubleshoot
     pages.append(page(p, '1.8 – 1.10 / Show, edit and check', f'''
       <div class="row">
-        {shot('23-front-gallery', 465, 330, 250, 53, SHOT_W, [(1, 53, 639)])}
+        {shot('23-front-gallery', 205, 395, 250, 90, SHOT_W, [(1, 350, 581)])}
         <div class="text">
           {step('1.8', 'Put it on the homepage.', 'Open <b>Work page &gt; Front gallery</b>, click <b>Add item</b> and choose one of the Project’s Assets. Drag it into place and Publish the Work page. Only entries up to <b>Gallery tiles shown</b> (16) appear; later ones are dimmed and marked <b>Not shown</b>. A Feature project can only be opened from the gallery, so add its Assets here.')}
           {step('', 'Or share it by link only.', 'Turn on <b>Hidden page</b> in Project details, approve and publish. The page lives at <i>ben-keller.github.io/newwork/work/</i> plus its slug, and stays off the homepage, next/previous links and search engines.')}
@@ -350,6 +351,21 @@ def contact_overlay():
             'background:#f2f0e8;overflow:hidden;border-radius:1pt">'
             '<img src="../shots/24-contact-site.png" style="width:515.28pt;display:block;margin-top:-6pt">'
             '<span class="marker" style="left:309pt;top:85pt">1</span></div></section>')
+
+def overlay_box(top, height, inner):
+    """Covers a stale screenshot on an original page; same column as the page text."""
+    return (f'<section class="page"><div style="position:absolute;left:40pt;top:{top}pt;width:515.28pt;'
+            f'height:{height}pt;background:#f2f0e8;overflow:hidden">{inner}</div></section>')
+
+def overview_overlay():
+    # 00 / Overview: the Studio's start page, with Work page, Projects and Asset library numbered.
+    return overlay_box(218, 204, shot('25-overview', 100, 300, 515.28, 0, SHOT_W,
+                                      [(1, 160, 207), (2, 160, 244), (3, 160, 281)]))
+
+def gallery_overlay():
+    # 03 / Homepage gallery: the Work page opens on Front gallery; 1 the tab, 2 Gallery tiles shown.
+    return overlay_box(378, 236, shot('26-gallery-top', 320, 351, 515.28, 0, SHOT_W,
+                                      [(1, 100, 340), (2, 100, 558)]))
 
 def write_html(name, sections):
     (BUILD / f'{name}.html').write_text(f'<!doctype html><meta charset="utf-8"><style>{CSS}</style>' + ''.join(sections))
@@ -378,6 +394,11 @@ def edit_original():
             s = s.replace(b'(02 / Homepage gallery)', b'(03 / Homepage gallery)')
             for i in (1, 2, 3, 4): s = s.replace(b'(2.%d ' % i, b'(3.%d ' % i)
             s = s.replace(b'Use section 03 to add', b'Use section 01 to add')
+            a = (b"( or drag its dotted handle. The top) Tj T* (eligible entries appear up to your chosen count; the rest stay hidden. "
+                 b"If fewer are available, only those appear.) Tj T* (Films are distributed across the rows.) Tj")
+            assert a in s
+            s = s.replace(a, b"( or drag its card by the handle. The) Tj T* (first entries appear up to your chosen count; later ones are dimmed and marked Not shown. Films) Tj T* "
+                             b"(are spread across the rows.) Tj")
         if old == 9:
             a = b'(. Scroll below Introduction to edit your email,) Tj T* (address and social links.) Tj'
             assert a in s
@@ -410,17 +431,17 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE);
 """)
     import os
     env = {**os.environ, 'PLAYWRIGHT_CORE': str(HERE.parent.parent / 'new-work-site/node_modules/playwright-core')}
-    subprocess.run(['node', str(script), 'new', 'contact'], check=True, env=env)
+    subprocess.run(['node', str(script), 'new', 'overlays'], check=True, env=env)
 
 def compose():
-    header, kept, new, contact = (str(BUILD / f) for f in ('header.pdf', 'kept.pdf', 'new.pdf', 'contact.pdf'))
+    header, kept, new, overlays = (str(BUILD / f) for f in ('header.pdf', 'kept.pdf', 'new.pdf', 'overlays.pdf'))
     pages = [{'base': header, 'page': 5, 'overlay': new, 'overlayPage': 1}]           # 1 contents
-    pages.append({'base': kept, 'page': 2})                                            # 2 overview
+    pages.append({'base': kept, 'page': 2, 'overlay': overlays, 'overlayPage': 2})    # 2 overview
     for i in range(8):                                                                 # 3-10 projects
         pages.append({'base': header, 'page': 5, 'overlay': new, 'overlayPage': i + 2})
     for old in (3, 4, 6, 7, 8):                                                        # 11-15
-        pages.append({'base': kept, 'page': old})
-    pages.append({'base': kept, 'page': 9, 'overlay': contact, 'overlayPage': 1})      # 16 contact
+        pages.append({'base': kept, 'page': old, **({'overlay': overlays, 'overlayPage': 3} if old == 4 else {})})
+    pages.append({'base': kept, 'page': 9, 'overlay': overlays, 'overlayPage': 1})     # 16 contact
     pages += [{'base': kept, 'page': 10}, {'base': kept, 'page': 11}]                 # 17-18
     outline = [('Contents', 1), ('00 / Overview', 2), ('01 / Projects', 3), ('1.1 Start a Project', 4),
                ('1.2 Project details', 5), ('1.3 Add the Project’s Assets', 6), ('1.4 Work-page card', 7),
@@ -457,7 +478,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE);
 
 if __name__ == '__main__':
     write_html('new', [contents(), *chapter()])
-    write_html('contact', [contact_overlay()])
+    write_html('overlays', [contact_overlay(), overview_overlay(), gallery_overlay()])
     edit_original()
     render()
     import os
