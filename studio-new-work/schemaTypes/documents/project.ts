@@ -8,7 +8,6 @@ import {
   warningForMissing,
   wordCount,
 } from '../validation'
-import {rightsApprovalFieldsFor} from '../objects/rightsFields'
 import {PageOutlineInput} from '../../components/PageOutlineInput'
 import {appearsOn} from '../../components/WhereItAppears'
 import {ProjectAssetsInput} from '../../components/ProjectAssets'
@@ -236,7 +235,7 @@ export const work = defineType({
         // Publishing a Project puts it on the website, so it always needs a cover.
         return isRecord(value) && hasAssetReference(value.poster)
           ? true
-          : 'A visible or featured Project requires a cover poster.'
+          : 'Add a cover picture.'
       }),
     }),
     defineField({
@@ -298,15 +297,6 @@ export const work = defineType({
       validation: (Rule) => Rule.unique(),
     }),
     defineField({
-      name: 'featuredOnHome',
-      title: 'Featured on home (legacy)',
-      type: 'boolean',
-      group: 'advanced',
-      fieldset: 'legacyGallery',
-      initialValue: false,
-      deprecated: {reason: 'Add and order this Project’s Assets from Work page → Front gallery.'},
-    }),
-    defineField({
       name: 'homeOrder',
       title: 'Home order',
       type: 'number',
@@ -316,10 +306,6 @@ export const work = defineType({
       deprecated: {reason: 'Drag Asset placements into order from Work page → Front gallery.'},
       validation: (Rule) => [
         Rule.integer(),
-        Rule.custom((value, context) =>
-          (context.document as {featuredOnHome?: boolean})?.featuredOnHome !== true || typeof value === 'number'
-            ? true
-            : 'Home order is required when featured.'),
         Rule.custom(duplicateHomeOrderWarning).warning(),
       ],
     }),
@@ -456,52 +442,6 @@ export const work = defineType({
       initialValue: 'medium',
     }),
     defineField({
-      name: 'editorialStatus',
-      title: 'Editorial status',
-      type: 'string',
-      group: 'advanced',
-      // Retired: publishing a Project now puts it on the website. Kept for
-      // stored values; the website treats a missing status as an old import.
-      hidden: true,
-      readOnly: true,
-      options: {
-        list: [
-          {title: 'In progress', value: 'draft'},
-          {title: 'Approved for website', value: 'approved'},
-        ],
-      },
-      initialValue: 'approved',
-    }),
-    defineField({
-      name: 'visible',
-      title: 'Publicly visible (legacy)',
-      type: 'boolean',
-      group: 'advanced',
-      initialValue: false,
-      hidden: true,
-      readOnly: true,
-      deprecated: {reason: 'Publishing a Project puts it on the website.'},
-    }),
-    defineField({
-      name: 'publishAt',
-      title: 'Publish at (legacy)',
-      type: 'datetime',
-      group: 'advanced',
-      hidden: true,
-      readOnly: true,
-      deprecated: {reason: 'Scheduling is not enabled for this Studio.'},
-    }),
-    defineField({
-      name: 'needsReview',
-      title: 'Needs editorial review',
-      type: 'boolean',
-      group: 'advanced',
-      hidden: true,
-      readOnly: true,
-      deprecated: {reason: 'Publishing a Project puts it on the website.'},
-      initialValue: true,
-    }),
-    defineField({
       name: 'doNotPublishWithoutExplicitApproval',
       title: 'Do not publish without explicit approval',
       type: 'boolean',
@@ -510,25 +450,10 @@ export const work = defineType({
       hidden: hideResolvedReviewField,
       validation: (Rule) => Rule.custom((value) => value === true ? 'Publication remains blocked until documented approval is obtained and this flag is deliberately cleared.' : true).warning(),
     }),
-    ...rightsApprovalFieldsFor('publishing'),
-    defineField({
-      name: 'sourcePage',
-      title: 'Source page',
-      type: 'url',
-      group: 'advanced',
-      hidden: true,
-      readOnly: true,
-      description: 'Internal provenance only; never render publicly.',
-      validation: (Rule) => Rule.uri({scheme: ['https']}),
-    }),
     defineField({name: 'seo', title: 'SEO overrides', type: 'seoFields', group: 'seo'}),
   ],
   initialValue: {
     pageStatus: 'notYet',
-    visible: false,
-    editorialStatus: 'approved',
-    needsReview: false,
-    featuredOnHome: false,
     homeCardSize: 'standard',
     homeOffset: 0,
     homeTreatment: 'standard',

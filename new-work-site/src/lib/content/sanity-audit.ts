@@ -108,11 +108,11 @@ export function auditPublishedSanity(
   }
 
   for (const work of works) {
-    if (isDue(work.publishAt, now) && !publicWorkIds.has(String(work._id))) {
+    if (!publicWorkIds.has(String(work._id))) {
       errors.push(`${label(work)} is published but excluded by the production publication filter.`);
     }
     const assets = records(work.assets);
-    if (isDue(work.publishAt, now) && assets.length === 0) {
+    if (assets.length === 0) {
       errors.push(`${label(work)} is published but has no flat Assets linked to its Project.`);
     }
     const duplicateAssetSlugs = duplicateValues(

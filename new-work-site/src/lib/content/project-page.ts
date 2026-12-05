@@ -8,11 +8,10 @@
  */
 export type ProjectPage = 'notYet' | 'byLink' | 'live';
 
-/** Also for Projects saved before the setting existed: the retired Feature
- * template had no page, and Hidden page meant by link only. */
+/** With no setting, a page is not launched: nothing goes live by default.
+ * The retired "Hidden page" switch still means Hidden. */
 export function projectPage(raw: Record<string, unknown>): ProjectPage {
   const stored = raw.pageStatus;
   if (stored === 'notYet' || stored === 'byLink' || stored === 'live') return stored;
-  if (raw.template === 'feature') return 'notYet';
-  return raw.unlisted === true ? 'byLink' : 'live';
+  return raw.unlisted === true ? 'byLink' : 'notYet';
 }

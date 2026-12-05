@@ -4,6 +4,7 @@
     "_type": "project",
     "title": "Mercury — An Unexpected Life",
     "slug": "mercury-an-unexpected-life",
+    "pageStatus": "live",
     "owner": "oliver",
     "client": "Mercury",
     "types": [
@@ -90,6 +91,7 @@
     "_type": "project",
     "title": "Tour De France x Toyota",
     "slug": "tour-de-france-x-toyota",
+    "pageStatus": "live",
     "owner": "oliver",
     "client": "Toyota",
     "types": [
@@ -178,6 +180,7 @@
     "_type": "project",
     "title": "Humu — Make Work Better, Holly",
     "slug": "humu-make-work-better-holly",
+    "pageStatus": "live",
     "owner": "oliver",
     "client": "Humu",
     "types": [
@@ -266,6 +269,7 @@
     "_type": "project",
     "title": "Olympics & Toyota — In Due Time",
     "slug": "olympics-toyota-in-due-time",
+    "pageStatus": "live",
     "owner": "oliver",
     "client": "Toyota",
     "types": [
@@ -354,6 +358,7 @@
     "_type": "project",
     "title": "Mercury — One of the Greats",
     "slug": "mercury-one-of-the-greats",
+    "pageStatus": "live",
     "owner": "oliver",
     "client": "Mercury",
     "types": [
@@ -443,6 +448,7 @@
     "_type": "project",
     "title": "Native — Cucumber Mint / Stop Motion",
     "slug": "native-cucumber-mint-stop-motion",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "Native",
     "types": [
@@ -522,6 +528,7 @@
     "_type": "project",
     "title": "Cradlewise",
     "slug": "cradlewise",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -592,6 +599,7 @@
     "_type": "project",
     "title": "Specialized Globe",
     "slug": "specialized-globe",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -664,6 +672,7 @@
     "_type": "project",
     "title": "Arc",
     "slug": "arc",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -734,6 +743,7 @@
     "_type": "project",
     "title": "Brava",
     "slug": "brava",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -806,6 +816,7 @@
     "_type": "project",
     "title": "Chanel Test",
     "slug": "chanel-test",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -877,6 +888,7 @@
     "_type": "project",
     "title": "Fellow",
     "slug": "fellow",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -947,6 +959,7 @@
     "_type": "project",
     "title": "Miss Jones — Pancake",
     "slug": "miss-jones-pancake",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -1017,6 +1030,7 @@
     "_type": "project",
     "title": "Dune / Tansy — Title to Confirm",
     "slug": "dune-tansy",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -1087,6 +1101,7 @@
     "_type": "project",
     "title": "Molekule — In Office",
     "slug": "molekule-in-office",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [
@@ -1157,6 +1172,7 @@
     "_type": "project",
     "title": "Untitled Portfolio Film — Identify Before Use",
     "slug": "untitled-portfolio-film",
+    "pageStatus": "live",
     "owner": "michael",
     "client": "",
     "types": [

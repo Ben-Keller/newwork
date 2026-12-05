@@ -14,24 +14,42 @@ export const captionCreditFields = [
   defineField({name: 'credit', title: 'Credit', type: 'string', group: 'content'}),
 ]
 
+/**
+ * The photo or film a section shows, chosen from this Project's own Photos &
+ * films: the one place pictures are added. Weak, so a section can use a film
+ * that is still a draft; publishing the Project publishes its films first.
+ */
 export function libraryMediaField(kind: 'image' | 'video') {
   return defineField({
     name: 'mediaItem',
-    title: kind === 'image' ? 'Image from asset library' : 'Video from asset library',
+    title: kind === 'image' ? 'Photo' : 'Film',
     type: 'reference',
     group: 'content',
     to: [{type: 'mediaItem'}],
+    weak: true,
     options: {
       disableNew: true,
-      filter: 'kind == $kind',
-      filterParams: {kind},
+      filter: ({document}) => {
+        const project = document?._type === 'work' ? String(document._id).replace(/^drafts\./u, '') : undefined
+        return project
+          ? {filter: 'kind == $kind && project._ref == $project', params: {kind, project}}
+          : {filter: 'kind == $kind', params: {kind}}
+      },
     },
-    description: 'Choose a photo or film. Add new ones in the Project’s Photos & films tab.',
+    description: kind === 'image'
+      ? 'Choose one of this Project’s photos. Add photos in the Photos & films tab.'
+      : 'Choose one of this Project’s films. Add films in the Photos & films tab.',
     hidden: ({parent}) => kind === 'image'
       ? Boolean(parent?.image)
       : Boolean(parent?.source || parent?.remoteSource || parent?.vimeoId || parent?.youtubeId || parent?.externalUrl),
   })
 }
+
+/** A picture uploaded straight into a section, from before sections chose the Project's photos. Shown only while one is set. */
+export const hiddenUnlessSet = ({parent, value}: {parent?: {mediaItem?: unknown}; value?: unknown}) => Boolean(parent?.mediaItem) || !value
+
+/** A section's own description, only for a picture uploaded into it: a chosen photo brings its own. */
+export const hiddenWithLibraryPhoto = ({parent}: {parent?: {mediaItem?: unknown}}) => Boolean(parent?.mediaItem)
 
 export const internalSafetyFields = [
   defineField({name: 'needsReview', title: 'Needs review', type: 'boolean', group: 'internal', initialValue: false, hidden: hideResolvedReviewField}),

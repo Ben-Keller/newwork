@@ -1,7 +1,6 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineField, defineType, type ValidationContext} from 'sanity'
 import {notePublicationError} from '../validation'
-import {rightsApprovalFields} from '../objects/rightsFields'
 import {SANITY_API_VERSION} from '../../sanity.constants'
 
 async function isUniqueNoteSlug(slug: string | undefined, context: ValidationContext): Promise<boolean> {
@@ -71,7 +70,6 @@ export const note = defineType({
       group: 'internal',
       initialValue: false,
     }),
-    ...rightsApprovalFields,
   ],
   initialValue: {
     visible: false,

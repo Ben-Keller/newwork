@@ -53,10 +53,10 @@ const oliverFilmSlugs = new Set([
   'mercury-one-of-the-greats',
 ]);
 
-const reviewTime = new Date('2026-08-14T12:00:00.000Z');
 
 function approvedRawProject() {
   return {
+    pageStatus: 'live',
     visible: true,
     needsReview: false,
     doNotPublishWithoutExplicitApproval: false,
@@ -80,7 +80,6 @@ function approvedRawProject() {
       },
       alt: 'Approved flat project asset',
     }],
-    publishAt: '2026-08-13T12:00:00.000Z',
     contentBlocks: [
       {
         _type: 'containedImage',
@@ -293,27 +292,24 @@ describe('site settings content', () => {
 
 describe('production eligibility', () => {
   it('accepts a complete, approved, already-published record', () => {
-    expect(isProductionEligible(approvedRawProject(), reviewTime)).toBe(true);
+    expect(isProductionEligible(approvedRawProject())).toBe(true);
   });
 
   it.each([
-    ['hidden project', { visible: false }],
-    ['project awaiting review', { needsReview: true }],
     ['explicit approval block', { doNotPublishWithoutExplicitApproval: true }],
     ['missing title', { title: '' }],
     ['missing slug', { slug: '' }],
-    ['future publication', { publishAt: '2026-08-15T12:00:00.000Z' }],
     ['missing content', { contentBlocks: [] }],
   ])('rejects a %s', (_label, override) => {
-    expect(isProductionEligible({ ...approvedRawProject(), ...override }, reviewTime)).toBe(false);
+    expect(isProductionEligible({ ...approvedRawProject(), ...override })).toBe(false);
   });
 
   it('needs no separate approval once a Project is published', () => {
-    expect(isProductionEligible({ ...approvedRawProject(), editorialStatus: 'draft' }, reviewTime)).toBe(true);
+    expect(isProductionEligible({ ...approvedRawProject(), editorialStatus: 'draft' })).toBe(true);
   });
 
   it('accepts a Feature project with no page sections', () => {
-    expect(isProductionEligible({ ...approvedRawProject(), template: 'feature', contentBlocks: [] }, reviewTime)).toBe(true);
+    expect(isProductionEligible({ ...approvedRawProject(), pageStatus: 'notYet', contentBlocks: [] })).toBe(true);
   });
 
   it('keeps a Feature project but drops page sections that are not fit to show', () => {
@@ -321,7 +317,7 @@ describe('production eligibility', () => {
     const fit = project.contentBlocks[0]!;
     const feature = {
       ...project,
-      template: 'feature',
+      pageStatus: 'notYet',
       contentBlocks: [
         fit,
         { ...fit, needsApprovedMaster: true },
@@ -329,7 +325,7 @@ describe('production eligibility', () => {
       ],
     };
 
-    expect(isProductionEligible(feature, reviewTime)).toBe(true);
+    expect(isProductionEligible(feature)).toBe(true);
     expect(withPublicContentBlocks(feature).contentBlocks).toEqual([fit]);
   });
 
@@ -343,14 +339,14 @@ describe('production eligibility', () => {
     const project = approvedRawProject();
     project.cover.poster = undefined as never;
 
-    expect(isProductionEligible(project, reviewTime)).toBe(false);
+    expect(isProductionEligible(project)).toBe(false);
   });
 
   it('rejects placeholder cover motion', () => {
     const project = approvedRawProject();
     project.cover.previewIsPlaceholder = true;
 
-    expect(isProductionEligible(project, reviewTime)).toBe(false);
+    expect(isProductionEligible(project)).toBe(false);
   });
 
   it.each([
@@ -367,21 +363,21 @@ describe('production eligibility', () => {
     expect(isProductionEligible({
       ...project,
       contentBlocks: [{ ...project.contentBlocks[0], [flag]: true }],
-    }, reviewTime)).toBe(false);
+    })).toBe(false);
   });
 
   it('rejects safety flags nested on media assets', () => {
     const project = approvedRawProject();
     (project.contentBlocks[0]!.image as Record<string, unknown>).needsApprovedMaster = true;
 
-    expect(isProductionEligible(project, reviewTime)).toBe(false);
+    expect(isProductionEligible(project)).toBe(false);
   });
 
   it('rejects a single-image block with alt text but no image asset', () => {
     const project = approvedRawProject();
     project.contentBlocks = [{ _type: 'containedImage', alt: 'Words without an image' }] as never;
 
-    expect(isProductionEligible(project, reviewTime)).toBe(false);
+    expect(isProductionEligible(project)).toBe(false);
   });
 
   it('rejects unapproved or non-playable remote media URLs', () => {
@@ -391,7 +387,7 @@ describe('production eligibility', () => {
       poster: { asset: { url: 'https://cdn.sanity.io/images/example/poster.jpg' } },
       remoteSource: 'https://unapproved.invalid/film.mp4',
     }] as never;
-    expect(isProductionEligible(project, reviewTime)).toBe(false);
+    expect(isProductionEligible(project)).toBe(false);
 
     expect(safeHostedVideoUrl('https://vimeo.com/12345')).toBeUndefined();
     expect(safeHostedVideoUrl('https://cdn.sanity.io/files/demo/prod/film.mp4')).toContain('cdn.sanity.io');
@@ -859,11 +855,12 @@ describe('Feature Projects', () => {
     ],
   });
 
-  it('reads the Project page state, also from the retired Feature and Hidden page settings', () => {
+  it('reads the Project page state: not launched unless set, and the retired Hidden page switch', () => {
     const feature = normalizeProject(raw('feature'));
     expect(feature.page).toBe('notYet');
     expect(feature.template).toBe('photo');
-    expect(normalizeProject(raw('photo')).page).toBe('live');
+    expect(normalizeProject(raw('photo')).page).toBe('notYet');
+    expect(normalizeProject({...raw('photo'), pageStatus: 'live'}).page).toBe('live');
     expect(normalizeProject({...raw('photo'), unlisted: true})).toMatchObject({page: 'byLink', unlisted: true});
     expect(normalizeProject({...raw('photo'), pageStatus: 'notYet'}).page).toBe('notYet');
     expect(normalizeProject({...raw('feature'), pageStatus: 'live'}).page).toBe('live');

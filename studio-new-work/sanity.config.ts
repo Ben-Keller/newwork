@@ -60,8 +60,6 @@ export default defineConfig({
         value: {
           types: ['Photography'],
           pageStatus: 'notYet',
-          editorialStatus: 'approved',
-          needsReview: false,
         },
       },
       {

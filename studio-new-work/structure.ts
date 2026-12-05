@@ -57,19 +57,23 @@ export const structure: StructureResolver = (S) =>
               S.listItem()
                 .id('assets-loose')
                 .title('Not in a Project')
-                .child(S.documentList().id('assets-loose-list').title('Not in a Project').schemaType('mediaItem').filter('_type == "mediaItem" && kind in ["image", "video"] && !defined(project)').defaultOrdering([{field: '_createdAt', direction: 'desc'}])),
+                .child(S.documentList().id('assets-loose-list').title('Not in a Project').schemaType('mediaItem').filter('_type == "mediaItem" && kind in ["image", "video"] && !defined(project) && brandFile != true').defaultOrdering([{field: '_createdAt', direction: 'desc'}])),
               S.listItem()
                 .id('assets-images')
                 .title('Photos')
-                .child(S.documentList().id('assets-images-list').title('Photos').schemaType('mediaItem').filter('_type == "mediaItem" && kind == "image"').defaultOrdering([{field: 'title', direction: 'asc'}])),
+                .child(S.documentList().id('assets-images-list').title('Photos').schemaType('mediaItem').filter('_type == "mediaItem" && kind == "image" && brandFile != true').defaultOrdering([{field: 'title', direction: 'asc'}])),
               S.listItem()
                 .id('assets-video')
                 .title('Films')
-                .child(S.documentList().id('assets-video-list').title('Films').schemaType('mediaItem').filter('_type == "mediaItem" && kind == "video"').defaultOrdering([{field: 'title', direction: 'asc'}])),
+                .child(S.documentList().id('assets-video-list').title('Films').schemaType('mediaItem').filter('_type == "mediaItem" && kind == "video" && brandFile != true').defaultOrdering([{field: 'title', direction: 'asc'}])),
               S.listItem()
                 .id('assets-files')
                 .title('Files')
-                .child(S.documentList().id('assets-files-list').title('Files').schemaType('mediaItem').filter('_type == "mediaItem" && kind == "file"').defaultOrdering([{field: 'title', direction: 'asc'}])),
+                .child(S.documentList().id('assets-files-list').title('Files').schemaType('mediaItem').filter('_type == "mediaItem" && kind == "file" && brandFile != true').defaultOrdering([{field: 'title', direction: 'asc'}])),
+              S.listItem()
+                .id('assets-brand')
+                .title('Brand files')
+                .child(S.documentList().id('assets-brand-list').title('Brand files').schemaType('mediaItem').filter('_type == "mediaItem" && brandFile == true').defaultOrdering([{field: 'title', direction: 'asc'}])),
             ]),
         ),
       S.divider(),

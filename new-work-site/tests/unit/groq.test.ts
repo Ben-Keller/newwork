@@ -2,7 +2,6 @@ import {evaluate, parse} from 'groq-js';
 import {describe, expect, it} from 'vitest';
 import {
   ALL_PUBLIC_PROJECT_DETAILS_QUERY,
-  HOME_PROJECTS_QUERY,
   PREVIEW_PROJECT_DETAILS_QUERY,
   PREVIEW_SITE_SETTINGS_QUERY,
   PUBLIC_ASSET_FILTER,
@@ -81,8 +80,7 @@ describe('public GROQ safety filters', () => {
   it('accepts only the fully approved project', async () => {
     const approved = approvedProject();
     const blocked = [
-      {...approved, _id: 'hidden', visible: false},
-      {...approved, _id: 'review', needsReview: true},
+      {...approved, _id: 'blocked', doNotPublishWithoutExplicitApproval: true},
       {...approved, _id: 'placeholder', cover: {...approved.cover, previewIsPlaceholder: true}},
       {...approved, _id: 'blocker', contentBlocks: [{...approved.contentBlocks[0], needsApprovedMaster: true}]},
       {...approved, _id: 'missing-image', contentBlocks: [{...approved.contentBlocks[0], image: undefined}]},
@@ -118,7 +116,6 @@ describe('public GROQ safety filters', () => {
 
 describe('project presentation projections', () => {
   it.each([
-    ['home', HOME_PROJECTS_QUERY],
     ['public detail', ALL_PUBLIC_PROJECT_DETAILS_QUERY],
     ['preview detail', PREVIEW_PROJECT_DETAILS_QUERY],
   ])('includes every editable presentation field in the %s query', (_label, query) => {

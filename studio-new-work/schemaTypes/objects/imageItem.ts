@@ -1,7 +1,7 @@
 import {ImageIcon} from '@sanity/icons/Image'
 import {defineField, defineType} from 'sanity'
 import {documentIsVisible, isNonEmptyString} from '../validation'
-import {libraryMediaField} from '../blocks/blockFields'
+import {hiddenUnlessSet, hiddenWithLibraryPhoto, libraryMediaField} from '../blocks/blockFields'
 import {hiddenAllFieldsGroup, hideResolvedReviewField, reviewRequiredGroup} from '../clientGroups'
 
 export const imageItem = defineType({
@@ -21,17 +21,18 @@ export const imageItem = defineType({
       title: 'Image',
       type: 'editorialImage',
       group: 'content',
-      hidden: ({parent}) => Boolean(parent?.mediaItem),
+      hidden: hiddenUnlessSet,
       validation: (Rule) => Rule.custom((value, context) =>
         value || (context.parent as {mediaItem?: unknown})?.mediaItem
           ? true
-          : 'Choose an asset-library image.'),
+          : 'Choose one of this Project’s photos.'),
     }),
     defineField({
       name: 'alt',
       title: 'Description',
       type: 'string',
       group: 'content',
+      hidden: hiddenWithLibraryPhoto,
       validation: (Rule) =>
         Rule.custom((value, context) => {
           const parent = context.parent as {decorative?: boolean; mediaItem?: unknown}

@@ -125,12 +125,9 @@ export function withPublicContentBlocks(project: UnknownRecord): UnknownRecord {
   };
 }
 
-export function isProductionEligible(project: UnknownRecord, now = new Date()): boolean {
+export function isProductionEligible(project: UnknownRecord): boolean {
   // Publishing a Project puts it on the website; there is no separate approval.
-  // Old imports without an editorial status still need to be visible.
   if (project.doNotPublishWithoutExplicitApproval) return false;
-  if (project.editorialStatus === undefined && project.visible !== true) return false;
-  if (project.editorialStatus === undefined && project.needsReview) return false;
   const slugRecord = recordOrEmpty(project.slug);
   const slug = typeof project.slug === 'string' ? project.slug : slugRecord.current;
   const assets = Array.isArray(project.assets) ? project.assets : [];
@@ -152,7 +149,6 @@ export function isProductionEligible(project: UnknownRecord, now = new Date()): 
     return item.kind !== 'file' || !sourceUrl(item.file);
   })) return false;
   if (!Array.isArray(project.types) || project.types.length === 0) return false;
-  if (project.featuredOnHome && !Number.isFinite(Number(project.homeOrder))) return false;
   // The cover's focal point is a hidden import fallback editors can't change.
   if (hasBlockedContent({ ...cover, focalPoint: undefined })) return false;
   if (!cover.decorative && !isNonEmptyString(cover.alt || coverPoster.alt)) return false;
@@ -161,7 +157,6 @@ export function isProductionEligible(project: UnknownRecord, now = new Date()): 
   if (cover.previewVideoUrl && !safeHostedVideoUrl(cover.previewVideoUrl)) return false;
   if (cover.previewPosterOverride && !isApprovedSanityAsset(cover.previewPosterOverride, 'image')) return false;
   if (cover.mobilePoster && !isApprovedSanityAsset(cover.mobilePoster, 'image')) return false;
-  if (typeof project.publishAt === 'string' && new Date(project.publishAt) > now) return false;
   // A page that is not launched is not built: the gallery opens each Asset as
   // a pop-up. Its sections are optional, and unfit ones are dropped by
   // withPublicContentBlocks rather than keeping the Project off the website.

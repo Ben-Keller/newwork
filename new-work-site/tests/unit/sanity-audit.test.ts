@@ -137,19 +137,6 @@ describe('published Sanity release audit', () => {
     expect(result.warnings.join('\n')).not.toContain('loose');
   });
 
-  it('does not treat future approved Work as a current release failure', () => {
-    const snapshot = validSnapshot();
-    snapshot.workDocuments.push({
-      _id: 'work.future',
-      title: 'Future work',
-      slug: 'future',
-      editorialStatus: 'approved',
-      publishAt: '2026-09-01T00:00:00Z',
-    });
-
-    expect(auditPublishedSanity(snapshot, new Date('2026-08-27T00:00:00Z')).errors).toEqual([]);
-  });
-
   it('accepts any front-gallery item editors choose in Sanity', () => {
     const snapshot = validSnapshot();
     snapshot.workPage.gallery[0]!.workSlug = 'fellow';

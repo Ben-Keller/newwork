@@ -3,7 +3,6 @@ import {videoPosterInput} from '../../components/VideoPosterInput'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {defineArrayMember, defineField, defineType, type ValidationContext} from 'sanity'
 import {SANITY_API_VERSION} from '../../sanity.constants'
-import {rightsApprovalFields} from '../objects/rightsFields'
 import {hiddenAllFieldsGroup} from '../clientGroups'
 
 type AssetDocument = {_id?: string; kind?: string}
@@ -139,12 +138,20 @@ export const mediaItem = defineType({
       ],
     }),
     defineField({
+      name: 'brandFile',
+      title: 'Brand file',
+      type: 'boolean',
+      group: 'content',
+      description: 'A logo, share image or other brand file rather than work. Kept in Asset library → Brand files, out of the gallery and Not in a Project.',
+      hidden: ({document}) => Boolean(document?.project),
+    }),
+    defineField({
       name: 'hiddenPage',
       title: 'Hidden page',
       type: 'boolean',
       group: 'content',
       description: 'A page of its own to share by link, even if it is in no gallery. Never listed on the website or in search.',
-      hidden: ({document}) => document?.kind === 'file',
+      hidden: ({document}) => document?.kind === 'file' || document?.brandFile === true,
       components: {input: HiddenPageInput},
     }),
     defineField({
@@ -204,7 +211,6 @@ export const mediaItem = defineType({
       options: {layout: 'tags'},
       validation: (Rule) => Rule.unique(),
     }),
-    ...rightsApprovalFields,
   ],
   initialValue: {kind: 'image', decorative: false},
   validation: (Rule) => Rule.custom((value) => {

@@ -1,7 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {
   documentIsVisible,
-  hasAssetReference,
   isApprovedHostedMediaUrl,
   isNonEmptyString,
   isRecord,
@@ -20,13 +19,6 @@ export const coverMedia = defineType({
       title: 'Cover picture',
       type: 'editorialImage',
       description: 'Use the crop button to set its focus.',
-      validation: (Rule) =>
-        Rule.custom((value, context) => {
-          const document = context.document as {visible?: boolean; featuredOnHome?: boolean}
-          return document?.visible === true || document?.featuredOnHome === true
-            ? hasAssetReference(value) || 'A public or featured Project requires a cover poster.'
-            : true
-        }),
     }),
     defineField({
       name: 'alt',

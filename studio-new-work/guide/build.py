@@ -116,7 +116,7 @@ page('00 / Start here', f'''
       table(('<span class="marker inline">1</span> Overview', 'Where you start: what is waiting, and the website’s update status.'),
             ('<span class="marker inline">2</span> Work page', 'The homepage: gallery, opening splash, ticker, behind the scenes and reel.'),
             ('<span class="marker inline">3</span> Projects', 'Every Project as a picture board. Each holds its photos, films and page.'),
-            ('<span class="marker inline">4</span> Asset library', 'Every photo, film and brand file in one place, for finding things.'),
+            ('<span class="marker inline">4</span> Asset library', 'Every photo and film in one place, for finding things. Logos and the sharing picture sit apart under Brand files.'),
             ('<span class="marker inline">5</span> Contact, Footer, Brand', 'The Contact page, the footer, and logos, menu and search text.')))}
   {row(shot('todo', 425, 760, 120, 470, 170),
       '<div class="label">To do</div>',
@@ -134,7 +134,7 @@ page('01 / Projects', f'''
       step(1, 'Find a Project', 'by typing part of its title or client.'),
       step(2, 'New project', 'starts a Project. Type its Title, then click <b>Generate</b> under Slug for its web address.'),
       step(3, 'The board has three columns,', 'one for each state of a Project’s page:'),
-      table(('Not launched yet', 'Its gallery tiles open a pop-up of their photo or film. Build the page meanwhile.'),
+      table(('Not launched yet', 'Its gallery tiles open a pop-up of their photo or film. Build the page meanwhile. Every new Project starts here.'),
             ('Live', 'Its gallery tiles open the Project page.'),
             ('Hidden', 'The page works for anyone with the link, but is off the homepage and search.')),
       step(4, 'Click a card', 'to open the Project beside the board. Each card shows its client and who looks after it. Drag a card to another column to change its page, then Publish the Project.'),
@@ -200,7 +200,8 @@ page('1.3 / Cover and Project page', f'''
             ('Full-bleed / Contained', 'One picture, edge to edge or inset.'),
             ('Image pair / grid', 'Two or more pictures together.'),
             ('Video / Short muted loop', 'A film in the page, or a silent loop.'),
-            ('Text note / Caption', 'A short paragraph, or a caption.')))}
+            ('Text note / Caption', 'A short paragraph, or a caption.')),
+      '<p class="small">A picture section chooses from this Project’s own photos and films, so add them on the Photos &amp; films tab first.</p>')}
 ''')
 
 page('1.4 / Publish, launch and edit', f'''

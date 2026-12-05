@@ -27,11 +27,8 @@ export const PUBLIC_ASSET_FILTER = `
 
 export const PUBLIC_PROJECT_FILTER = `
   !(_id in path("drafts.**")) &&
-  // Publishing a Project puts it on the website. Old imports without an
-  // editorial status still need to be visible with their review flag cleared.
-  (defined(editorialStatus) || (visible == true && needsReview != true)) &&
+  // Publishing a Project puts it on the website.
   doNotPublishWithoutExplicitApproval != true &&
-  (!defined(publishAt) || publishAt <= now()) &&
   defined(cover.poster.asset) &&
   (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&
   count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&
@@ -284,6 +281,7 @@ const REEL_PROJECTION = `{
 const HIDDEN_ASSETS_PROJECTION = `"hiddenAssets": *[
   _type == "mediaItem" &&
   hiddenPage == true &&
+  brandFile != true &&
   kind in ["image", "video"] &&
   ${PUBLIC_MEDIA_FILTER}
 ]{
@@ -307,9 +305,9 @@ const WORK_PAGE_PROJECTION = `{
   tickerCities,
   btsHeading,
   btsSubtitle,
-  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
+  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
   manifesto,
-  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
+  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
   reel${REEL_PROJECTION},
   notesEnabled,
   seo${SEO_PROJECTION}
@@ -386,7 +384,7 @@ export const SANITY_RELEASE_AUDIT_QUERY = defineQuery(/* groq */ `{
       "workId": asset->project->_id,
       "workSlug": asset->project->slug.current,
       "workType": asset->project->_type,
-      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}]) > 0
+      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && ${PUBLIC_MEDIA_FILTER}]) > 0
     }
   },
   "workDocuments": *[_type == "work" && !(_id in path("drafts.**"))]{
@@ -407,9 +405,7 @@ export const SANITY_RELEASE_AUDIT_QUERY = defineQuery(/* groq */ `{
         false
       ),
       "hasAccessibilityText": kind == "file" || decorative == true || length(coalesce(alt, "")) > 0
-    },
-    editorialStatus,
-    publishAt
+    }
   },
   "publicWorkIds": *[_type == "work" && ${PUBLIC_PROJECT_FILTER}]._id,
   "legacyProjectCount": count(*[_type == "project" && !(_id in path("drafts.**"))]),
@@ -468,9 +464,6 @@ export const SITE_SETTINGS_QUERY = defineQuery(/* groq */ `*[_id == "siteSetting
 
 export const PREVIEW_SITE_SETTINGS_QUERY = defineQuery(/* groq */ `*[_id == "siteSettings"][0]${PREVIEW_SITE_SETTINGS_PROJECTION}`)
 
-export const HOME_PROJECTS_QUERY = defineQuery(/* groq */ `*[_type == "work" && featuredOnHome == true && ${PUBLIC_PROJECT_FILTER}]
-  | order(homeOrder asc) ${PROJECT_CARD_PROJECTION}`)
-
 export const ALL_PUBLIC_PROJECTS_QUERY = defineQuery(/* groq */ `*[_type == "work" && ${PUBLIC_PROJECT_FILTER}]
   | order(homeOrder asc) ${PROJECT_CARD_PROJECTION}`)
 
@@ -495,7 +488,6 @@ const PROJECT_DETAIL_FIELDS = `
   contentBlocks[]${PUBLIC_BLOCK_PROJECTION},
   credits[]{_key, label, value, richValue, url},
   whatWeDid,
-  featuredOnHome,
   unlisted,
   pageStatus,
   homeOrder,
@@ -514,7 +506,7 @@ const PROJECT_DETAIL_FIELDS = `
 
 const PROJECT_DETAIL_PROJECTION = `{
   ${PROJECT_DETAIL_FIELDS},
-  editorialStatus,
+  "editorialStatus": "approved",
   "visible": true,
   "needsReview": false,
   "doNotPublishWithoutExplicitApproval": false
@@ -525,9 +517,9 @@ export const ALL_PUBLIC_PROJECT_DETAILS_QUERY = defineQuery(/* groq */ `*[_type 
 
 const PREVIEW_PROJECT_PROJECTION = `{
   ${PROJECT_DETAIL_FIELDS},
-  editorialStatus,
-  visible,
-  needsReview,
+  "editorialStatus": "approved",
+  "visible": true,
+  "needsReview": false,
   doNotPublishWithoutExplicitApproval
 }`
 
