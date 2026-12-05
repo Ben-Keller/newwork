@@ -1,6 +1,6 @@
 import {Badge, Box, Stack, Text} from '@sanity/ui'
-import {useEffect, useState, type ComponentType} from 'react'
-import {useClient, useFormValue, type ObjectItemProps} from 'sanity'
+import {useCallback, useEffect, useState, type ComponentType, type ReactNode} from 'react'
+import {useClient, useFormValue, type ArrayOfObjectsInputProps, type RenderPreviewCallbackProps} from 'sanity'
 import {SANITY_API_VERSION} from '../sanity.constants'
 
 type Label = {project?: string; client?: string}
@@ -36,36 +36,52 @@ type Options = {
   defaultCount?: number
 }
 
+type Placement = {_key?: string; asset?: {_ref?: string}; btsCaption?: string}
+
+function TileCaption({value, hiddenPast, children}: {value: Placement; hiddenPast?: number; children: ReactNode}) {
+  const label = useTileLabel(value.asset?._ref?.replace(/^drafts\./u, ''))
+  const title = value.btsCaption || label?.project
+  return (
+    <Box style={{position: 'relative'}}>
+      <Box style={{opacity: hiddenPast ? 0.45 : 1}}>
+        {children}
+        <Stack gap={1} paddingX={2} paddingTop={2} paddingBottom={2}>
+          <Text size={1} weight="medium" textOverflow="ellipsis">{title || '\u00a0'}</Text>
+          <Text size={0} muted textOverflow="ellipsis">{label?.client || '\u00a0'}</Text>
+        </Stack>
+      </Box>
+      {hiddenPast ? (
+        <Box style={{position: 'absolute', top: 6, left: 6, pointerEvents: 'none'}}>
+          <Badge tone="caution" fontSize={0}>{`Not shown: past ${hiddenPast}`}</Badge>
+        </Box>
+      ) : null}
+    </Box>
+  )
+}
+
 /**
- * A tile in a Work page grid. Grid tiles show only the picture, so the
- * Project title and client go underneath. In a list that shows only its first
- * N entries, tiles past the limit are dimmed and labelled Not shown.
+ * A Work page grid. Grid tiles show only the picture, so the Project title
+ * and client go underneath each one. In a list that shows only its first N
+ * entries, tiles past the limit are dimmed and labelled Not shown.
+ *
+ * Grid layout renders its own tiles and ignores a member's components.item,
+ * but it draws each picture through the array's renderPreview, so the caption
+ * is added there.
  */
-export function galleryTile({countField, defaultCount = 0}: Options = {}): ComponentType<ObjectItemProps> {
-  function GalleryTile(props: ObjectItemProps) {
+export function galleryGrid({countField, defaultCount = 0}: Options = {}): ComponentType<ArrayOfObjectsInputProps> {
+  function GalleryGrid(props: ArrayOfObjectsInputProps) {
     const stored = useFormValue(countField ? [countField] : ['__none'])
     const limit = typeof stored === 'number' && stored > 0 ? stored : defaultCount
-    const hidden = Boolean(countField) && props.index >= limit
-    const value = props.value as {asset?: {_ref?: string}; btsCaption?: string} | undefined
-    const label = useTileLabel(value?.asset?._ref?.replace(/^drafts\./u, ''))
-    const title = value?.btsCaption || label?.project
-    return (
-      <Box style={{position: 'relative'}}>
-        <Box style={{opacity: hidden ? 0.45 : 1}}>
-          {props.renderDefault(props)}
-          <Stack gap={1} paddingX={1} paddingTop={2} paddingBottom={1}>
-            <Text size={1} weight="medium" textOverflow="ellipsis">{title || ' '}</Text>
-            <Text size={0} muted textOverflow="ellipsis">{label?.client || ' '}</Text>
-          </Stack>
-        </Box>
-        {hidden ? (
-          <Box style={{position: 'absolute', top: 6, left: 6, pointerEvents: 'none'}}>
-            <Badge tone="caution" fontSize={0}>{`Not shown: past ${limit}`}</Badge>
-          </Box>
-        ) : null}
-      </Box>
-    )
+    const {renderPreview, value: items} = props
+    const wrapped = useCallback((previewProps: RenderPreviewCallbackProps) => {
+      const value = previewProps.value as Placement | undefined
+      if (previewProps.layout !== 'media' || !value?._key) return renderPreview(previewProps)
+      const index = (items ?? []).findIndex((item) => item._key === value._key)
+      const hiddenPast = countField && index >= limit ? limit : undefined
+      return <TileCaption value={value} hiddenPast={hiddenPast}>{renderPreview(previewProps)}</TileCaption>
+    }, [renderPreview, items, limit])
+    return props.renderDefault({...props, renderPreview: wrapped})
   }
-  GalleryTile.displayName = `GalleryTile(${countField ?? 'all'})`
-  return GalleryTile
+  GalleryGrid.displayName = `GalleryGrid(${countField ?? 'all'})`
+  return GalleryGrid
 }

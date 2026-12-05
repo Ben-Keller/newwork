@@ -2,7 +2,7 @@ import {HomeIcon} from '@sanity/icons/Home'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {collectBlockingSafetyFlags, isRecord, wordCount} from '../validation'
 import {hiddenAllFieldsGroup} from '../clientGroups'
-import {galleryTile} from '../../components/GalleryTile'
+import {galleryGrid} from '../../components/GalleryTile'
 
 function uniqueGalleryAssets(value: unknown): true | string {
   if (!Array.isArray(value)) return true
@@ -71,11 +71,12 @@ export const workPage = defineType({
       type: 'array',
       group: 'gallery',
       description: 'Drag to reorder. The first entries appear on the homepage, up to Gallery tiles shown (16 unless changed); later ones are dimmed and marked Not shown. Films are spread across the rows. Removing an entry never deletes its Asset or Project.',
-      of: [defineArrayMember({type: 'workPlacement', components: {item: galleryTile({countField: 'galleryCount', defaultCount: 16})}})],
+      of: [defineArrayMember({type: 'workPlacement'})],
+      components: {input: galleryGrid({countField: 'galleryCount', defaultCount: 16})},
       options: {layout: 'grid'},
       validation: (Rule) => Rule.required().min(1).custom(uniqueGalleryAssets),
     }),
-    defineField({name: 'galleryReserve', title: 'Reserve gallery assets', type: 'array', group: 'gallery', description: 'Saved placements that are not shown on the homepage. To use one, replace an item in Front gallery with the same Asset.', of: [defineArrayMember({type: 'workPlacement', components: {item: galleryTile()}})], options: {layout: 'grid'}}),
+    defineField({name: 'galleryReserve', title: 'Reserve gallery assets', type: 'array', group: 'gallery', description: 'Saved placements that are not shown on the homepage. To use one, replace an item in Front gallery with the same Asset.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid()}, options: {layout: 'grid'}}),
     defineField({name: 'tickerWords', title: 'Ticker messages', type: 'array', group: 'ticker', description: 'Messages rotate with the selected city clocks. Long messages page within the single-line Tall board.', of: [defineArrayMember({type: 'string', validation: (Rule) => Rule.required().max(60)})], initialValue: ['Film + photo', 'In production'], validation: (Rule) => Rule.min(1).max(12)}),
     defineField({name: 'tickerCities', title: 'City clocks', type: 'array', group: 'ticker', description: 'Actual local times rotate between messages. Leave empty for messages only.', of: [defineArrayMember({type: 'string', options: {list: [{title: 'San Francisco', value: 'sf'}, {title: 'Los Angeles', value: 'la'}, {title: 'New York', value: 'nyc'}]}})], initialValue: ['sf', 'la', 'nyc'], validation: (Rule) => Rule.unique().max(3)}),
     defineField({name: 'btsShowCaptions', title: 'Show photo captions', type: 'boolean', group: 'bts', initialValue: true, description: 'Unset keeps captions visible.'}),
@@ -84,7 +85,7 @@ export const workPage = defineType({
     defineField({name: 'btsArtworks', title: 'Custom artwork pieces', type: 'array', group: 'bts', of: [defineArrayMember({type: 'btsArtwork'})], hidden: ({document}) => document?.btsArtworkMode !== 'custom', description: 'Add, remove or hide pieces independently. These are decorative, display-only images and do not count toward BTS photos shown.'}),
     defineField({name: 'btsHeading', title: 'Section heading', type: 'string', group: 'bts', description: 'The word Behind is outlined when it begins the heading.', initialValue: 'Behind the scenes', validation: (Rule) => Rule.max(60)}),
     defineField({name: 'btsSubtitle', title: 'Small caption', type: 'string', group: 'bts', description: 'Optional. Leave empty to show only the section heading.', validation: (Rule) => Rule.max(60)}),
-    defineField({name: 'behindTheScenes', title: 'Pinboard photographs', type: 'array', group: 'bts', description: 'Drag photographs into order. The top entries appear up to BTS photos shown (default 12); extra entries stay hidden. Photos are display-only on the website. Add photographs to the Asset library first. Use the controls above to hide the section or disable portfolio fallback.', of: [defineArrayMember({type: 'workPlacement', components: {item: galleryTile({countField: 'btsCount', defaultCount: 12})}})], options: {layout: 'grid'}, validation: Rule => Rule.custom(uniqueGalleryAssets)}),
+    defineField({name: 'behindTheScenes', title: 'Pinboard photographs', type: 'array', group: 'bts', description: 'Drag photographs into order. The top entries appear up to BTS photos shown (default 12); extra entries stay hidden. Photos are display-only on the website. Add photographs to the Asset library first. Use the controls above to hide the section or disable portfolio fallback.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid({countField: 'btsCount', defaultCount: 12})}, options: {layout: 'grid'}, validation: Rule => Rule.custom(uniqueGalleryAssets)}),
     defineField({
       name: 'reel',
       title: 'Homepage reel preview',
