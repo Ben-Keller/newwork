@@ -1,24 +1,18 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineField, defineType} from 'sanity'
 import {captionCreditFields} from './blockFields'
-import {hiddenAllFieldsGroup} from '../clientGroups'
 
 export const textNote = defineType({
   name: 'textNote',
-  title: 'Text note',
+  title: 'Text',
   type: 'object',
   icon: DocumentTextIcon,
-  groups: [
-    {name: 'content', title: 'Content', default: true},
-    hiddenAllFieldsGroup,
-  ],
   fields: [
-    defineField({name: 'body', title: 'Text', type: 'portableText', group: 'content', validation: (Rule) => Rule.required().min(1)}),
+    defineField({name: 'body', title: 'Text', type: 'portableText', validation: (Rule) => Rule.required().min(1)}),
     defineField({
       name: 'maxWidth',
       title: 'Maximum width',
       type: 'string',
-      group: 'content',
       initialValue: 'medium',
       options: {list: [
         {title: 'Narrow', value: 'narrow'},
@@ -31,7 +25,6 @@ export const textNote = defineType({
       name: 'alignment',
       title: 'Alignment',
       type: 'string',
-      group: 'content',
       initialValue: 'left',
       options: {list: [
         {title: 'Left', value: 'left'},
@@ -41,5 +34,5 @@ export const textNote = defineType({
     }),
     ...captionCreditFields,
   ],
-  preview: {select: {body: 'body'}, prepare: ({body}) => ({title: body?.[0]?.children?.[0]?.text || 'Text note'})},
+  preview: {select: {body: 'body'}, prepare: ({body}) => ({title: body?.[0]?.children?.[0]?.text || 'Text'})},
 })

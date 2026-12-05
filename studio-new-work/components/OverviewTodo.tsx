@@ -6,12 +6,12 @@ import {IntentLink} from 'sanity/router'
 import styled from 'styled-components'
 import {SANITY_API_VERSION} from '../sanity.constants'
 
-type Row = {_id: string; _type: string; title?: string; thumb?: string; project?: string; needsDescription?: boolean}
+type Row = {_id: string; _type: string; title?: string; thumb?: string; project?: string; projectId?: string; needsDescription?: boolean}
 type Todo = {id: string; type: string; title: string; detail: string; thumb?: string}
 
 const QUERY = `{
   "assets": *[_type == "mediaItem" && kind in ["image", "video"]]{
-    _id, _type, title, "project": project->title,
+    _id, _type, title, "project": project->title, "projectId": project._ref,
     "thumb": select(kind == "video" => poster.asset->url, image.asset->url),
     "needsDescription": decorative != true && length(coalesce(alt, "")) == 0
   },
@@ -43,11 +43,15 @@ function todos(result: Result): Todo[] {
   const assets = latest(result.assets)
   const live = new Set(result.published)
   const publishLabel = (id: string) => live.has(publishedId(id)) ? 'Publish changes' : 'Finish and publish'
-  const describe = assets.filter((row) => row.needsDescription).map((row) => ({
+  // A Project waiting to be published already covers its own photos and
+  // films: publishing it publishes them, and its checklist lists what is missing.
+  const draftProjects = new Set(result.drafts.filter((row) => row._type === 'work').map((row) => publishedId(row._id)))
+  const ownTodo = (row: Row) => !row.projectId || !draftProjects.has(row.projectId)
+  const describe = assets.filter((row) => row.needsDescription && ownTodo(row)).map((row) => ({
     id: publishedId(row._id), type: row._type, thumb: row.thumb,
     title: 'Add a description', detail: [row.title, row.project].filter(Boolean).join(' · '),
   }))
-  const assetDrafts = result.assets.filter((row) => row._id.startsWith('drafts.') && !row.needsDescription).map((row) => ({
+  const assetDrafts = result.assets.filter((row) => row._id.startsWith('drafts.') && !row.needsDescription && ownTodo(row)).map((row) => ({
     id: publishedId(row._id), type: row._type, thumb: row.thumb,
     title: publishLabel(row._id), detail: [row.title, row.project].filter(Boolean).join(' · '),
   }))

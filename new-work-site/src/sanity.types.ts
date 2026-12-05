@@ -15,32 +15,11 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
-export type Caption = {
-  _type: "caption";
-  text: string;
-  credit?: string;
-  association: "previous" | "next";
-};
-
 export type TextNote = {
   _type: "textNote";
   body: PortableText;
   maxWidth: "narrow" | "medium" | "wide";
   alignment: "left" | "center";
-  caption?: string;
-  credit?: string;
-};
-
-export type ShortLoop = {
-  _type: "shortLoop";
-  source?: EditorialFile;
-  remoteSource?: string;
-  poster?: EditorialImage;
-  alt?: string;
-  decorative?: boolean;
-  autoplayPolicy: "never" | "inViewMuted";
-  startMuted?: boolean;
-  loop?: boolean;
   caption?: string;
   credit?: string;
 };
@@ -52,24 +31,10 @@ export type MediaItemReference = {
   [internalGroqTypeReferenceTo]?: "mediaItem";
 };
 
-export type Video = {
-  _type: "video";
-  mediaItem?: MediaItemReference;
-  source?: EditorialFile;
-  remoteSource?: string;
-  vimeoId?: string;
-  youtubeId?: string;
-  externalUrl?: string;
-  poster?: EditorialImage;
-  aspectRatio?: string;
-  durationSeconds?: number;
-  captionsFile?: EditorialFile;
-  transcript?: string;
-  accessibleDescription?: string;
-  captionsLanguage?: string;
-  captionsLabel?: string;
-  hasDialogue?: boolean;
-  autoplay?: boolean;
+export type ShortLoop = {
+  _type: "shortLoop";
+  mediaItem: MediaItemReference;
+  autoplayPolicy: "never" | "inViewMuted";
   caption?: string;
   credit?: string;
 };
@@ -87,16 +52,6 @@ export type ImageGrid = {
   credit?: string;
 };
 
-export type ImagePair = {
-  _type: "imagePair";
-  left: ImageItem;
-  right: ImageItem;
-  ratioHandling: "natural" | "matched" | "crop";
-  sharedCaption?: string;
-  caption?: string;
-  credit?: string;
-};
-
 export type ContainedImage = {
   _type: "containedImage";
   mediaItem: MediaItemReference;
@@ -106,38 +61,9 @@ export type ContainedImage = {
   credit?: string;
 };
 
-export type FullBleedImage = {
-  _type: "fullBleedImage";
-  mediaItem: MediaItemReference;
-  caption?: string;
-  credit?: string;
-};
-
 export type HeroVideo = {
   _type: "heroVideo";
-  mediaItem?: MediaItemReference;
-  source?: EditorialFile;
-  remoteSource?: string;
-  vimeoId?: string;
-  youtubeId?: string;
-  externalUrl?: string;
-  poster?: EditorialImage;
-  aspectRatio?: string;
-  durationSeconds?: number;
-  captionsFile?: EditorialFile;
-  transcript?: string;
-  accessibleDescription?: string;
-  captionsLanguage?: string;
-  captionsLabel?: string;
-  hasDialogue?: boolean;
-  caption?: string;
-  credit?: string;
-};
-
-export type HeroImage = {
-  _type: "heroImage";
   mediaItem: MediaItemReference;
-  displayWidth: "contained" | "wide" | "fullBleed";
   caption?: string;
   credit?: string;
 };
@@ -335,7 +261,7 @@ export type MediaItem = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  kind: "image" | "video" | "file";
+  kind: "image" | "video";
   image?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -349,6 +275,7 @@ export type MediaItem = {
     media?: unknown;
     _type: "file";
   };
+  aspectRatio?: "16:9" | "2.39:1" | "1:1" | "4:5" | "9:16";
   poster?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -356,17 +283,11 @@ export type MediaItem = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-  file?: {
-    asset?: SanityFileAssetReference;
-    media?: unknown;
-    _type: "file";
-  };
   alt?: string;
   decorative?: boolean;
   title: string;
   slug: Slug;
   project?: WorkReference;
-  brandFile?: boolean;
   hiddenPage?: boolean;
   clientLabel?: string;
   projectOrder?: number;
@@ -462,34 +383,19 @@ export type Work = {
   contentBlocks?: Array<
     | ({
         _key: string;
-      } & HeroImage)
-    | ({
-        _key: string;
-      } & HeroVideo)
-    | ({
-        _key: string;
-      } & FullBleedImage)
-    | ({
-        _key: string;
       } & ContainedImage)
-    | ({
-        _key: string;
-      } & ImagePair)
     | ({
         _key: string;
       } & ImageGrid)
     | ({
         _key: string;
-      } & Video)
+      } & HeroVideo)
     | ({
         _key: string;
       } & ShortLoop)
     | ({
         _key: string;
       } & TextNote)
-    | ({
-        _key: string;
-      } & Caption)
   >;
   credits?: Array<
     {
@@ -714,17 +620,12 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
-  | Caption
   | TextNote
-  | ShortLoop
   | MediaItemReference
-  | Video
+  | ShortLoop
   | ImageGrid
-  | ImagePair
   | ContainedImage
-  | FullBleedImage
   | HeroVideo
-  | HeroImage
   | ImageItem
   | CoverMedia
   | BtsArtwork
@@ -767,7 +668,7 @@ export type AllSanitySchemaTypes =
 
 // Source: ../new-work-site/sanity/queries.ts
 // Variable: SANITY_RELEASE_AUDIT_QUERY
-// Query: {  "singletonCounts": {    "siteSettings": count(*[_id == "siteSettings"]),    "workPage": count(*[_id == "workPage"]),    "aboutPage": count(*[_id == "aboutPage"]),    "contactPage": count(*[_id == "contactPage"]),    "footerSettings": count(*[_id == "footerSettings"])  },  "aboutPage": *[_id == "aboutPage"][0]{  openingLabel,  openingHeadline,  openingNote,  windingHeadline,  orbitHeadline,  indexHeadline,  chaptersHeadline,  apertureHeadline,  fallbackLabel,  fallbackHeadline,  fallbackDescription,  closingLabel,  closingHeadline,  ctaLabel,  ctaDestination,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "workPage": *[_id == "workPage"][0]{    gallery[]{      _key,      "assetId": asset->_id,      "assetType": asset->_type,      "assetKind": asset->kind,      "assetSlug": asset->slug.current,      "workId": asset->project->_id,      "workSlug": asset->project->slug.current,      "workType": asset->project->_type,      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )]) > 0    }  },  "workDocuments": *[_type == "work" && !(_id in path("drafts.**"))]{    _id,    title,    legacyId,    "slug": slug.current,    template,    "assets": *[_type == "mediaItem" && project._ref == ^._id]{      _id,      title,      "slug": slug.current,      kind,      "hasMedia": select(        kind == "image" => defined(image.asset),        kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),        kind == "file" => defined(file.asset),        false      ),      "hasAccessibilityText": kind == "file" || decorative == true || length(coalesce(alt, "")) > 0    }  },  "publicWorkIds": *[_type == "work" &&   !(_id in path("drafts.**")) &&  // Publishing a Project puts it on the website.  defined(cover.poster.asset) &&  (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&  count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&  count(*[_type == "mediaItem" && project._ref == ^._id]) ==    count(*[_type == "mediaItem" && project._ref == ^._id &&   defined(project) &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )]) &&  count(contentBlocks[_type in ["heroImage", "heroVideo", "fullBleedImage", "containedImage", "imagePair", "imageGrid", "video", "shortLoop"]]) > 0 &&  count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&  count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&  count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(poster.asset) && !defined(mediaItem->poster.asset)]) == 0 &&  count(contentBlocks[_type == "shortLoop" && !defined(poster.asset)]) == 0 &&  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(mediaItem) &&    !defined(source.asset) && !defined(remoteSource) && !defined(vimeoId) && !defined(youtubeId) && !defined(externalUrl)  ]) == 0 &&  count(contentBlocks[_type == "shortLoop" && length(coalesce(alt, "")) == 0 && decorative != true]) == 0]._id}
+// Query: {  "singletonCounts": {    "siteSettings": count(*[_id == "siteSettings"]),    "workPage": count(*[_id == "workPage"]),    "aboutPage": count(*[_id == "aboutPage"]),    "contactPage": count(*[_id == "contactPage"]),    "footerSettings": count(*[_id == "footerSettings"])  },  "aboutPage": *[_id == "aboutPage"][0]{  openingLabel,  openingHeadline,  openingNote,  windingHeadline,  orbitHeadline,  indexHeadline,  chaptersHeadline,  apertureHeadline,  fallbackLabel,  fallbackHeadline,  fallbackDescription,  closingLabel,  closingHeadline,  ctaLabel,  ctaDestination,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "workPage": *[_id == "workPage"][0]{    gallery[]{      _key,      "assetId": asset->_id,      "assetType": asset->_type,      "assetKind": asset->kind,      "assetSlug": asset->slug.current,      "workId": asset->project->_id,      "workSlug": asset->project->slug.current,      "workType": asset->project->_type,      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )]) > 0    }  },  "workDocuments": *[_type == "work" && !(_id in path("drafts.**"))]{    _id,    title,    legacyId,    "slug": slug.current,    template,    "assets": *[_type == "mediaItem" && project._ref == ^._id]{      _id,      title,      "slug": slug.current,      kind,      "hasMedia": select(        kind == "image" => defined(image.asset),        kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),        false      ),      "hasAccessibilityText": decorative == true || length(coalesce(alt, "")) > 0    }  },  "publicWorkIds": *[_type == "work" &&   !(_id in path("drafts.**")) &&  // Publishing a Project puts it on the website.  defined(cover.poster.asset) &&  (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&  count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&  count(*[_type == "mediaItem" && project._ref == ^._id]) ==    count(*[_type == "mediaItem" && project._ref == ^._id &&   defined(project) &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )]) &&  count(contentBlocks[_type in ["heroImage", "heroVideo", "fullBleedImage", "containedImage", "imagePair", "imageGrid", "video", "shortLoop"]]) > 0 &&  count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&  count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&  count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&  count(contentBlocks[_type in ["heroVideo", "video", "shortLoop"] && !defined(mediaItem->poster.asset)]) == 0]._id}
 export type SANITY_RELEASE_AUDIT_QUERY_RESULT = {
   singletonCounts: {
     siteSettings: number;
@@ -876,7 +777,7 @@ export type SANITY_RELEASE_AUDIT_QUERY_RESULT = {
           _key: string;
           assetId: string;
           assetType: "mediaItem";
-          assetKind: "file" | "image" | "video";
+          assetKind: "image" | "video";
           assetSlug: string;
           workId: string | null;
           workSlug: string | null;
@@ -898,9 +799,9 @@ export type SANITY_RELEASE_AUDIT_QUERY_RESULT = {
       _id: string;
       title: string;
       slug: string;
-      kind: "file" | "image" | "video";
+      kind: "image" | "video";
       hasMedia: false | true;
-      hasAccessibilityText: boolean | true;
+      hasAccessibilityText: boolean;
     }>;
   }>;
   publicWorkIds: Array<string>;
@@ -908,7 +809,7 @@ export type SANITY_RELEASE_AUDIT_QUERY_RESULT = {
 
 // Source: ../new-work-site/sanity/queries.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_id == "siteSettings" &&  length(coalesce(defaultSeo.metaTitle, "")) > 0 &&  length(coalesce(defaultSeo.metaDescription, "")) > 0 &&  defined(defaultSeo.shareImage.asset) &&  length(coalesce(defaultSeo.shareImageAlt, "")) > 0][0]{  siteName,  navigation[]{_key, label, destination, visible},  wordmark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  compactMark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  stackedWordmark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  headerDescriptor,  defaultSeo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex},  "workPage": *[_id == "workPage"][0]{  galleryCount,  showBts,  btsCount,  btsUseFallback,  btsShowCaptions,  btsShowNumbers,  btsArtworkMode,  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}},  introName,  splash{video{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}},  tickerWords,  tickerCities,  btsHeading,  btsSubtitle,  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )][0]{  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder}},  manifesto,  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )][0]{  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder}},  reel{  vimeoUrl,  visible,  enabled,  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  desktopSource{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  desktopSourceUrl,  mobileSource{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  mobileSourceUrl,  caption,  credits[]{_key, label, value, richValue, url},  ctaLabel,  ctaUrl,  startMuted,  aspectRatio},  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "aboutPage": *[_id == "aboutPage"][0]{  openingLabel,  openingHeadline,  openingNote,  windingHeadline,  orbitHeadline,  indexHeadline,  chaptersHeadline,  apertureHeadline,  fallbackLabel,  fallbackHeadline,  fallbackDescription,  closingLabel,  closingHeadline,  ctaLabel,  ctaDestination,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "contactPage": *[_id == "contactPage"][0]{  heading,  introduction,  email,  formspreeEndpoint,  confirmationMessage,  location,  socialLinks[]{_key, label, url},  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "footer": *[_id == "footerSettings"][0]{  clientLogos[]{_key, name, "projectId": project._ref, url, artwork{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}}},  calloutText,  tickerWords,  featuredHeading,  strapline[]{_key, text, emphasis},  peopleHeading,  exploreHeading,  connectHeading,  exploreLinks[]{_key, label, destination, url},  contactLabel,  copyrightLine,  showYear},  "hiddenAssets": *[  _type == "mediaItem" &&  hiddenPage == true &&  brandFile != true &&  kind in ["image", "video"] &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )]{  "asset": {  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder},  "projectTitle": project->title,  "projectClient": project->client}}
+// Query: *[_id == "siteSettings" &&  length(coalesce(defaultSeo.metaTitle, "")) > 0 &&  length(coalesce(defaultSeo.metaDescription, "")) > 0 &&  defined(defaultSeo.shareImage.asset) &&  length(coalesce(defaultSeo.shareImageAlt, "")) > 0][0]{  siteName,  navigation[]{_key, label, destination, visible},  wordmark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  compactMark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  stackedWordmark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  headerDescriptor,  defaultSeo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex},  "workPage": *[_id == "workPage"][0]{  galleryCount,  showBts,  btsCount,  btsUseFallback,  btsShowCaptions,  btsShowNumbers,  btsArtworkMode,  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}},  introName,  splash{video{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}},  tickerWords,  tickerCities,  btsHeading,  btsSubtitle,  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )][0]{  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder}},  manifesto,  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )][0]{  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder}},  reel{  vimeoUrl,  visible,  enabled,  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  desktopSource{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  desktopSourceUrl,  mobileSource{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  mobileSourceUrl,  caption,  credits[]{_key, label, value, richValue, url},  ctaLabel,  ctaUrl,  startMuted,  aspectRatio},  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "aboutPage": *[_id == "aboutPage"][0]{  openingLabel,  openingHeadline,  openingNote,  windingHeadline,  orbitHeadline,  indexHeadline,  chaptersHeadline,  apertureHeadline,  fallbackLabel,  fallbackHeadline,  fallbackDescription,  closingLabel,  closingHeadline,  ctaLabel,  ctaDestination,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "contactPage": *[_id == "contactPage"][0]{  heading,  introduction,  email,  formspreeEndpoint,  confirmationMessage,  location,  socialLinks[]{_key, label, url},  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "footer": *[_id == "footerSettings"][0]{  clientLogos[]{_key, name, "projectId": project._ref, url, artwork{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}}},  calloutText,  tickerWords,  featuredHeading,  strapline[]{_key, text, emphasis},  peopleHeading,  exploreHeading,  connectHeading,  exploreLinks[]{_key, label, destination, url},  contactLabel,  copyrightLine,  showYear},  "hiddenAssets": *[  _type == "mediaItem" &&  hiddenPage == true &&  kind in ["image", "video"] &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )]{  "asset": {  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder},  "projectTitle": project->title,  "projectClient": project->client}}
 export type SITE_SETTINGS_QUERY_RESULT = {
   siteName: string;
   navigation: Array<{
@@ -1180,7 +1081,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
             _id: string;
             title: string;
             slug: string;
-            kind: "file" | "image" | "video";
+            kind: "image" | "video";
             image: {
               _type: "image";
               asset: {
@@ -1220,16 +1121,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
               } | null;
             } | null;
             videoUrl: string | null;
-            file: {
-              _type: "file";
-              asset: {
-                _id: string;
-                url: string;
-                mimeType: string;
-                size: number;
-                originalFilename: string | null;
-              } | null;
-            } | null;
+            file: null;
             alt: string | null;
             decorative: boolean | null;
             caption: string | null;
@@ -1249,7 +1141,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
             _id: string;
             title: string;
             slug: string;
-            kind: "file" | "image" | "video";
+            kind: "image" | "video";
             image: {
               _type: "image";
               asset: {
@@ -1289,16 +1181,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
               } | null;
             } | null;
             videoUrl: string | null;
-            file: {
-              _type: "file";
-              asset: {
-                _id: string;
-                url: string;
-                mimeType: string;
-                size: number;
-                originalFilename: string | null;
-              } | null;
-            } | null;
+            file: null;
             alt: string | null;
             decorative: boolean | null;
             caption: string | null;
@@ -1642,7 +1525,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
       _id: string;
       title: string;
       slug: string;
-      kind: "file" | "image" | "video";
+      kind: "image" | "video";
       image: {
         _type: "image";
         asset: {
@@ -1682,16 +1565,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
         } | null;
       } | null;
       videoUrl: string | null;
-      file: {
-        _type: "file";
-        asset: {
-          _id: string;
-          url: string;
-          mimeType: string;
-          size: number;
-          originalFilename: string | null;
-        } | null;
-      } | null;
+      file: null;
       alt: string | null;
       decorative: boolean | null;
       caption: string | null;
@@ -1706,7 +1580,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
 
 // Source: ../new-work-site/sanity/queries.ts
 // Variable: PREVIEW_SITE_SETTINGS_QUERY
-// Query: *[_id == "siteSettings"][0]{  siteName,  navigation[]{_key, label, destination, visible},  wordmark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  compactMark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  stackedWordmark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  headerDescriptor,  defaultSeo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex},  "workPage": *[_id == "workPage"][0]{  galleryCount,  showBts,  btsCount,  btsUseFallback,  btsShowCaptions,  btsShowNumbers,  btsArtworkMode,  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}},  introName,  splash{video{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}},  tickerWords,  tickerCities,  btsHeading,  btsSubtitle,  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )][0]{  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder}},  manifesto,  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )][0]{  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder}},  reel{  vimeoUrl,  visible,  enabled,  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  desktopSource{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  desktopSourceUrl,  mobileSource{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  mobileSourceUrl,  caption,  credits[]{_key, label, value, richValue, url},  ctaLabel,  ctaUrl,  startMuted,  aspectRatio},  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "aboutPage": *[_id == "aboutPage"][0]{  openingLabel,  openingHeadline,  openingNote,  windingHeadline,  orbitHeadline,  indexHeadline,  chaptersHeadline,  apertureHeadline,  fallbackLabel,  fallbackHeadline,  fallbackDescription,  closingLabel,  closingHeadline,  ctaLabel,  ctaDestination,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "contactPage": *[_id == "contactPage"][0]{  heading,  introduction,  email,  formspreeEndpoint,  confirmationMessage,  location,  socialLinks[]{_key, label, url},  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "footer": *[_id == "footerSettings"][0]{  clientLogos[]{_key, name, "projectId": project._ref, url, artwork{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}}},  calloutText,  tickerWords,  featuredHeading,  strapline[]{_key, text, emphasis},  peopleHeading,  exploreHeading,  connectHeading,  exploreLinks[]{_key, label, destination, url},  contactLabel,  copyrightLine,  showYear},  "hiddenAssets": *[  _type == "mediaItem" &&  hiddenPage == true &&  brandFile != true &&  kind in ["image", "video"] &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )]{  "asset": {  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder},  "projectTitle": project->title,  "projectClient": project->client}}
+// Query: *[_id == "siteSettings"][0]{  siteName,  navigation[]{_key, label, destination, visible},  wordmark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  compactMark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  stackedWordmark{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}},  headerDescriptor,  defaultSeo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex},  "workPage": *[_id == "workPage"][0]{  galleryCount,  showBts,  btsCount,  btsUseFallback,  btsShowCaptions,  btsShowNumbers,  btsArtworkMode,  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}},  introName,  splash{video{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}},  tickerWords,  tickerCities,  btsHeading,  btsSubtitle,  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )][0]{  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder}},  manifesto,  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) &&   !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )][0]{  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder}},  reel{  vimeoUrl,  visible,  enabled,  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  desktopSource{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  desktopSourceUrl,  mobileSource{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  mobileSourceUrl,  caption,  credits[]{_key, label, value, richValue, url},  ctaLabel,  ctaUrl,  startMuted,  aspectRatio},  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "aboutPage": *[_id == "aboutPage"][0]{  openingLabel,  openingHeadline,  openingNote,  windingHeadline,  orbitHeadline,  indexHeadline,  chaptersHeadline,  apertureHeadline,  fallbackLabel,  fallbackHeadline,  fallbackDescription,  closingLabel,  closingHeadline,  ctaLabel,  ctaDestination,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "contactPage": *[_id == "contactPage"][0]{  heading,  introduction,  email,  formspreeEndpoint,  confirmationMessage,  location,  socialLinks[]{_key, label, url},  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}},  "footer": *[_id == "footerSettings"][0]{  clientLogos[]{_key, name, "projectId": project._ref, url, artwork{format, width, height, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, file{  _type,  asset->{_id, url, mimeType, size, originalFilename}}}},  calloutText,  tickerWords,  featuredHeading,  strapline[]{_key, text, emphasis},  peopleHeading,  exploreHeading,  connectHeading,  exploreLinks[]{_key, label, destination, url},  contactLabel,  copyrightLine,  showYear},  "hiddenAssets": *[  _type == "mediaItem" &&  hiddenPage == true &&  kind in ["image", "video"] &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )]{  "asset": {  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder},  "projectTitle": project->title,  "projectClient": project->client}}
 export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
   | {
       siteName: null;
@@ -1871,7 +1745,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                 _id: string;
                 title: string;
                 slug: string;
-                kind: "file" | "image" | "video";
+                kind: "image" | "video";
                 image: {
                   _type: "image";
                   asset: {
@@ -1911,16 +1785,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                   } | null;
                 } | null;
                 videoUrl: string | null;
-                file: {
-                  _type: "file";
-                  asset: {
-                    _id: string;
-                    url: string;
-                    mimeType: string;
-                    size: number;
-                    originalFilename: string | null;
-                  } | null;
-                } | null;
+                file: null;
                 alt: string | null;
                 decorative: boolean | null;
                 caption: string | null;
@@ -1940,7 +1805,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                 _id: string;
                 title: string;
                 slug: string;
-                kind: "file" | "image" | "video";
+                kind: "image" | "video";
                 image: {
                   _type: "image";
                   asset: {
@@ -1980,16 +1845,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                   } | null;
                 } | null;
                 videoUrl: string | null;
-                file: {
-                  _type: "file";
-                  asset: {
-                    _id: string;
-                    url: string;
-                    mimeType: string;
-                    size: number;
-                    originalFilename: string | null;
-                  } | null;
-                } | null;
+                file: null;
                 alt: string | null;
                 decorative: boolean | null;
                 caption: string | null;
@@ -2333,7 +2189,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
           _id: string;
           title: string;
           slug: string;
-          kind: "file" | "image" | "video";
+          kind: "image" | "video";
           image: {
             _type: "image";
             asset: {
@@ -2373,16 +2229,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
             } | null;
           } | null;
           videoUrl: string | null;
-          file: {
-            _type: "file";
-            asset: {
-              _id: string;
-              url: string;
-              mimeType: string;
-              size: number;
-              originalFilename: string | null;
-            } | null;
-          } | null;
+          file: null;
           alt: string | null;
           decorative: boolean | null;
           caption: string | null;
@@ -2665,7 +2512,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                 _id: string;
                 title: string;
                 slug: string;
-                kind: "file" | "image" | "video";
+                kind: "image" | "video";
                 image: {
                   _type: "image";
                   asset: {
@@ -2705,16 +2552,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                   } | null;
                 } | null;
                 videoUrl: string | null;
-                file: {
-                  _type: "file";
-                  asset: {
-                    _id: string;
-                    url: string;
-                    mimeType: string;
-                    size: number;
-                    originalFilename: string | null;
-                  } | null;
-                } | null;
+                file: null;
                 alt: string | null;
                 decorative: boolean | null;
                 caption: string | null;
@@ -2734,7 +2572,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                 _id: string;
                 title: string;
                 slug: string;
-                kind: "file" | "image" | "video";
+                kind: "image" | "video";
                 image: {
                   _type: "image";
                   asset: {
@@ -2774,16 +2612,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
                   } | null;
                 } | null;
                 videoUrl: string | null;
-                file: {
-                  _type: "file";
-                  asset: {
-                    _id: string;
-                    url: string;
-                    mimeType: string;
-                    size: number;
-                    originalFilename: string | null;
-                  } | null;
-                } | null;
+                file: null;
                 alt: string | null;
                 decorative: boolean | null;
                 caption: string | null;
@@ -3127,7 +2956,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
           _id: string;
           title: string;
           slug: string;
-          kind: "file" | "image" | "video";
+          kind: "image" | "video";
           image: {
             _type: "image";
             asset: {
@@ -3167,16 +2996,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
             } | null;
           } | null;
           videoUrl: string | null;
-          file: {
-            _type: "file";
-            asset: {
-              _id: string;
-              url: string;
-              mimeType: string;
-              size: number;
-              originalFilename: string | null;
-            } | null;
-          } | null;
+          file: null;
           alt: string | null;
           decorative: boolean | null;
           caption: string | null;
@@ -3192,7 +3012,7 @@ export type PREVIEW_SITE_SETTINGS_QUERY_RESULT =
 
 // Source: ../new-work-site/sanity/queries.ts
 // Variable: ALL_PUBLIC_PROJECT_DETAILS_QUERY
-// Query: *[_type == "work" &&   !(_id in path("drafts.**")) &&  // Publishing a Project puts it on the website.  defined(cover.poster.asset) &&  (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&  count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&  count(*[_type == "mediaItem" && project._ref == ^._id]) ==    count(*[_type == "mediaItem" && project._ref == ^._id &&   defined(project) &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )]) &&  count(contentBlocks[_type in ["heroImage", "heroVideo", "fullBleedImage", "containedImage", "imagePair", "imageGrid", "video", "shortLoop"]]) > 0 &&  count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&  count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&  count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(poster.asset) && !defined(mediaItem->poster.asset)]) == 0 &&  count(contentBlocks[_type == "shortLoop" && !defined(poster.asset)]) == 0 &&  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(mediaItem) &&    !defined(source.asset) && !defined(remoteSource) && !defined(vimeoId) && !defined(youtubeId) && !defined(externalUrl)  ]) == 0 &&  count(contentBlocks[_type == "shortLoop" && length(coalesce(alt, "")) == 0 && decorative != true]) == 0]  | order(title asc) {  _id,  _type,  title,  "slug": slug.current,  owner,  client,  year,  types,  "template": coalesce(template, select(layoutVariant == "photoEssay" => "photo", layoutVariant in ["campaign", "experimental"] => "featured", "video")),  "assets": *[  _type == "mediaItem" &&  project._ref == ^._id &&    defined(project) &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )] | order(projectOrder asc, _createdAt asc) {  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder},  role,  contributors[]{_key, name, role},  shortDescription,  cover{  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  alt,  decorative,  previewVideo{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  previewVideoUrl,  previewPosterOverride{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  mediaType,  cardRatio,  mobilePoster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  focalPoint{x, y}},  contentBlocks[]{  _key,  _type,  _type == "heroImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, displayWidth, caption, credit},  _type == "heroVideo" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, alt, decorative, caption, credit}, source{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, remoteSource, vimeoId, youtubeId, externalUrl, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, aspectRatio, durationSeconds, captionsFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, caption, credit},  _type == "fullBleedImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, caption, credit},  _type == "containedImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, width, alignment, caption, credit},  _type == "imagePair" => {left{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, right{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, ratioHandling, sharedCaption, caption, credit},  _type == "imageGrid" => {images[]{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, desktopColumns, mobileLayout, caption, credit},  _type == "video" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, alt, decorative, caption, credit}, source{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, remoteSource, vimeoId, youtubeId, externalUrl, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, aspectRatio, durationSeconds, captionsFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, autoplay, caption, credit},  _type == "shortLoop" => {source{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, remoteSource, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, autoplayPolicy, startMuted, loop, caption, credit},  _type == "textNote" => {body, maxWidth, alignment, caption, credit},  _type == "caption" => {text, credit, association}},  credits[]{_key, label, value, richValue, url},  whatWeDid,  pageStatus,  projectTheme,  accentColor,  titleTreatment,  heroTreatment,  layoutVariant,  motionIntensity,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}}
+// Query: *[_type == "work" &&   !(_id in path("drafts.**")) &&  // Publishing a Project puts it on the website.  defined(cover.poster.asset) &&  (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&  count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&  count(*[_type == "mediaItem" && project._ref == ^._id]) ==    count(*[_type == "mediaItem" && project._ref == ^._id &&   defined(project) &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )]) &&  count(contentBlocks[_type in ["heroImage", "heroVideo", "fullBleedImage", "containedImage", "imagePair", "imageGrid", "video", "shortLoop"]]) > 0 &&  count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&  count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&  count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&  count(contentBlocks[_type in ["heroVideo", "video", "shortLoop"] && !defined(mediaItem->poster.asset)]) == 0]  | order(title asc) {  _id,  _type,  title,  "slug": slug.current,  owner,  client,  year,  types,  "template": coalesce(template, select(layoutVariant == "photoEssay" => "photo", layoutVariant in ["campaign", "experimental"] => "featured", "video")),  "assets": *[  _type == "mediaItem" &&  project._ref == ^._id &&    defined(project) &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )] | order(projectOrder asc, _createdAt asc) {  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder},  role,  contributors[]{_key, name, role},  shortDescription,  cover{  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  alt,  decorative,  previewVideo{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  previewVideoUrl,  previewPosterOverride{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  mediaType,  cardRatio,  mobilePoster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  focalPoint{x, y}},  contentBlocks[]{  _key,  _type,  _type == "heroImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, displayWidth, caption, credit},  _type == "heroVideo" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, aspectRatio, alt, decorative, caption, credit}, caption, credit},  _type == "fullBleedImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, caption, credit},  _type == "containedImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, width, alignment, caption, credit},  _type == "imagePair" => {left{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, right{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, ratioHandling, sharedCaption, caption, credit},  _type == "imageGrid" => {images[]{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, desktopColumns, mobileLayout, caption, credit},  _type == "video" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, aspectRatio, alt, decorative, caption, credit}, caption, credit},  _type == "shortLoop" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, aspectRatio, alt, decorative, caption, credit}, autoplayPolicy, caption, credit},  _type == "textNote" => {body, maxWidth, alignment, caption, credit},  _type == "caption" => {text, credit, association}},  credits[]{_key, label, value, richValue, url},  whatWeDid,  pageStatus,  projectTheme,  accentColor,  titleTreatment,  heroTreatment,  layoutVariant,  motionIntensity,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}}
 export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
   _id: string;
   _type: "work";
@@ -3207,7 +3027,7 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
     _id: string;
     title: string;
     slug: string;
-    kind: "file" | "image" | "video";
+    kind: "image" | "video";
     image: {
       _type: "image";
       asset: {
@@ -3247,16 +3067,7 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
       } | null;
     } | null;
     videoUrl: string | null;
-    file: {
-      _type: "file";
-      asset: {
-        _id: string;
-        url: string;
-        mimeType: string;
-        size: number;
-        originalFilename: string | null;
-      } | null;
-    } | null;
+    file: null;
     alt: string | null;
     decorative: boolean | null;
     caption: string | null;
@@ -3337,17 +3148,10 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
   contentBlocks: Array<
     | {
         _key: string;
-        _type: "caption";
-        text: string;
-        credit: string | null;
-        association: "next" | "previous";
-      }
-    | {
-        _key: string;
         _type: "containedImage";
         mediaItem: {
           _id: string;
-          kind: "file" | "image" | "video";
+          kind: "image" | "video";
           image: {
             _type: "image";
             asset: {
@@ -3374,67 +3178,10 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
       }
     | {
         _key: string;
-        _type: "fullBleedImage";
-        mediaItem: {
-          _id: string;
-          kind: "file" | "image" | "video";
-          image: {
-            _type: "image";
-            asset: {
-              _id: string;
-              url: string;
-              mimeType: string;
-              width: number | null;
-              height: number | null;
-              aspectRatio: number | null;
-              lqip: string | null;
-            } | null;
-            crop: SanityImageCrop | null;
-            hotspot: SanityImageHotspot | null;
-          } | null;
-          alt: string | null;
-          decorative: boolean | null;
-          caption: string | null;
-          credit: string | null;
-        };
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
-        _type: "heroImage";
-        mediaItem: {
-          _id: string;
-          kind: "file" | "image" | "video";
-          image: {
-            _type: "image";
-            asset: {
-              _id: string;
-              url: string;
-              mimeType: string;
-              width: number | null;
-              height: number | null;
-              aspectRatio: number | null;
-              lqip: string | null;
-            } | null;
-            crop: SanityImageCrop | null;
-            hotspot: SanityImageHotspot | null;
-          } | null;
-          alt: string | null;
-          decorative: boolean | null;
-          caption: string | null;
-          credit: string | null;
-        };
-        displayWidth: "contained" | "fullBleed" | "wide";
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
         _type: "heroVideo";
         mediaItem: {
           _id: string;
-          kind: "file" | "image" | "video";
+          kind: "image" | "video";
           poster: {
             _type: "image";
             asset: {
@@ -3460,56 +3207,12 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
             } | null;
           } | null;
           videoUrl: string | null;
+          aspectRatio: "1:1" | "16:9" | "2.39:1" | "4:5" | "9:16" | null;
           alt: string | null;
           decorative: boolean | null;
           caption: string | null;
           credit: string | null;
-        } | null;
-        source: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        remoteSource: string | null;
-        vimeoId: string | null;
-        youtubeId: string | null;
-        externalUrl: string | null;
-        poster: {
-          _type: "editorialImage";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            width: number | null;
-            height: number | null;
-            aspectRatio: number | null;
-            lqip: string | null;
-          } | null;
-          crop: SanityImageCrop | null;
-          hotspot: SanityImageHotspot | null;
-        } | null;
-        aspectRatio: string | null;
-        durationSeconds: number | null;
-        captionsFile: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        captionsLanguage: string | null;
-        captionsLabel: string | null;
-        transcript: string | null;
-        accessibleDescription: string | null;
-        hasDialogue: boolean | null;
+        };
         caption: string | null;
         credit: string | null;
       }
@@ -3520,7 +3223,7 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
           _key: string;
           mediaItem: {
             _id: string;
-            kind: "file" | "image" | "video";
+            kind: "image" | "video";
             image: {
               _type: "image";
               asset: {
@@ -3550,117 +3253,10 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
       }
     | {
         _key: string;
-        _type: "imagePair";
-        left: {
-          _key: null;
-          mediaItem: {
-            _id: string;
-            kind: "file" | "image" | "video";
-            image: {
-              _type: "image";
-              asset: {
-                _id: string;
-                url: string;
-                mimeType: string;
-                width: number | null;
-                height: number | null;
-                aspectRatio: number | null;
-                lqip: string | null;
-              } | null;
-              crop: SanityImageCrop | null;
-              hotspot: SanityImageHotspot | null;
-            } | null;
-            alt: string | null;
-            decorative: boolean | null;
-            caption: string | null;
-            credit: string | null;
-          };
-          caption: string | null;
-          credit: string | null;
-        };
-        right: {
-          _key: null;
-          mediaItem: {
-            _id: string;
-            kind: "file" | "image" | "video";
-            image: {
-              _type: "image";
-              asset: {
-                _id: string;
-                url: string;
-                mimeType: string;
-                width: number | null;
-                height: number | null;
-                aspectRatio: number | null;
-                lqip: string | null;
-              } | null;
-              crop: SanityImageCrop | null;
-              hotspot: SanityImageHotspot | null;
-            } | null;
-            alt: string | null;
-            decorative: boolean | null;
-            caption: string | null;
-            credit: string | null;
-          };
-          caption: string | null;
-          credit: string | null;
-        };
-        ratioHandling: "crop" | "matched" | "natural";
-        sharedCaption: string | null;
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
         _type: "shortLoop";
-        source: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        remoteSource: string | null;
-        poster: {
-          _type: "editorialImage";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            width: number | null;
-            height: number | null;
-            aspectRatio: number | null;
-            lqip: string | null;
-          } | null;
-          crop: SanityImageCrop | null;
-          hotspot: SanityImageHotspot | null;
-        } | null;
-        alt: string | null;
-        decorative: boolean | null;
-        autoplayPolicy: "inViewMuted" | "never";
-        startMuted: boolean | null;
-        loop: boolean | null;
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
-        _type: "textNote";
-        body: PortableText;
-        maxWidth: "medium" | "narrow" | "wide";
-        alignment: "center" | "left";
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
-        _type: "video";
         mediaItem: {
           _id: string;
-          kind: "file" | "image" | "video";
+          kind: "image" | "video";
           poster: {
             _type: "image";
             asset: {
@@ -3686,57 +3282,22 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
             } | null;
           } | null;
           videoUrl: string | null;
+          aspectRatio: "1:1" | "16:9" | "2.39:1" | "4:5" | "9:16" | null;
           alt: string | null;
           decorative: boolean | null;
           caption: string | null;
           credit: string | null;
-        } | null;
-        source: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        remoteSource: string | null;
-        vimeoId: string | null;
-        youtubeId: string | null;
-        externalUrl: string | null;
-        poster: {
-          _type: "editorialImage";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            width: number | null;
-            height: number | null;
-            aspectRatio: number | null;
-            lqip: string | null;
-          } | null;
-          crop: SanityImageCrop | null;
-          hotspot: SanityImageHotspot | null;
-        } | null;
-        aspectRatio: string | null;
-        durationSeconds: number | null;
-        captionsFile: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        captionsLanguage: string | null;
-        captionsLabel: string | null;
-        transcript: string | null;
-        accessibleDescription: string | null;
-        hasDialogue: boolean | null;
-        autoplay: boolean | null;
+        };
+        autoplayPolicy: "inViewMuted" | "never";
+        caption: string | null;
+        credit: string | null;
+      }
+    | {
+        _key: string;
+        _type: "textNote";
+        body: PortableText;
+        maxWidth: "medium" | "narrow" | "wide";
+        alignment: "center" | "left";
         caption: string | null;
         credit: string | null;
       }
@@ -3781,7 +3342,7 @@ export type ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT = Array<{
 
 // Source: ../new-work-site/sanity/queries.ts
 // Variable: PREVIEW_PROJECT_DETAILS_QUERY
-// Query: *[_type == "work"]  | order(title asc) {  _id,  _type,  title,  "slug": slug.current,  owner,  client,  year,  types,  "template": coalesce(template, select(layoutVariant == "photoEssay" => "photo", layoutVariant in ["campaign", "experimental"] => "featured", "video")),  "assets": *[  _type == "mediaItem" &&  project._ref == ^._id &&    defined(project) &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    kind == "file" => defined(file.asset),    false  )] | order(projectOrder asc, _createdAt asc) {  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder},  role,  contributors[]{_key, name, role},  shortDescription,  cover{  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  alt,  decorative,  previewVideo{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  previewVideoUrl,  previewPosterOverride{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  mediaType,  cardRatio,  mobilePoster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  focalPoint{x, y}},  contentBlocks[]{  _key,  _type,  _type == "heroImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, displayWidth, caption, credit},  _type == "heroVideo" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, alt, decorative, caption, credit}, source{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, remoteSource, vimeoId, youtubeId, externalUrl, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, aspectRatio, durationSeconds, captionsFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, caption, credit},  _type == "fullBleedImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, caption, credit},  _type == "containedImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, width, alignment, caption, credit},  _type == "imagePair" => {left{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, right{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, ratioHandling, sharedCaption, caption, credit},  _type == "imageGrid" => {images[]{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, desktopColumns, mobileLayout, caption, credit},  _type == "video" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, alt, decorative, caption, credit}, source{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, remoteSource, vimeoId, youtubeId, externalUrl, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, aspectRatio, durationSeconds, captionsFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, autoplay, caption, credit},  _type == "shortLoop" => {source{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, remoteSource, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, autoplayPolicy, startMuted, loop, caption, credit},  _type == "textNote" => {body, maxWidth, alignment, caption, credit},  _type == "caption" => {text, credit, association}},  credits[]{_key, label, value, richValue, url},  whatWeDid,  pageStatus,  projectTheme,  accentColor,  titleTreatment,  heroTreatment,  layoutVariant,  motionIntensity,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}}
+// Query: *[_type == "work"]  | order(title asc) {  _id,  _type,  title,  "slug": slug.current,  owner,  client,  year,  types,  "template": coalesce(template, select(layoutVariant == "photoEssay" => "photo", layoutVariant in ["campaign", "experimental"] => "featured", "video")),  "assets": *[  _type == "mediaItem" &&  project._ref == ^._id &&    defined(project) &&    !(_id in path("drafts.**")) &&  defined(slug.current) && length(slug.current) > 0 &&  (decorative == true || length(coalesce(alt, "")) > 0) &&  select(    kind == "image" => defined(image.asset),    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),    false  )] | order(projectOrder asc, _createdAt asc) {  _id,  title,  "slug": slug.current,  kind,  image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  videoUrl,  file{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  alt,  decorative,  caption,  credit,  clientLabel,  projectOrder},  role,  contributors[]{_key, name, role},  shortDescription,  cover{  poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  alt,  decorative,  previewVideo{  _type,  asset->{_id, url, mimeType, size, originalFilename}},  previewVideoUrl,  previewPosterOverride{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  mediaType,  cardRatio,  mobilePoster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  focalPoint{x, y}},  contentBlocks[]{  _key,  _type,  _type == "heroImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, displayWidth, caption, credit},  _type == "heroVideo" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, aspectRatio, alt, decorative, caption, credit}, caption, credit},  _type == "fullBleedImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, caption, credit},  _type == "containedImage" => {mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit}, width, alignment, caption, credit},  _type == "imagePair" => {left{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, right{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, ratioHandling, sharedCaption, caption, credit},  _type == "imageGrid" => {images[]{  _key,  mediaItem->{_id, kind, image{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, alt, decorative, caption, credit},  caption,  credit}, desktopColumns, mobileLayout, caption, credit},  _type == "video" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, aspectRatio, alt, decorative, caption, credit}, caption, credit},  _type == "shortLoop" => {mediaItem->{_id, kind, poster{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot}, "source": videoFile{  _type,  asset->{_id, url, mimeType, size, originalFilename}}, videoUrl, aspectRatio, alt, decorative, caption, credit}, autoplayPolicy, caption, credit},  _type == "textNote" => {body, maxWidth, alignment, caption, credit},  _type == "caption" => {text, credit, association}},  credits[]{_key, label, value, richValue, url},  whatWeDid,  pageStatus,  projectTheme,  accentColor,  titleTreatment,  heroTreatment,  layoutVariant,  motionIntensity,  seo{  metaTitle,  metaDescription,  shareImage{  _type,  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},  crop,  hotspot},  shareImageAlt,  noIndex}}
 export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
   _id: string;
   _type: "work";
@@ -3796,7 +3357,7 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
     _id: string;
     title: string;
     slug: string;
-    kind: "file" | "image" | "video";
+    kind: "image" | "video";
     image: {
       _type: "image";
       asset: {
@@ -3836,16 +3397,7 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
       } | null;
     } | null;
     videoUrl: string | null;
-    file: {
-      _type: "file";
-      asset: {
-        _id: string;
-        url: string;
-        mimeType: string;
-        size: number;
-        originalFilename: string | null;
-      } | null;
-    } | null;
+    file: null;
     alt: string | null;
     decorative: boolean | null;
     caption: string | null;
@@ -3926,17 +3478,10 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
   contentBlocks: Array<
     | {
         _key: string;
-        _type: "caption";
-        text: string;
-        credit: string | null;
-        association: "next" | "previous";
-      }
-    | {
-        _key: string;
         _type: "containedImage";
         mediaItem: {
           _id: string;
-          kind: "file" | "image" | "video";
+          kind: "image" | "video";
           image: {
             _type: "image";
             asset: {
@@ -3963,67 +3508,10 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
       }
     | {
         _key: string;
-        _type: "fullBleedImage";
-        mediaItem: {
-          _id: string;
-          kind: "file" | "image" | "video";
-          image: {
-            _type: "image";
-            asset: {
-              _id: string;
-              url: string;
-              mimeType: string;
-              width: number | null;
-              height: number | null;
-              aspectRatio: number | null;
-              lqip: string | null;
-            } | null;
-            crop: SanityImageCrop | null;
-            hotspot: SanityImageHotspot | null;
-          } | null;
-          alt: string | null;
-          decorative: boolean | null;
-          caption: string | null;
-          credit: string | null;
-        };
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
-        _type: "heroImage";
-        mediaItem: {
-          _id: string;
-          kind: "file" | "image" | "video";
-          image: {
-            _type: "image";
-            asset: {
-              _id: string;
-              url: string;
-              mimeType: string;
-              width: number | null;
-              height: number | null;
-              aspectRatio: number | null;
-              lqip: string | null;
-            } | null;
-            crop: SanityImageCrop | null;
-            hotspot: SanityImageHotspot | null;
-          } | null;
-          alt: string | null;
-          decorative: boolean | null;
-          caption: string | null;
-          credit: string | null;
-        };
-        displayWidth: "contained" | "fullBleed" | "wide";
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
         _type: "heroVideo";
         mediaItem: {
           _id: string;
-          kind: "file" | "image" | "video";
+          kind: "image" | "video";
           poster: {
             _type: "image";
             asset: {
@@ -4049,56 +3537,12 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
             } | null;
           } | null;
           videoUrl: string | null;
+          aspectRatio: "1:1" | "16:9" | "2.39:1" | "4:5" | "9:16" | null;
           alt: string | null;
           decorative: boolean | null;
           caption: string | null;
           credit: string | null;
-        } | null;
-        source: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        remoteSource: string | null;
-        vimeoId: string | null;
-        youtubeId: string | null;
-        externalUrl: string | null;
-        poster: {
-          _type: "editorialImage";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            width: number | null;
-            height: number | null;
-            aspectRatio: number | null;
-            lqip: string | null;
-          } | null;
-          crop: SanityImageCrop | null;
-          hotspot: SanityImageHotspot | null;
-        } | null;
-        aspectRatio: string | null;
-        durationSeconds: number | null;
-        captionsFile: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        captionsLanguage: string | null;
-        captionsLabel: string | null;
-        transcript: string | null;
-        accessibleDescription: string | null;
-        hasDialogue: boolean | null;
+        };
         caption: string | null;
         credit: string | null;
       }
@@ -4109,7 +3553,7 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
           _key: string;
           mediaItem: {
             _id: string;
-            kind: "file" | "image" | "video";
+            kind: "image" | "video";
             image: {
               _type: "image";
               asset: {
@@ -4139,117 +3583,10 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
       }
     | {
         _key: string;
-        _type: "imagePair";
-        left: {
-          _key: null;
-          mediaItem: {
-            _id: string;
-            kind: "file" | "image" | "video";
-            image: {
-              _type: "image";
-              asset: {
-                _id: string;
-                url: string;
-                mimeType: string;
-                width: number | null;
-                height: number | null;
-                aspectRatio: number | null;
-                lqip: string | null;
-              } | null;
-              crop: SanityImageCrop | null;
-              hotspot: SanityImageHotspot | null;
-            } | null;
-            alt: string | null;
-            decorative: boolean | null;
-            caption: string | null;
-            credit: string | null;
-          };
-          caption: string | null;
-          credit: string | null;
-        };
-        right: {
-          _key: null;
-          mediaItem: {
-            _id: string;
-            kind: "file" | "image" | "video";
-            image: {
-              _type: "image";
-              asset: {
-                _id: string;
-                url: string;
-                mimeType: string;
-                width: number | null;
-                height: number | null;
-                aspectRatio: number | null;
-                lqip: string | null;
-              } | null;
-              crop: SanityImageCrop | null;
-              hotspot: SanityImageHotspot | null;
-            } | null;
-            alt: string | null;
-            decorative: boolean | null;
-            caption: string | null;
-            credit: string | null;
-          };
-          caption: string | null;
-          credit: string | null;
-        };
-        ratioHandling: "crop" | "matched" | "natural";
-        sharedCaption: string | null;
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
         _type: "shortLoop";
-        source: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        remoteSource: string | null;
-        poster: {
-          _type: "editorialImage";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            width: number | null;
-            height: number | null;
-            aspectRatio: number | null;
-            lqip: string | null;
-          } | null;
-          crop: SanityImageCrop | null;
-          hotspot: SanityImageHotspot | null;
-        } | null;
-        alt: string | null;
-        decorative: boolean | null;
-        autoplayPolicy: "inViewMuted" | "never";
-        startMuted: boolean | null;
-        loop: boolean | null;
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
-        _type: "textNote";
-        body: PortableText;
-        maxWidth: "medium" | "narrow" | "wide";
-        alignment: "center" | "left";
-        caption: string | null;
-        credit: string | null;
-      }
-    | {
-        _key: string;
-        _type: "video";
         mediaItem: {
           _id: string;
-          kind: "file" | "image" | "video";
+          kind: "image" | "video";
           poster: {
             _type: "image";
             asset: {
@@ -4275,57 +3612,22 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
             } | null;
           } | null;
           videoUrl: string | null;
+          aspectRatio: "1:1" | "16:9" | "2.39:1" | "4:5" | "9:16" | null;
           alt: string | null;
           decorative: boolean | null;
           caption: string | null;
           credit: string | null;
-        } | null;
-        source: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        remoteSource: string | null;
-        vimeoId: string | null;
-        youtubeId: string | null;
-        externalUrl: string | null;
-        poster: {
-          _type: "editorialImage";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            width: number | null;
-            height: number | null;
-            aspectRatio: number | null;
-            lqip: string | null;
-          } | null;
-          crop: SanityImageCrop | null;
-          hotspot: SanityImageHotspot | null;
-        } | null;
-        aspectRatio: string | null;
-        durationSeconds: number | null;
-        captionsFile: {
-          _type: "editorialFile";
-          asset: {
-            _id: string;
-            url: string;
-            mimeType: string;
-            size: number;
-            originalFilename: string | null;
-          } | null;
-        } | null;
-        captionsLanguage: string | null;
-        captionsLabel: string | null;
-        transcript: string | null;
-        accessibleDescription: string | null;
-        hasDialogue: boolean | null;
-        autoplay: boolean | null;
+        };
+        autoplayPolicy: "inViewMuted" | "never";
+        caption: string | null;
+        credit: string | null;
+      }
+    | {
+        _key: string;
+        _type: "textNote";
+        body: PortableText;
+        maxWidth: "medium" | "narrow" | "wide";
+        alignment: "center" | "left";
         caption: string | null;
         credit: string | null;
       }
@@ -4371,11 +3673,11 @@ export type PREVIEW_PROJECT_DETAILS_QUERY_RESULT = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "singletonCounts": {\n    "siteSettings": count(*[_id == "siteSettings"]),\n    "workPage": count(*[_id == "workPage"]),\n    "aboutPage": count(*[_id == "aboutPage"]),\n    "contactPage": count(*[_id == "contactPage"]),\n    "footerSettings": count(*[_id == "footerSettings"])\n  },\n  "aboutPage": *[_id == "aboutPage"][0]{\n  openingLabel,\n  openingHeadline,\n  openingNote,\n  windingHeadline,\n  orbitHeadline,\n  indexHeadline,\n  chaptersHeadline,\n  apertureHeadline,\n  fallbackLabel,\n  fallbackHeadline,\n  fallbackDescription,\n  closingLabel,\n  closingHeadline,\n  ctaLabel,\n  ctaDestination,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "workPage": *[_id == "workPage"][0]{\n    gallery[]{\n      _key,\n      "assetId": asset->_id,\n      "assetType": asset->_type,\n      "assetKind": asset->kind,\n      "assetSlug": asset->slug.current,\n      "workId": asset->project->_id,\n      "workSlug": asset->project->slug.current,\n      "workType": asset->project->_type,\n      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n]) > 0\n    }\n  },\n  "workDocuments": *[_type == "work" && !(_id in path("drafts.**"))]{\n    _id,\n    title,\n    legacyId,\n    "slug": slug.current,\n    template,\n    "assets": *[_type == "mediaItem" && project._ref == ^._id]{\n      _id,\n      title,\n      "slug": slug.current,\n      kind,\n      "hasMedia": select(\n        kind == "image" => defined(image.asset),\n        kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n        kind == "file" => defined(file.asset),\n        false\n      ),\n      "hasAccessibilityText": kind == "file" || decorative == true || length(coalesce(alt, "")) > 0\n    }\n  },\n  "publicWorkIds": *[_type == "work" && \n  !(_id in path("drafts.**")) &&\n  // Publishing a Project puts it on the website.\n  defined(cover.poster.asset) &&\n  (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&\n  count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&\n  count(*[_type == "mediaItem" && project._ref == ^._id]) ==\n    count(*[_type == "mediaItem" && project._ref == ^._id && \n  defined(project) &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n\n]) &&\n  count(contentBlocks[_type in ["heroImage", "heroVideo", "fullBleedImage", "containedImage", "imagePair", "imageGrid", "video", "shortLoop"]]) > 0 &&\n  count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&\n  count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&\n  count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&\n  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(poster.asset) && !defined(mediaItem->poster.asset)]) == 0 &&\n  count(contentBlocks[_type == "shortLoop" && !defined(poster.asset)]) == 0 &&\n  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(mediaItem) &&\n    !defined(source.asset) && !defined(remoteSource) && !defined(vimeoId) && !defined(youtubeId) && !defined(externalUrl)\n  ]) == 0 &&\n  count(contentBlocks[_type == "shortLoop" && length(coalesce(alt, "")) == 0 && decorative != true]) == 0\n]._id\n}': SANITY_RELEASE_AUDIT_QUERY_RESULT;
-    '*[_id == "siteSettings" &&\n  length(coalesce(defaultSeo.metaTitle, "")) > 0 &&\n  length(coalesce(defaultSeo.metaDescription, "")) > 0 &&\n  defined(defaultSeo.shareImage.asset) &&\n  length(coalesce(defaultSeo.shareImageAlt, "")) > 0\n][0]{\n  siteName,\n  navigation[]{_key, label, destination, visible},\n  wordmark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  compactMark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  stackedWordmark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  headerDescriptor,\n  defaultSeo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n},\n  "workPage": *[_id == "workPage"][0]{\n  galleryCount,\n  showBts,\n  btsCount,\n  btsUseFallback,\n  btsShowCaptions,\n  btsShowNumbers,\n  btsArtworkMode,\n  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}},\n  introName,\n  splash{video{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}},\n  tickerWords,\n  tickerCities,\n  btsHeading,\n  btsSubtitle,\n  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n}},\n  manifesto,\n  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n}},\n  reel{\n  vimeoUrl,\n  visible,\n  enabled,\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  desktopSource{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  desktopSourceUrl,\n  mobileSource{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  mobileSourceUrl,\n  caption,\n  credits[]{_key, label, value, richValue, url},\n  ctaLabel,\n  ctaUrl,\n  startMuted,\n  aspectRatio\n},\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "aboutPage": *[_id == "aboutPage"][0]{\n  openingLabel,\n  openingHeadline,\n  openingNote,\n  windingHeadline,\n  orbitHeadline,\n  indexHeadline,\n  chaptersHeadline,\n  apertureHeadline,\n  fallbackLabel,\n  fallbackHeadline,\n  fallbackDescription,\n  closingLabel,\n  closingHeadline,\n  ctaLabel,\n  ctaDestination,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "contactPage": *[_id == "contactPage"][0]{\n  heading,\n  introduction,\n  email,\n  formspreeEndpoint,\n  confirmationMessage,\n  location,\n  socialLinks[]{_key, label, url},\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "footer": *[_id == "footerSettings"][0]{\n  clientLogos[]{_key, name, "projectId": project._ref, url, artwork{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}}},\n  calloutText,\n  tickerWords,\n  featuredHeading,\n  strapline[]{_key, text, emphasis},\n  peopleHeading,\n  exploreHeading,\n  connectHeading,\n  exploreLinks[]{_key, label, destination, url},\n  contactLabel,\n  copyrightLine,\n  showYear\n},\n  "hiddenAssets": *[\n  _type == "mediaItem" &&\n  hiddenPage == true &&\n  brandFile != true &&\n  kind in ["image", "video"] &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n\n]{\n  "asset": {\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n},\n  "projectTitle": project->title,\n  "projectClient": project->client\n}\n}': SITE_SETTINGS_QUERY_RESULT;
-    '*[_id == "siteSettings"][0]{\n  siteName,\n  navigation[]{_key, label, destination, visible},\n  wordmark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  compactMark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  stackedWordmark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  headerDescriptor,\n  defaultSeo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n},\n  "workPage": *[_id == "workPage"][0]{\n  galleryCount,\n  showBts,\n  btsCount,\n  btsUseFallback,\n  btsShowCaptions,\n  btsShowNumbers,\n  btsArtworkMode,\n  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}},\n  introName,\n  splash{video{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}},\n  tickerWords,\n  tickerCities,\n  btsHeading,\n  btsSubtitle,\n  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n}},\n  manifesto,\n  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n}},\n  reel{\n  vimeoUrl,\n  visible,\n  enabled,\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  desktopSource{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  desktopSourceUrl,\n  mobileSource{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  mobileSourceUrl,\n  caption,\n  credits[]{_key, label, value, richValue, url},\n  ctaLabel,\n  ctaUrl,\n  startMuted,\n  aspectRatio\n},\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "aboutPage": *[_id == "aboutPage"][0]{\n  openingLabel,\n  openingHeadline,\n  openingNote,\n  windingHeadline,\n  orbitHeadline,\n  indexHeadline,\n  chaptersHeadline,\n  apertureHeadline,\n  fallbackLabel,\n  fallbackHeadline,\n  fallbackDescription,\n  closingLabel,\n  closingHeadline,\n  ctaLabel,\n  ctaDestination,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "contactPage": *[_id == "contactPage"][0]{\n  heading,\n  introduction,\n  email,\n  formspreeEndpoint,\n  confirmationMessage,\n  location,\n  socialLinks[]{_key, label, url},\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "footer": *[_id == "footerSettings"][0]{\n  clientLogos[]{_key, name, "projectId": project._ref, url, artwork{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}}},\n  calloutText,\n  tickerWords,\n  featuredHeading,\n  strapline[]{_key, text, emphasis},\n  peopleHeading,\n  exploreHeading,\n  connectHeading,\n  exploreLinks[]{_key, label, destination, url},\n  contactLabel,\n  copyrightLine,\n  showYear\n},\n  "hiddenAssets": *[\n  _type == "mediaItem" &&\n  hiddenPage == true &&\n  brandFile != true &&\n  kind in ["image", "video"] &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n\n]{\n  "asset": {\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n},\n  "projectTitle": project->title,\n  "projectClient": project->client\n}\n}': PREVIEW_SITE_SETTINGS_QUERY_RESULT;
-    '*[_type == "work" && \n  !(_id in path("drafts.**")) &&\n  // Publishing a Project puts it on the website.\n  defined(cover.poster.asset) &&\n  (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&\n  count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&\n  count(*[_type == "mediaItem" && project._ref == ^._id]) ==\n    count(*[_type == "mediaItem" && project._ref == ^._id && \n  defined(project) &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n\n]) &&\n  count(contentBlocks[_type in ["heroImage", "heroVideo", "fullBleedImage", "containedImage", "imagePair", "imageGrid", "video", "shortLoop"]]) > 0 &&\n  count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&\n  count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&\n  count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&\n  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(poster.asset) && !defined(mediaItem->poster.asset)]) == 0 &&\n  count(contentBlocks[_type == "shortLoop" && !defined(poster.asset)]) == 0 &&\n  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(mediaItem) &&\n    !defined(source.asset) && !defined(remoteSource) && !defined(vimeoId) && !defined(youtubeId) && !defined(externalUrl)\n  ]) == 0 &&\n  count(contentBlocks[_type == "shortLoop" && length(coalesce(alt, "")) == 0 && decorative != true]) == 0\n]\n  | order(title asc) {\n  _id,\n  _type,\n  title,\n  "slug": slug.current,\n  owner,\n  client,\n  year,\n  types,\n  "template": coalesce(template, select(layoutVariant == "photoEssay" => "photo", layoutVariant in ["campaign", "experimental"] => "featured", "video")),\n  "assets": *[\n  _type == "mediaItem" &&\n  project._ref == ^._id &&\n  \n  defined(project) &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n\n\n] | order(projectOrder asc, _createdAt asc) {\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n},\n  role,\n  contributors[]{_key, name, role},\n  shortDescription,\n  cover{\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  alt,\n  decorative,\n  previewVideo{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  previewVideoUrl,\n  previewPosterOverride{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  mediaType,\n  cardRatio,\n  mobilePoster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  focalPoint{x, y}\n},\n  contentBlocks[]{\n  _key,\n  _type,\n  _type == "heroImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, displayWidth, caption, credit},\n  _type == "heroVideo" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, alt, decorative, caption, credit}, source{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, remoteSource, vimeoId, youtubeId, externalUrl, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, aspectRatio, durationSeconds, captionsFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, caption, credit},\n  _type == "fullBleedImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, caption, credit},\n  _type == "containedImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, width, alignment, caption, credit},\n  _type == "imagePair" => {left{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, right{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, ratioHandling, sharedCaption, caption, credit},\n  _type == "imageGrid" => {images[]{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, desktopColumns, mobileLayout, caption, credit},\n  _type == "video" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, alt, decorative, caption, credit}, source{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, remoteSource, vimeoId, youtubeId, externalUrl, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, aspectRatio, durationSeconds, captionsFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, autoplay, caption, credit},\n  _type == "shortLoop" => {source{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, remoteSource, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, autoplayPolicy, startMuted, loop, caption, credit},\n  _type == "textNote" => {body, maxWidth, alignment, caption, credit},\n  _type == "caption" => {text, credit, association}\n},\n  credits[]{_key, label, value, richValue, url},\n  whatWeDid,\n  pageStatus,\n  projectTheme,\n  accentColor,\n  titleTreatment,\n  heroTreatment,\n  layoutVariant,\n  motionIntensity,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n}': ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT;
-    '*[_type == "work"]\n  | order(title asc) {\n  _id,\n  _type,\n  title,\n  "slug": slug.current,\n  owner,\n  client,\n  year,\n  types,\n  "template": coalesce(template, select(layoutVariant == "photoEssay" => "photo", layoutVariant in ["campaign", "experimental"] => "featured", "video")),\n  "assets": *[\n  _type == "mediaItem" &&\n  project._ref == ^._id &&\n  \n  defined(project) &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    kind == "file" => defined(file.asset),\n    false\n  )\n\n\n] | order(projectOrder asc, _createdAt asc) {\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n},\n  role,\n  contributors[]{_key, name, role},\n  shortDescription,\n  cover{\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  alt,\n  decorative,\n  previewVideo{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  previewVideoUrl,\n  previewPosterOverride{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  mediaType,\n  cardRatio,\n  mobilePoster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  focalPoint{x, y}\n},\n  contentBlocks[]{\n  _key,\n  _type,\n  _type == "heroImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, displayWidth, caption, credit},\n  _type == "heroVideo" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, alt, decorative, caption, credit}, source{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, remoteSource, vimeoId, youtubeId, externalUrl, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, aspectRatio, durationSeconds, captionsFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, caption, credit},\n  _type == "fullBleedImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, caption, credit},\n  _type == "containedImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, width, alignment, caption, credit},\n  _type == "imagePair" => {left{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, right{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, ratioHandling, sharedCaption, caption, credit},\n  _type == "imageGrid" => {images[]{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, desktopColumns, mobileLayout, caption, credit},\n  _type == "video" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, alt, decorative, caption, credit}, source{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, remoteSource, vimeoId, youtubeId, externalUrl, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, aspectRatio, durationSeconds, captionsFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, autoplay, caption, credit},\n  _type == "shortLoop" => {source{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, remoteSource, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, autoplayPolicy, startMuted, loop, caption, credit},\n  _type == "textNote" => {body, maxWidth, alignment, caption, credit},\n  _type == "caption" => {text, credit, association}\n},\n  credits[]{_key, label, value, richValue, url},\n  whatWeDid,\n  pageStatus,\n  projectTheme,\n  accentColor,\n  titleTreatment,\n  heroTreatment,\n  layoutVariant,\n  motionIntensity,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n}': PREVIEW_PROJECT_DETAILS_QUERY_RESULT;
+    '{\n  "singletonCounts": {\n    "siteSettings": count(*[_id == "siteSettings"]),\n    "workPage": count(*[_id == "workPage"]),\n    "aboutPage": count(*[_id == "aboutPage"]),\n    "contactPage": count(*[_id == "contactPage"]),\n    "footerSettings": count(*[_id == "footerSettings"])\n  },\n  "aboutPage": *[_id == "aboutPage"][0]{\n  openingLabel,\n  openingHeadline,\n  openingNote,\n  windingHeadline,\n  orbitHeadline,\n  indexHeadline,\n  chaptersHeadline,\n  apertureHeadline,\n  fallbackLabel,\n  fallbackHeadline,\n  fallbackDescription,\n  closingLabel,\n  closingHeadline,\n  ctaLabel,\n  ctaDestination,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "workPage": *[_id == "workPage"][0]{\n    gallery[]{\n      _key,\n      "assetId": asset->_id,\n      "assetType": asset->_type,\n      "assetKind": asset->kind,\n      "assetSlug": asset->slug.current,\n      "workId": asset->project->_id,\n      "workSlug": asset->project->slug.current,\n      "workType": asset->project->_type,\n      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n]) > 0\n    }\n  },\n  "workDocuments": *[_type == "work" && !(_id in path("drafts.**"))]{\n    _id,\n    title,\n    legacyId,\n    "slug": slug.current,\n    template,\n    "assets": *[_type == "mediaItem" && project._ref == ^._id]{\n      _id,\n      title,\n      "slug": slug.current,\n      kind,\n      "hasMedia": select(\n        kind == "image" => defined(image.asset),\n        kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n        false\n      ),\n      "hasAccessibilityText": decorative == true || length(coalesce(alt, "")) > 0\n    }\n  },\n  "publicWorkIds": *[_type == "work" && \n  !(_id in path("drafts.**")) &&\n  // Publishing a Project puts it on the website.\n  defined(cover.poster.asset) &&\n  (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&\n  count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&\n  count(*[_type == "mediaItem" && project._ref == ^._id]) ==\n    count(*[_type == "mediaItem" && project._ref == ^._id && \n  defined(project) &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n\n]) &&\n  count(contentBlocks[_type in ["heroImage", "heroVideo", "fullBleedImage", "containedImage", "imagePair", "imageGrid", "video", "shortLoop"]]) > 0 &&\n  count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&\n  count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&\n  count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&\n  count(contentBlocks[_type in ["heroVideo", "video", "shortLoop"] && !defined(mediaItem->poster.asset)]) == 0\n]._id\n}': SANITY_RELEASE_AUDIT_QUERY_RESULT;
+    '*[_id == "siteSettings" &&\n  length(coalesce(defaultSeo.metaTitle, "")) > 0 &&\n  length(coalesce(defaultSeo.metaDescription, "")) > 0 &&\n  defined(defaultSeo.shareImage.asset) &&\n  length(coalesce(defaultSeo.shareImageAlt, "")) > 0\n][0]{\n  siteName,\n  navigation[]{_key, label, destination, visible},\n  wordmark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  compactMark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  stackedWordmark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  headerDescriptor,\n  defaultSeo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n},\n  "workPage": *[_id == "workPage"][0]{\n  galleryCount,\n  showBts,\n  btsCount,\n  btsUseFallback,\n  btsShowCaptions,\n  btsShowNumbers,\n  btsArtworkMode,\n  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}},\n  introName,\n  splash{video{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}},\n  tickerWords,\n  tickerCities,\n  btsHeading,\n  btsSubtitle,\n  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n}},\n  manifesto,\n  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n}},\n  reel{\n  vimeoUrl,\n  visible,\n  enabled,\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  desktopSource{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  desktopSourceUrl,\n  mobileSource{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  mobileSourceUrl,\n  caption,\n  credits[]{_key, label, value, richValue, url},\n  ctaLabel,\n  ctaUrl,\n  startMuted,\n  aspectRatio\n},\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "aboutPage": *[_id == "aboutPage"][0]{\n  openingLabel,\n  openingHeadline,\n  openingNote,\n  windingHeadline,\n  orbitHeadline,\n  indexHeadline,\n  chaptersHeadline,\n  apertureHeadline,\n  fallbackLabel,\n  fallbackHeadline,\n  fallbackDescription,\n  closingLabel,\n  closingHeadline,\n  ctaLabel,\n  ctaDestination,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "contactPage": *[_id == "contactPage"][0]{\n  heading,\n  introduction,\n  email,\n  formspreeEndpoint,\n  confirmationMessage,\n  location,\n  socialLinks[]{_key, label, url},\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "footer": *[_id == "footerSettings"][0]{\n  clientLogos[]{_key, name, "projectId": project._ref, url, artwork{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}}},\n  calloutText,\n  tickerWords,\n  featuredHeading,\n  strapline[]{_key, text, emphasis},\n  peopleHeading,\n  exploreHeading,\n  connectHeading,\n  exploreLinks[]{_key, label, destination, url},\n  contactLabel,\n  copyrightLine,\n  showYear\n},\n  "hiddenAssets": *[\n  _type == "mediaItem" &&\n  hiddenPage == true &&\n  kind in ["image", "video"] &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n\n]{\n  "asset": {\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n},\n  "projectTitle": project->title,\n  "projectClient": project->client\n}\n}': SITE_SETTINGS_QUERY_RESULT;
+    '*[_id == "siteSettings"][0]{\n  siteName,\n  navigation[]{_key, label, destination, visible},\n  wordmark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  compactMark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  stackedWordmark{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}},\n  headerDescriptor,\n  defaultSeo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n},\n  "workPage": *[_id == "workPage"][0]{\n  galleryCount,\n  showBts,\n  btsCount,\n  btsUseFallback,\n  btsShowCaptions,\n  btsShowNumbers,\n  btsArtworkMode,\n  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}},\n  introName,\n  splash{video{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}},\n  tickerWords,\n  tickerCities,\n  btsHeading,\n  btsSubtitle,\n  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n}},\n  manifesto,\n  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n][0]{\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n}},\n  reel{\n  vimeoUrl,\n  visible,\n  enabled,\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  desktopSource{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  desktopSourceUrl,\n  mobileSource{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  mobileSourceUrl,\n  caption,\n  credits[]{_key, label, value, richValue, url},\n  ctaLabel,\n  ctaUrl,\n  startMuted,\n  aspectRatio\n},\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "aboutPage": *[_id == "aboutPage"][0]{\n  openingLabel,\n  openingHeadline,\n  openingNote,\n  windingHeadline,\n  orbitHeadline,\n  indexHeadline,\n  chaptersHeadline,\n  apertureHeadline,\n  fallbackLabel,\n  fallbackHeadline,\n  fallbackDescription,\n  closingLabel,\n  closingHeadline,\n  ctaLabel,\n  ctaDestination,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "contactPage": *[_id == "contactPage"][0]{\n  heading,\n  introduction,\n  email,\n  formspreeEndpoint,\n  confirmationMessage,\n  location,\n  socialLinks[]{_key, label, url},\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n},\n  "footer": *[_id == "footerSettings"][0]{\n  clientLogos[]{_key, name, "projectId": project._ref, url, artwork{format, width, height, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}}},\n  calloutText,\n  tickerWords,\n  featuredHeading,\n  strapline[]{_key, text, emphasis},\n  peopleHeading,\n  exploreHeading,\n  connectHeading,\n  exploreLinks[]{_key, label, destination, url},\n  contactLabel,\n  copyrightLine,\n  showYear\n},\n  "hiddenAssets": *[\n  _type == "mediaItem" &&\n  hiddenPage == true &&\n  kind in ["image", "video"] &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n\n]{\n  "asset": {\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n},\n  "projectTitle": project->title,\n  "projectClient": project->client\n}\n}': PREVIEW_SITE_SETTINGS_QUERY_RESULT;
+    '*[_type == "work" && \n  !(_id in path("drafts.**")) &&\n  // Publishing a Project puts it on the website.\n  defined(cover.poster.asset) &&\n  (length(coalesce(cover.alt, "")) > 0 || cover.decorative == true) &&\n  count(*[_type == "mediaItem" && project._ref == ^._id]) > 0 &&\n  count(*[_type == "mediaItem" && project._ref == ^._id]) ==\n    count(*[_type == "mediaItem" && project._ref == ^._id && \n  defined(project) &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n\n]) &&\n  count(contentBlocks[_type in ["heroImage", "heroVideo", "fullBleedImage", "containedImage", "imagePair", "imageGrid", "video", "shortLoop"]]) > 0 &&\n  count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&\n  count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&\n  count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&\n  count(contentBlocks[_type in ["heroVideo", "video", "shortLoop"] && !defined(mediaItem->poster.asset)]) == 0\n]\n  | order(title asc) {\n  _id,\n  _type,\n  title,\n  "slug": slug.current,\n  owner,\n  client,\n  year,\n  types,\n  "template": coalesce(template, select(layoutVariant == "photoEssay" => "photo", layoutVariant in ["campaign", "experimental"] => "featured", "video")),\n  "assets": *[\n  _type == "mediaItem" &&\n  project._ref == ^._id &&\n  \n  defined(project) &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n\n\n] | order(projectOrder asc, _createdAt asc) {\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n},\n  role,\n  contributors[]{_key, name, role},\n  shortDescription,\n  cover{\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  alt,\n  decorative,\n  previewVideo{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  previewVideoUrl,\n  previewPosterOverride{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  mediaType,\n  cardRatio,\n  mobilePoster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  focalPoint{x, y}\n},\n  contentBlocks[]{\n  _key,\n  _type,\n  _type == "heroImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, displayWidth, caption, credit},\n  _type == "heroVideo" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, aspectRatio, alt, decorative, caption, credit}, caption, credit},\n  _type == "fullBleedImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, caption, credit},\n  _type == "containedImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, width, alignment, caption, credit},\n  _type == "imagePair" => {left{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, right{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, ratioHandling, sharedCaption, caption, credit},\n  _type == "imageGrid" => {images[]{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, desktopColumns, mobileLayout, caption, credit},\n  _type == "video" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, aspectRatio, alt, decorative, caption, credit}, caption, credit},\n  _type == "shortLoop" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, aspectRatio, alt, decorative, caption, credit}, autoplayPolicy, caption, credit},\n  _type == "textNote" => {body, maxWidth, alignment, caption, credit},\n  _type == "caption" => {text, credit, association}\n},\n  credits[]{_key, label, value, richValue, url},\n  whatWeDid,\n  pageStatus,\n  projectTheme,\n  accentColor,\n  titleTreatment,\n  heroTreatment,\n  layoutVariant,\n  motionIntensity,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n}': ALL_PUBLIC_PROJECT_DETAILS_QUERY_RESULT;
+    '*[_type == "work"]\n  | order(title asc) {\n  _id,\n  _type,\n  title,\n  "slug": slug.current,\n  owner,\n  client,\n  year,\n  types,\n  "template": coalesce(template, select(layoutVariant == "photoEssay" => "photo", layoutVariant in ["campaign", "experimental"] => "featured", "video")),\n  "assets": *[\n  _type == "mediaItem" &&\n  project._ref == ^._id &&\n  \n  defined(project) &&\n  \n  !(_id in path("drafts.**")) &&\n  defined(slug.current) && length(slug.current) > 0 &&\n  (decorative == true || length(coalesce(alt, "")) > 0) &&\n  select(\n    kind == "image" => defined(image.asset),\n    kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),\n    false\n  )\n\n\n] | order(projectOrder asc, _createdAt asc) {\n  _id,\n  title,\n  "slug": slug.current,\n  kind,\n  image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  videoUrl,\n  file{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  alt,\n  decorative,\n  caption,\n  credit,\n  clientLabel,\n  projectOrder\n},\n  role,\n  contributors[]{_key, name, role},\n  shortDescription,\n  cover{\n  poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  alt,\n  decorative,\n  previewVideo{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n},\n  previewVideoUrl,\n  previewPosterOverride{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  mediaType,\n  cardRatio,\n  mobilePoster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  focalPoint{x, y}\n},\n  contentBlocks[]{\n  _key,\n  _type,\n  _type == "heroImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, displayWidth, caption, credit},\n  _type == "heroVideo" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, aspectRatio, alt, decorative, caption, credit}, caption, credit},\n  _type == "fullBleedImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, caption, credit},\n  _type == "containedImage" => {mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit}, width, alignment, caption, credit},\n  _type == "imagePair" => {left{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, right{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, ratioHandling, sharedCaption, caption, credit},\n  _type == "imageGrid" => {images[]{\n  _key,\n  mediaItem->{_id, kind, image{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, alt, decorative, caption, credit},\n  caption,\n  credit\n}, desktopColumns, mobileLayout, caption, credit},\n  _type == "video" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, aspectRatio, alt, decorative, caption, credit}, caption, credit},\n  _type == "shortLoop" => {mediaItem->{_id, kind, poster{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n}, "source": videoFile{\n  _type,\n  asset->{_id, url, mimeType, size, originalFilename}\n}, videoUrl, aspectRatio, alt, decorative, caption, credit}, autoplayPolicy, caption, credit},\n  _type == "textNote" => {body, maxWidth, alignment, caption, credit},\n  _type == "caption" => {text, credit, association}\n},\n  credits[]{_key, label, value, richValue, url},\n  whatWeDid,\n  pageStatus,\n  projectTheme,\n  accentColor,\n  titleTreatment,\n  heroTreatment,\n  layoutVariant,\n  motionIntensity,\n  seo{\n  metaTitle,\n  metaDescription,\n  shareImage{\n  _type,\n  asset->{_id, url, mimeType, "width": metadata.dimensions.width, "height": metadata.dimensions.height, "aspectRatio": metadata.dimensions.aspectRatio, "lqip": metadata.lqip},\n  crop,\n  hotspot\n},\n  shareImageAlt,\n  noIndex\n}\n}': PREVIEW_PROJECT_DETAILS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

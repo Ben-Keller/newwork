@@ -1,52 +1,5 @@
 [
   {
-    "name": "caption",
-    "type": "type",
-    "value": {
-      "type": "object",
-      "attributes": {
-        "_type": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string",
-            "value": "caption"
-          }
-        },
-        "text": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": false
-        },
-        "credit": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "association": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "union",
-            "of": [
-              {
-                "type": "string",
-                "value": "previous"
-              },
-              {
-                "type": "string",
-                "value": "next"
-              }
-            ]
-          },
-          "optional": false
-        }
-      }
-    }
-  },
-  {
     "name": "textNote",
     "type": "type",
     "value": {
@@ -123,104 +76,6 @@
     }
   },
   {
-    "name": "shortLoop",
-    "type": "type",
-    "value": {
-      "type": "object",
-      "attributes": {
-        "_type": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string",
-            "value": "shortLoop"
-          }
-        },
-        "source": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "editorialFile"
-          },
-          "optional": true
-        },
-        "remoteSource": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "poster": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "editorialImage"
-          },
-          "optional": true
-        },
-        "alt": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "decorative": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "boolean"
-          },
-          "optional": true
-        },
-        "autoplayPolicy": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "union",
-            "of": [
-              {
-                "type": "string",
-                "value": "never"
-              },
-              {
-                "type": "string",
-                "value": "inViewMuted"
-              }
-            ]
-          },
-          "optional": false
-        },
-        "startMuted": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "boolean"
-          },
-          "optional": true
-        },
-        "loop": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "boolean"
-          },
-          "optional": true
-        },
-        "caption": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "credit": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        }
-      }
-    }
-  },
-  {
     "type": "type",
     "name": "mediaItem.reference",
     "value": {
@@ -251,7 +106,7 @@
     }
   },
   {
-    "name": "video",
+    "name": "shortLoop",
     "type": "type",
     "value": {
       "type": "object",
@@ -260,7 +115,7 @@
           "type": "objectAttribute",
           "value": {
             "type": "string",
-            "value": "video"
+            "value": "shortLoop"
           }
         },
         "mediaItem": {
@@ -269,115 +124,24 @@
             "type": "inline",
             "name": "mediaItem.reference"
           },
-          "optional": true
+          "optional": false
         },
-        "source": {
+        "autoplayPolicy": {
           "type": "objectAttribute",
           "value": {
-            "type": "inline",
-            "name": "editorialFile"
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "never"
+              },
+              {
+                "type": "string",
+                "value": "inViewMuted"
+              }
+            ]
           },
-          "optional": true
-        },
-        "remoteSource": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "vimeoId": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "youtubeId": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "externalUrl": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "poster": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "editorialImage"
-          },
-          "optional": true
-        },
-        "aspectRatio": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "durationSeconds": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "number"
-          },
-          "optional": true
-        },
-        "captionsFile": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "editorialFile"
-          },
-          "optional": true
-        },
-        "transcript": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "accessibleDescription": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "captionsLanguage": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "captionsLabel": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "hasDialogue": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "boolean"
-          },
-          "optional": true
-        },
-        "autoplay": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "boolean"
-          },
-          "optional": true
+          "optional": false
         },
         "caption": {
           "type": "objectAttribute",
@@ -479,80 +243,6 @@
     }
   },
   {
-    "name": "imagePair",
-    "type": "type",
-    "value": {
-      "type": "object",
-      "attributes": {
-        "_type": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string",
-            "value": "imagePair"
-          }
-        },
-        "left": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "imageItem"
-          },
-          "optional": false
-        },
-        "right": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "imageItem"
-          },
-          "optional": false
-        },
-        "ratioHandling": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "union",
-            "of": [
-              {
-                "type": "string",
-                "value": "natural"
-              },
-              {
-                "type": "string",
-                "value": "matched"
-              },
-              {
-                "type": "string",
-                "value": "crop"
-              }
-            ]
-          },
-          "optional": false
-        },
-        "sharedCaption": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "caption": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "credit": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        }
-      }
-    }
-  },
-  {
     "name": "containedImage",
     "type": "type",
     "value": {
@@ -633,44 +323,6 @@
     }
   },
   {
-    "name": "fullBleedImage",
-    "type": "type",
-    "value": {
-      "type": "object",
-      "attributes": {
-        "_type": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string",
-            "value": "fullBleedImage"
-          }
-        },
-        "mediaItem": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "mediaItem.reference"
-          },
-          "optional": false
-        },
-        "caption": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "credit": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        }
-      }
-    }
-  },
-  {
     "name": "heroVideo",
     "type": "type",
     "value": {
@@ -688,166 +340,6 @@
           "value": {
             "type": "inline",
             "name": "mediaItem.reference"
-          },
-          "optional": true
-        },
-        "source": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "editorialFile"
-          },
-          "optional": true
-        },
-        "remoteSource": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "vimeoId": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "youtubeId": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "externalUrl": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "poster": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "editorialImage"
-          },
-          "optional": true
-        },
-        "aspectRatio": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "durationSeconds": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "number"
-          },
-          "optional": true
-        },
-        "captionsFile": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "editorialFile"
-          },
-          "optional": true
-        },
-        "transcript": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "accessibleDescription": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "captionsLanguage": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "captionsLabel": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "hasDialogue": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "boolean"
-          },
-          "optional": true
-        },
-        "caption": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        },
-        "credit": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string"
-          },
-          "optional": true
-        }
-      }
-    }
-  },
-  {
-    "name": "heroImage",
-    "type": "type",
-    "value": {
-      "type": "object",
-      "attributes": {
-        "_type": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "string",
-            "value": "heroImage"
-          }
-        },
-        "mediaItem": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "inline",
-            "name": "mediaItem.reference"
-          },
-          "optional": false
-        },
-        "displayWidth": {
-          "type": "objectAttribute",
-          "value": {
-            "type": "union",
-            "of": [
-              {
-                "type": "string",
-                "value": "contained"
-              },
-              {
-                "type": "string",
-                "value": "wide"
-              },
-              {
-                "type": "string",
-                "value": "fullBleed"
-              }
-            ]
           },
           "optional": false
         },
@@ -2119,10 +1611,6 @@
             {
               "type": "string",
               "value": "video"
-            },
-            {
-              "type": "string",
-              "value": "file"
             }
           ]
         },
@@ -2213,6 +1701,35 @@
         },
         "optional": true
       },
+      "aspectRatio": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "16:9"
+            },
+            {
+              "type": "string",
+              "value": "2.39:1"
+            },
+            {
+              "type": "string",
+              "value": "1:1"
+            },
+            {
+              "type": "string",
+              "value": "4:5"
+            },
+            {
+              "type": "string",
+              "value": "9:16"
+            }
+          ]
+        },
+        "optional": true
+      },
       "poster": {
         "type": "objectAttribute",
         "value": {
@@ -2260,37 +1777,6 @@
         },
         "optional": true
       },
-      "file": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "object",
-          "attributes": {
-            "asset": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "sanity.fileAsset.reference"
-              },
-              "optional": true
-            },
-            "media": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "unknown"
-              },
-              "optional": true
-            },
-            "_type": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "string",
-                "value": "file"
-              }
-            }
-          }
-        },
-        "optional": true
-      },
       "alt": {
         "type": "objectAttribute",
         "value": {
@@ -2325,13 +1811,6 @@
         "value": {
           "type": "inline",
           "name": "work.reference"
-        },
-        "optional": true
-      },
-      "brandFile": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "boolean"
         },
         "optional": true
       },
@@ -2942,67 +2421,7 @@
                 },
                 "rest": {
                   "type": "inline",
-                  "name": "heroImage"
-                }
-              },
-              {
-                "type": "object",
-                "attributes": {
-                  "_key": {
-                    "type": "objectAttribute",
-                    "value": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "rest": {
-                  "type": "inline",
-                  "name": "heroVideo"
-                }
-              },
-              {
-                "type": "object",
-                "attributes": {
-                  "_key": {
-                    "type": "objectAttribute",
-                    "value": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "rest": {
-                  "type": "inline",
-                  "name": "fullBleedImage"
-                }
-              },
-              {
-                "type": "object",
-                "attributes": {
-                  "_key": {
-                    "type": "objectAttribute",
-                    "value": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "rest": {
-                  "type": "inline",
                   "name": "containedImage"
-                }
-              },
-              {
-                "type": "object",
-                "attributes": {
-                  "_key": {
-                    "type": "objectAttribute",
-                    "value": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "rest": {
-                  "type": "inline",
-                  "name": "imagePair"
                 }
               },
               {
@@ -3032,7 +2451,7 @@
                 },
                 "rest": {
                   "type": "inline",
-                  "name": "video"
+                  "name": "heroVideo"
                 }
               },
               {
@@ -3063,21 +2482,6 @@
                 "rest": {
                   "type": "inline",
                   "name": "textNote"
-                }
-              },
-              {
-                "type": "object",
-                "attributes": {
-                  "_key": {
-                    "type": "objectAttribute",
-                    "value": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "rest": {
-                  "type": "inline",
-                  "name": "caption"
                 }
               }
             ]

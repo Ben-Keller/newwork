@@ -1,83 +1,30 @@
 import {PlayIcon} from '@sanity/icons/Play'
 import {defineField, defineType} from 'sanity'
-import {
-  documentIsVisible,
-  hasAssetReference,
-  isApprovedHostedMediaUrl,
-  isNonEmptyString,
-  isPlayableVideoAssetReference,
-} from '../validation'
-import {captionCreditFields} from './blockFields'
-import {hiddenAllFieldsGroup} from '../clientGroups'
+import {captionCreditFields, libraryMediaField} from './blockFields'
 
+/** A short, silent loop from the Project's Photos & films. */
 export const shortLoop = defineType({
   name: 'shortLoop',
-  title: 'Short muted loop',
+  title: 'Loop',
   type: 'object',
   icon: PlayIcon,
-  groups: [
-    {name: 'content', title: 'Content', default: true},
-    hiddenAllFieldsGroup,
-  ],
   fields: [
-    defineField({
-      name: 'source',
-      title: 'Hosted source',
-      type: 'editorialFile',
-      group: 'content',
-      validation: (Rule) => Rule.custom((value) =>
-        value === undefined || isPlayableVideoAssetReference(value)
-          ? true
-          : 'Upload an MP4 or WebM video file.',
-      ),
-    }),
-    defineField({
-      name: 'remoteSource',
-      title: 'Approved remote source URL',
-      type: 'url',
-      group: 'content',
-      hidden: ({parent}) => !Boolean(parent?.remoteSource),
-      readOnly: true,
-      validation: (Rule) => Rule.custom((value) =>
-        value === undefined || isApprovedHostedMediaUrl(value)
-          ? true
-          : 'Use a direct HTTPS video file on the approved Sanity CDN.'),
-    }),
-    defineField({
-      name: 'poster',
-      title: 'Poster',
-      type: 'editorialImage',
-      group: 'content',
-      validation: (Rule) => Rule.custom((value, context) =>
-        !documentIsVisible(context) || hasAssetReference(value) ? true : 'A public loop requires a poster.'),
-    }),
-    defineField({
-      name: 'alt',
-      title: 'Accessible description',
-      type: 'string',
-      group: 'content',
-      validation: (Rule) => Rule.custom((value, context) => {
-        const parent = context.parent as {decorative?: boolean}
-        if (!documentIsVisible(context) || parent?.decorative === true) return true
-        return isNonEmptyString(value) ? true : 'Describe the loop or deliberately mark it decorative.'
-      }),
-    }),
-    defineField({name: 'decorative', title: 'Decorative duplicate', type: 'boolean', group: 'content', initialValue: false}),
+    libraryMediaField('loop'),
     defineField({
       name: 'autoplayPolicy',
-      title: 'Autoplay policy',
+      title: 'Plays',
       type: 'string',
-      group: 'content',
       initialValue: 'never',
       options: {list: [
-        {title: 'Never autoplay', value: 'never'},
-        {title: 'Muted, in-view autoplay', value: 'inViewMuted'},
+        {title: 'When pressed', value: 'never'},
+        {title: 'On its own, silently, when on screen', value: 'inViewMuted'},
       ], layout: 'radio'},
       validation: (Rule) => Rule.required(),
     }),
-    defineField({name: 'startMuted', title: 'Start muted', type: 'boolean', group: 'content', initialValue: true, hidden: true, readOnly: true}),
-    defineField({name: 'loop', title: 'Loop', type: 'boolean', group: 'content', initialValue: true, hidden: true, readOnly: true}),
     ...captionCreditFields,
   ],
-  preview: {select: {media: 'poster', title: 'caption'}, prepare: ({media, title}) => ({title: title || 'Short muted loop', media})},
+  preview: {
+    select: {media: 'mediaItem.poster', title: 'caption', loop: 'mediaItem.title'},
+    prepare: ({media, title, loop}) => ({title: title || loop || 'Loop', subtitle: 'Loop', media}),
+  },
 })

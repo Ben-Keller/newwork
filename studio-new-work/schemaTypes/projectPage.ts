@@ -11,7 +11,7 @@
 export type ProjectPage = 'notYet' | 'byLink' | 'live'
 
 export const PROJECT_PAGE_OPTIONS: {value: ProjectPage; title: string; short: string}[] = [
-  {value: 'notYet', title: 'Not launched yet: its gallery tiles open a pop-up', short: 'Pop-up only'},
+  {value: 'notYet', title: 'In progress: no page yet, its gallery tiles open a pop-up', short: 'In progress'},
   {value: 'live', title: 'Live: its gallery tiles open the page', short: 'Page live'},
   {value: 'byLink', title: 'Hidden: works by link, off the homepage and search', short: 'Hidden page'},
 ]

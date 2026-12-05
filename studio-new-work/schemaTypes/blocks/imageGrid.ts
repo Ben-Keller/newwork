@@ -1,31 +1,26 @@
 import {ImagesIcon} from '@sanity/icons/Images'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {captionCreditFields} from './blockFields'
-import {hiddenAllFieldsGroup} from '../clientGroups'
 
+/** Two to eight photos side by side. */
 export const imageGrid = defineType({
   name: 'imageGrid',
-  title: 'Image grid',
+  title: 'Photos',
   type: 'object',
   icon: ImagesIcon,
-  groups: [
-    {name: 'content', title: 'Content', default: true},
-    hiddenAllFieldsGroup,
-  ],
   fields: [
     defineField({
       name: 'images',
-      title: 'Images',
+      title: 'Photos',
       type: 'array',
-      group: 'content',
       of: [defineArrayMember({type: 'imageItem'})],
-      validation: (Rule) => Rule.required().min(3).max(8),
+      validation: (Rule) => Rule.required().min(2).max(8),
     }),
     defineField({
       name: 'desktopColumns',
-      title: 'Desktop columns',
+      title: 'Columns',
+      description: 'Across a computer screen. Phones stack them. Use 2 for a pair.',
       type: 'number',
-      group: 'content',
       initialValue: 3,
       options: {list: [2, 3], layout: 'radio'},
       validation: (Rule) => Rule.required().integer().min(2).max(3),
@@ -34,7 +29,6 @@ export const imageGrid = defineType({
       name: 'mobileLayout',
       title: 'Mobile layout',
       type: 'string',
-      group: 'content',
       initialValue: 'stack',
       hidden: true,
       readOnly: true,
@@ -43,7 +37,7 @@ export const imageGrid = defineType({
     ...captionCreditFields,
   ],
   preview: {
-    select: {media: 'images.0.image', count: 'images.length', title: 'caption'},
-    prepare: ({media, count, title}) => ({title: title || 'Image grid', subtitle: count ? `${count} images` : undefined, media}),
+    select: {media: 'images.0.mediaItem.image', count: 'images.length', title: 'caption'},
+    prepare: ({media, count, title}) => ({title: title || 'Photos', subtitle: count ? `${count} photos` : undefined, media}),
   },
 })

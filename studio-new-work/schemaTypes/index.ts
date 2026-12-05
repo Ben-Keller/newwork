@@ -1,14 +1,9 @@
 import {btsArtwork} from './objects/btsArtwork'
-import {caption} from './blocks/caption'
 import {containedImage} from './blocks/containedImage'
-import {fullBleedImage} from './blocks/fullBleedImage'
-import {heroImage} from './blocks/heroImage'
 import {heroVideo} from './blocks/heroVideo'
 import {imageGrid} from './blocks/imageGrid'
-import {imagePair} from './blocks/imagePair'
 import {shortLoop} from './blocks/shortLoop'
 import {textNote} from './blocks/textNote'
-import {video} from './blocks/video'
 import {aboutPage} from './documents/aboutPage'
 import {contactPage} from './documents/contactPage'
 import {footerSettings} from './documents/footerSettings'
@@ -60,16 +55,11 @@ const types = [
   btsArtwork,
   coverMedia,
   imageItem,
-  heroImage,
   heroVideo,
-  fullBleedImage,
   containedImage,
-  imagePair,
   imageGrid,
-  video,
   shortLoop,
   textNote,
-  caption,
 ]
 
 type Definition = {type?: string; options?: Record<string, unknown>; fields?: Definition[]; of?: Definition[]}

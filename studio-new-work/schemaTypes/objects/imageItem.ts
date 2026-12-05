@@ -4,11 +4,11 @@ import {libraryMediaField} from '../blocks/blockFields'
 
 export const imageItem = defineType({
   name: 'imageItem',
-  title: 'Image',
+  title: 'Photo',
   type: 'object',
   icon: ImageIcon,
   fields: [
-    {...libraryMediaField('image'), group: undefined},
+    libraryMediaField('image'),
     defineField({name: 'caption', title: 'Caption', type: 'string'}),
     defineField({name: 'credit', title: 'Credit', type: 'string'}),
   ],

@@ -27,7 +27,7 @@ const QUERY = `*[_type == "work" && !(_id in path("versions.**"))]{
 }`
 
 const COLUMNS: Array<{page: ProjectPage; title: string; note: string}> = [
-  {page: 'notYet', title: 'Not launched yet', note: 'Gallery tiles open a pop-up'},
+  {page: 'notYet', title: 'In progress', note: 'No page yet; gallery tiles open a pop-up'},
   {page: 'live', title: 'Live', note: 'Gallery tiles open the page'},
   {page: 'byLink', title: 'Hidden', note: 'Works by link; off the homepage and search'},
 ]

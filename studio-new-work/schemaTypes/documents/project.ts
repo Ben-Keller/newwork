@@ -15,6 +15,7 @@ import {hiddenAllFieldsGroup} from '../clientGroups'
 import {SANITY_API_VERSION} from '../../sanity.constants'
 import {PROJECT_TEMPLATES, ProjectTemplateInput} from '../../components/ProjectTemplateInput'
 import {PROJECT_PAGE_OPTIONS, pageIsOn, projectPage} from '../projectPage'
+import {CoverInput} from '../../components/CoverInput'
 import {ProjectChecklistInput} from '../../components/ProjectChecklist'
 import {ProjectPreview} from '../../components/ProjectPreview'
 import {READINESS_ASSETS_QUERY, latestAssets, projectReadinessItems, projectReadinessMessage, type ReadinessAsset} from '../projectReadiness'
@@ -45,10 +46,9 @@ async function approvedProjectAssetsError(
       "hasMedia": select(
         kind == "image" => defined(image.asset),
         kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),
-        kind == "file" => defined(file.asset),
         false
       ),
-      "accessible": kind == "file" || decorative == true || length(coalesce(alt, "")) > 0
+      "accessible": decorative == true || length(coalesce(alt, "")) > 0
     }`,
     {workId},
   ))
@@ -143,7 +143,7 @@ export const work = defineType({
       title: 'Client',
       type: 'string',
       group: 'overview',
-      description: 'Use a placeholder such as “Client 07” until it is confirmed. Never a person’s name.',
+      description: 'The brand or company. Leave blank if there is none or it is not confirmed. Never a person’s name.',
       validation: (Rule) => Rule.max(120),
     }),
     defineField({
@@ -151,6 +151,8 @@ export const work = defineType({
       title: 'Year',
       type: 'number',
       group: 'overview',
+      // Not shown on the website; kept hidden for any stored value.
+      hidden: ({value}) => value === undefined,
       validation: (Rule) => Rule.integer().min(1900).max(new Date().getFullYear() + 2),
     }),
     defineField({
@@ -201,7 +203,7 @@ export const work = defineType({
     }),
     defineField({
       name: 'cover',
-      components: {field: appearsOn('nextLink', 'The cover stands for this Project at the foot of other Project pages, and in the footer.')},
+      components: {field: appearsOn('nextLink', 'The cover stands for this Project at the foot of other Project pages, and in the footer.'), input: CoverInput},
       title: 'Cover',
       type: 'coverMedia',
       group: 'card',
@@ -232,16 +234,11 @@ export const work = defineType({
       description: 'Add sections and drag them into order.',
       components: {input: PageOutlineInput},
       of: [
-        defineArrayMember({type: 'heroImage'}),
-        defineArrayMember({type: 'heroVideo'}),
-        defineArrayMember({type: 'fullBleedImage'}),
         defineArrayMember({type: 'containedImage'}),
-        defineArrayMember({type: 'imagePair'}),
         defineArrayMember({type: 'imageGrid'}),
-        defineArrayMember({type: 'video'}),
+        defineArrayMember({type: 'heroVideo'}),
         defineArrayMember({type: 'shortLoop'}),
         defineArrayMember({type: 'textNote'}),
-        defineArrayMember({type: 'caption'}),
       ],
       validation: (Rule) => Rule.custom((value, context) => {
         const blocks = Array.isArray(value) ? value : []

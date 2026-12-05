@@ -1,5 +1,5 @@
 import {pageIsOn} from './projectPage'
-import {hasAssetReference, isRecord} from './validation'
+import {isRecord} from './validation'
 
 /**
  * Everything that keeps a Project off the website, in plain language. Shared
@@ -13,9 +13,8 @@ export const READINESS_ASSETS_QUERY = `*[_type == "mediaItem" && project._ref ==
   "complete": select(
     kind == "image" => defined(image.asset),
     kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),
-    kind == "file" => defined(file.asset),
     false
-  ) && (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0)
+  ) && (decorative == true || length(coalesce(alt, "")) > 0)
 }`
 
 export type ReadinessAsset = {_id: string; complete: boolean}
@@ -41,7 +40,7 @@ export type ReadinessItem = {
   tab?: 'media' | 'card' | 'page'
 }
 
-const PAGE_MEDIA_TYPES = new Set(['heroImage', 'heroVideo', 'fullBleedImage', 'containedImage', 'imagePair', 'imageGrid', 'video', 'shortLoop'])
+const PAGE_MEDIA_TYPES = new Set(['heroVideo', 'containedImage', 'imageGrid', 'shortLoop'])
 
 export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]): ReadinessItem[] {
   if (!isRecord(value)) return []
@@ -61,18 +60,16 @@ export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]):
   if (!published.size && !unpublished.size) items.push({text: 'Add a photo or film', tab: 'media'})
   if (unpublished.size) items.push({text: `Publish ${media(unpublished.size)} (Publish does this with the Project)`, tab: 'media'})
   if (incomplete) items.push({text: `Describe ${media(incomplete)}`, tab: 'media'})
-  if (!poster || !isRecord(poster.asset)) items.push({text: 'Add a cover image', tab: 'card'})
-  else if (cover.decorative !== true && !(typeof cover.alt === 'string' && cover.alt.trim())) items.push({text: 'Describe the cover image', tab: 'card'})
+  if (!poster || !isRecord(poster.asset)) items.push({text: 'Choose a cover picture', tab: 'card'})
+  else if (cover.decorative !== true && !(typeof cover.alt === 'string' && cover.alt.trim())) items.push({text: 'Describe the cover picture', tab: 'card'})
   if (!feature) {
     if (value.template !== 'video' && value.template !== 'photo') items.push({text: 'Choose a page layout: Video or Photo', tab: 'page'})
     if (!blocks.some((block) => isRecord(block) && PAGE_MEDIA_TYPES.has(String(block._type)))) {
-      items.push({text: 'Add an image or video section', tab: 'page'})
+      items.push({text: 'Add a Photo, Photos, Film or Loop section', tab: 'page'})
     }
     blocks.forEach((block, index) => {
-      if (!isRecord(block) || !['heroVideo', 'video', 'shortLoop'].includes(String(block._type))) return
-      if (!hasAssetReference(block.poster) && !isRecord(block.mediaItem)) {
-        items.push({text: `Add a poster to the film in section ${index + 1}`, tab: 'page'})
-      }
+      if (!isRecord(block) || !['heroVideo', 'containedImage', 'shortLoop'].includes(String(block._type))) return
+      if (!isRecord(block.mediaItem)) items.push({text: `Choose what section ${index + 1} shows`, tab: 'page'})
     })
   }
   return items

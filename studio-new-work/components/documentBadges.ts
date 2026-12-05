@@ -12,7 +12,7 @@ export const hiddenPageBadge: DocumentBadgeComponent = ({draft, published}) => {
   if (document?._type !== 'work') return null
   switch (projectPage(document)) {
     case 'notYet':
-      return {label: 'Page not launched', title: 'Its gallery tiles open a pop-up until the page is set to Live', color: 'primary'}
+      return {label: 'In progress', title: 'Its gallery tiles open a pop-up until the page is set to Live', color: 'primary'}
     case 'byLink':
       return {label: 'Hidden page', title: 'Works for anyone with the link; not listed on the website or in search', color: 'warning'}
     default:

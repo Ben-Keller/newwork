@@ -28,7 +28,6 @@ async function workPagePlacements(context: ValidationContext): Promise<string[]>
 
 /** Blocks Publish when a Work-page photo would lose its Project and break the website build. */
 async function workPageLinkError(value: unknown, context: ValidationContext): Promise<true | string> {
-  if ((context.document as AssetDocument | undefined)?.kind === 'file') return true
   const ref = (value as {_ref?: string} | undefined)?._ref
   const places = await workPagePlacements(context)
   if (!places.length) return true
@@ -47,7 +46,6 @@ async function workPageLinkError(value: unknown, context: ValidationContext): Pr
 /** Explains what the website will do with this Asset's current link. */
 async function projectLinkWarning(value: unknown, context: ValidationContext): Promise<true | string> {
   const document = context.document as AssetDocument | undefined
-  if (document?.kind === 'file') return true
   const id = String(document?._id ?? '').replace(/^drafts\./u, '')
   const ref = (value as {_ref?: string} | undefined)?._ref?.replace(/^drafts\./u, '')
   if (!ref) return true
@@ -81,7 +79,6 @@ export const mediaItem = defineType({
       options: {list: [
         {title: 'Image', value: 'image'},
         {title: 'Film or short loop', value: 'video'},
-        {title: 'Brand or download file', value: 'file'},
       ], layout: 'radio'},
       initialValue: 'image',
       hidden: true,
@@ -106,9 +103,23 @@ export const mediaItem = defineType({
       description: 'Only for a short, silent loop. Full films use the link above.',
       options: {accept: 'video/mp4,video/webm'},
     }),
+    defineField({
+      name: 'aspectRatio',
+      title: 'Shape',
+      type: 'string',
+      group: 'content',
+      description: 'The film’s frame. Leave empty to use the poster’s shape.',
+      options: {list: [
+        {title: 'Widescreen 16:9', value: '16:9'},
+        {title: 'Cinema 2.39:1', value: '2.39:1'},
+        {title: 'Square 1:1', value: '1:1'},
+        {title: 'Portrait 4:5', value: '4:5'},
+        {title: 'Vertical 9:16', value: '9:16'},
+      ]},
+      hidden: ({document}) => document?.kind !== 'video',
+    }),
     defineField({name: 'poster', title: 'Poster', type: 'image', group: 'content', options: {hotspot: true}, components: {input: videoPosterInput('videoUrl')}, hidden: ({document}) => document?.kind !== 'video'}),
-    defineField({name: 'file', title: 'File', type: 'file', group: 'content', hidden: ({document}) => document?.kind !== 'file'}),
-    defineField({name: 'alt', title: 'Description', type: 'string', group: 'content', description: 'What the picture shows, for people who cannot see it.', hidden: ({document}) => document?.decorative === true || document?.kind === 'file', validation: (Rule) => Rule.max(220)}),
+    defineField({name: 'alt', title: 'Description', type: 'string', group: 'content', description: 'What the picture shows, for people who cannot see it.', hidden: ({document}) => document?.decorative === true, validation: (Rule) => Rule.max(220)}),
     defineField({name: 'decorative', title: 'Decorative', type: 'boolean', group: 'content', initialValue: false, description: 'Only when the picture adds nothing the nearby text does not already say.'}),
     defineField({name: 'title', title: 'Title', type: 'string', group: 'content', description: 'For finding it in the Studio. Not shown on the website.', validation: (Rule) => Rule.required().max(140)}),
     defineField({
@@ -138,20 +149,11 @@ export const mediaItem = defineType({
       ],
     }),
     defineField({
-      name: 'brandFile',
-      title: 'Brand file',
-      type: 'boolean',
-      group: 'content',
-      description: 'A logo, share image or other brand file rather than work. Kept in Asset library → Brand files, out of the gallery and Not in a Project.',
-      hidden: ({document}) => Boolean(document?.project),
-    }),
-    defineField({
       name: 'hiddenPage',
       title: 'Hidden page',
       type: 'boolean',
       group: 'content',
       description: 'A page of its own to share by link, even if it is in no gallery. Never listed on the website or in search.',
-      hidden: ({document}) => document?.kind === 'file' || document?.brandFile === true,
       components: {input: HiddenPageInput},
     }),
     defineField({
@@ -159,8 +161,7 @@ export const mediaItem = defineType({
       title: 'Client label',
       type: 'string',
       group: 'content',
-      description: 'Optional. The client the homepage shows for this tile, instead of its Project’s. Leave empty to show none.',
-      hidden: ({document}) => document?.kind === 'file',
+      description: 'Optional. The client the homepage shows for this tile. Leave empty to use its Project’s client.',
       validation: (Rule) => Rule.max(120),
     }),
     defineField({
@@ -170,7 +171,8 @@ export const mediaItem = defineType({
       group: 'content',
       description: 'The lowest number opens the Project page. Easier: drag the tiles in the Project’s Photos & films tab.',
       initialValue: 0,
-      hidden: ({document}) => !document?.project,
+      // Set by dragging the tiles in the Project’s Photos & films tab.
+      hidden: true,
       validation: (Rule) => [
         Rule.integer().min(0),
         Rule.custom((value, context) => (context.document as {project?: unknown})?.project && typeof value !== 'number'
@@ -218,8 +220,7 @@ export const mediaItem = defineType({
     const asset = value as {kind?: string; image?: unknown; poster?: unknown; videoUrl?: unknown; decorative?: boolean; alt?: unknown}
     if (asset.kind === 'image' && !asset.image) return 'Choose an image.'
     if (asset.kind === 'video' && !asset.videoUrl && !(asset as {videoFile?: unknown}).videoFile) return 'Add a Vimeo or YouTube URL, or choose an uploaded short loop.'
-    if (asset.kind === 'file' && !(asset as {file?: unknown}).file) return 'Choose a file.'
-    if (asset.kind !== 'file' && asset.decorative !== true && !(typeof asset.alt === 'string' && asset.alt.trim())) return 'Add an accessibility description or mark the asset decorative.'
+    if (asset.decorative !== true && !(typeof asset.alt === 'string' && asset.alt.trim())) return 'Add an accessibility description or mark the asset decorative.'
     return true
   }),
   preview: {
@@ -227,9 +228,9 @@ export const mediaItem = defineType({
     prepare: ({title, kind, image, poster, project, clientLabel, alt, decorative}) => ({
       title: title || 'Untitled asset',
       subtitle: [
-        kind === 'video' ? 'Film' : kind === 'file' ? 'File' : 'Photo',
+        kind === 'video' ? 'Film' : 'Photo',
         project || (clientLabel ? `${clientLabel}, not in a Project` : 'Not in a Project'),
-        kind !== 'file' && decorative !== true && !alt ? 'Needs description' : undefined,
+        decorative !== true && !alt ? 'Needs description' : undefined,
       ].filter(Boolean).join(' · '),
       media: kind === 'video' ? poster : image,
     }),

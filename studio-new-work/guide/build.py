@@ -17,7 +17,7 @@ from reportlab_pdf import GuidePdf
 HERE = Path(__file__).resolve().parent
 BUILD = HERE / 'build'
 BUILD.mkdir(exist_ok=True)
-DATE = '5 December 2026'
+DATE = '6 December 2026'
 ORIGINAL = HERE / 'original.pdf'  # the 10 November ReportLab guide; only its header is reused
 OUTPUT = HERE.parent / 'static' / 'New-Work-Visual-Editing-Guide.pdf'
 PLAYWRIGHT = str(HERE.parent.parent / 'new-work-site/node_modules/playwright-core')
@@ -116,9 +116,9 @@ page('00 / Start here', f'''
       table(('<span class="marker inline">1</span> Overview', 'Where you start: what is waiting, and the website’s update status.'),
             ('<span class="marker inline">2</span> Work page', 'The homepage: gallery, opening splash, ticker, behind the scenes and reel.'),
             ('<span class="marker inline">3</span> Projects', 'Every Project as a picture board. Each holds its photos, films and page.'),
-            ('<span class="marker inline">4</span> Asset library', 'Every photo and film in one place, for finding things. Logos and the sharing picture sit apart under Brand files.'),
+            ('<span class="marker inline">4</span> Asset library', 'Every photo and film in one place, in a Project or not, for finding things.'),
             ('<span class="marker inline">5</span> Contact, Footer, Brand', 'The Contact page, the footer, and logos, menu and search text.')))}
-  {row(shot('todo', 425, 760, 120, 470, 170),
+  {row(shot('todo', 105, 750, 125, 590, 170),
       '<div class="label">To do</div>',
       step('', 'Overview lists what is waiting:', 'Projects and pages with changes to publish, and pictures that still need a description. Click one to open it.'),
       '<div class="label" style="margin-top:6pt">How editing works</div>',
@@ -130,11 +130,11 @@ page('00 / Start here', f'''
 
 page('01 / Projects', f'''
   <p class="lead">Every piece of work is a <b>Project</b>: its title and client, its photos and films, a cover, and its own page.</p>
-  {row(shot('board', 410, 790, 60, 640, 215, [(1, 418, 162), (2, 418, 216), (3, 418, 360), (4, 418, 620)]),
+  {row(shot('board', 80, 705, 80, 780, 215, [(1, 88, 180), (2, 522, 180), (3, 88, 314), (4, 104, 510)]),
       step(1, 'Find a Project', 'by typing part of its title or client.'),
       step(2, 'New project', 'starts a Project. Type its Title, then click <b>Generate</b> under Slug for its web address.'),
       step(3, 'The board has three columns,', 'one for each state of a Project’s page:'),
-      table(('Not launched yet', 'Its gallery tiles open a pop-up of their photo or film. Build the page meanwhile. Every new Project starts here.'),
+      table(('In progress', 'No page yet: its gallery tiles open a pop-up of their photo or film. Build the page meanwhile. Every new Project starts here.'),
             ('Live', 'Its gallery tiles open the Project page.'),
             ('Hidden', 'The page works for anyone with the link, but is off the homepage and search.')),
       step(4, 'Click a card', 'to open the Project beside the board. Each card shows its client and who looks after it. Drag a card to another column to change its page, then Publish the Project.'),
@@ -159,10 +159,9 @@ page('1.1 / Project details', f'''
   <div class="label">Project details</div>
   {table(('Title', 'The Project’s name on its page and on the board.'),
          ('Slug', 'The web address, for example <i>/work/down-the-line</i>. Click Generate. Once set it is hidden, so shared links keep working.'),
-         ('Client', 'The brand, shown on the homepage train board. Use a placeholder such as “Client 07” until it is confirmed; never a person’s name.'),
-         ('Year', 'Optional.'),
+         ('Client', 'The brand, shown on the homepage train board. Leave blank if there is none or it is not confirmed; never a person’s name.'),
          ('Type of work', 'Tick at least one: Film, Photography, Campaign, Animation or BTS.'),
-         ('Project page', 'Not launched yet, Live, or Hidden (page 1.4). The same as dragging its card on the board.'),
+         ('Project page', 'In progress, Live, or Hidden (page 1.4). The same as dragging its card on the board.'),
          ('Owner', 'Who looks after the Project: Oliver, Michael or Collective. Shown on the board only.'),
          ('Role', 'What New Work did, for example “Director, Editor”.'),
          ('Short description', 'One short paragraph under the title on the Project page, up to about 90 words.'))}
@@ -172,7 +171,7 @@ page('1.2 / Photos &amp; films', f'''
   <p class="lead">Add and arrange a Project’s photos and films on its <b>Photos &amp; films</b> tab. One you cannot place yet can wait in <b>Asset library → Not in a Project</b>.</p>
   {row(shot('photos', PROJ, 790, 280, 510, 265, [(1, 129, 362), (2, 688, 334), (3, 129, 700), (4, 129, 440)]),
       step(1, 'Drop photos onto the box,', 'or click <b>Add photos</b>. Each becomes part of this Project.'),
-      step(2, 'Add film', 'opens a new film beside the Project. Paste its Vimeo or YouTube link, then click <b>Use the film’s own still</b> for its poster.'),
+      step(2, 'Add film', 'opens a new film beside the Project. Paste its Vimeo or YouTube link, then click <b>Use the film’s own still</b> for its poster. Choose its <b>Shape</b> if it is not 16:9.'),
       step(3, 'Describe every picture', 'in the box under it: what someone would see. A tile outlined in yellow still needs one.'),
       step(4, 'Drag tiles to reorder.', 'The first, marked <b>Opening image</b>, opens the Project page.'))}
   {row('<div style="display:grid;gap:8pt">' + shot('asset', 160, 790, 150, 580, 190) + shot('asset-describe', 160, 790, 220, 590, 190) + '</div>',
@@ -181,27 +180,27 @@ page('1.2 / Photos &amp; films', f'''
             ('Decorative', 'Only when the picture adds nothing the nearby text does not already say.'),
             ('Title', 'For finding it in the Studio. Not shown on the website.'),
             ('Project', 'Optional. Its gallery tile opens this Project; with none yet, the tile opens a pop-up.'),
-            ('Client label', 'Optional. The client the homepage shows for this tile; leave empty for none.'),
+            ('Client label', 'Optional. The client the homepage shows for this tile; leave empty to use its Project’s.'),
             ('Hidden page', 'A page of its own to share by link, even if it is in no gallery. The link shows once it is on.'),
             ('Caption &amp; credit', 'An optional caption under its pop-up, and a credit.')),
       tip('When you publish the Project, its finished photos and films publish with it: the button reads <b>Publish with 3 photos and films</b>.'))}
 ''')
 
 page('1.3 / Cover and Project page', f'''
-  {row(shot('cover', PROJ, 790, 190, 500, 215),
-      step('', 'Cover.', 'The cover picture stands for the Project at the foot of other Project pages and in the footer. Use the crop button to set its focus, and write a <b>Cover description</b>.'),
+  {row(shot('cover', PROJ, 790, 295, 505, 215),
+      step('', 'Cover.', 'Click one of the Project’s photos in the strip to make it the cover; its description comes with it. The cover stands for the Project at the foot of other Project pages and in the footer. Use the crop button to set its focus.'),
       '<p class="small">The homepage tiles show the photos you choose in the Front gallery (section 02), not the cover.</p>')}
-  {row(shot('page', PROJ, 790, 170, 600, 215, [(1, 129, 300), (2, 129, 630)]),
+  {row(shot('page', PROJ, 790, 190, 610, 215, [(1, 145, 357), (2, 145, 600)]),
       step(1, 'Page layout.', '<b>Video</b> opens on the film; <b>Photo</b> opens on a lead photograph. The opening picture is the first of Photos &amp; films.'),
       step(2, 'Project page sections.', 'The strip shows the page in order, with its pictures. A page shows the opening picture plus up to six more; pictures past that are faded.'))}
-  {row(shot('sections', PROJ, 790, 250, 300, 215, [(3, 335, 258)]),
+  {row(shot('sections', PROJ, 790, 220, 570, 215, [(3, 392, 500)]),
       step(3, 'Add item…', 'adds a section. Drag a section by its dotted handle to move it; its ··· menu removes it.'),
-      table(('Hero image / video', 'A large lead picture or film.'),
-            ('Full-bleed / Contained', 'One picture, edge to edge or inset.'),
-            ('Image pair / grid', 'Two or more pictures together.'),
-            ('Video / Short muted loop', 'A film in the page, or a silent loop.'),
-            ('Text note / Caption', 'A short paragraph, or a caption.')),
-      '<p class="small">A picture section chooses from this Project’s own photos and films, so add them on the Photos &amp; films tab first.</p>')}
+      table(('Photo', 'One photo, narrow, medium or wide.'),
+            ('Photos', 'Two to eight photos side by side. Use 2 columns for a pair.'),
+            ('Film', 'One of the Project’s films, played in the page.'),
+            ('Loop', 'A short silent loop the Project has uploaded.'),
+            ('Text', 'A short paragraph.')),
+      '<p class="small">Every section chooses from this Project’s own photos and films, so add them on the Photos &amp; films tab first.</p>')}
 ''')
 
 page('1.4 / Publish, launch and edit', f'''
@@ -272,21 +271,11 @@ page('05 / Contact, footer and brand', f'''
       step('', 'SEO defaults', 'is the search title, description and share image used by any page without its own.'))}
 ''')
 
-page('06 / Publish and check', f'''
+page('06 / Publishing', f'''
   {step('', '6.1 Publish what you changed.', 'Each Project, page or picture has its own Publish button at the bottom right. Publishing a Project also publishes its finished photos and films.')}
   {shot('workpage-top', DOC, 790, 818, 42, 360)}
   {step('', '6.2 Watch for “Website updating…”.', 'The badge beside Publish shows until your change is live, usually within 15 minutes. The Overview shows when the website last updated.')}
-  {step('', '6.3 Check the website.', 'Open <i>ben-keller.github.io/newwork/</i> (or <b>Open website</b> on the Overview), refresh, and try anything you changed.')}
-  {step('', '6.4 Search and sharing.', 'The Work page, Contact page and each Project have a <b>Search &amp; sharing</b> tab for the title and description in search results and the picture shown when the page is shared. Leave them empty to use the page’s own title and description.')}
-  <div class="callout">
-    <h2>If something looks wrong</h2>
-    <ul>
-      <li>Check the Overview’s <b>To do</b> list for anything still to publish.</li>
-      <li>A warning sign at the top right of a page lists anything to fix.</li>
-      <li>Wait 15 minutes, then refresh the website.</li>
-      <li>Still not right after an hour? Contact Ben.</li>
-    </ul>
-  </div>
+  {step('', '6.3 Search and sharing.', 'The Work page, Contact page and each Project have a <b>Search &amp; sharing</b> tab for the title and description in search results and the picture shown when the page is shared. Leave them empty to use the page’s own title and description.')}
 ''')
 
 TOTAL = len(PAGES) + 1
@@ -303,11 +292,11 @@ def contents():
         ('03 Splash, ticker and reel', 'The opening loop, the ticker and the reel.', 9, False),
         ('04 Behind the scenes', 'The pinboard of photographs and sketches.', 10, False),
         ('05 Contact, footer and brand', 'Contact details, footer, logos and menu.', 11, False),
-        ('06 Publish and check', 'Seeing your changes on the website.', 12, False),
+        ('06 Publishing', 'Publishing changes, search and sharing.', 12, False),
     ]
     toc = ''.join(f'<a data-page="{n}" class="{"hot" if hot else ""}"><b><span>{t}</span><span>{n}</span></b><span>{d}</span></a>'
                   for t, d, n, hot in entries)
-    strip = ''.join((shot('board', 412, 790, 340, 342, 166), shot('gallery', 80, 760, 262, 614, 166), shot('photos', 140, 772, 290, 571, 166)))
+    strip = ''.join((shot('board', 96, 690, 290, 320, 166), shot('gallery', 80, 760, 262, 614, 166), shot('photos', 140, 772, 290, 571, 166)))
     body = f'''
       <h1 style="position:static;font-size:30pt;margin-bottom:4pt">Editing guide</h1>
       <p class="lead">How to update the New Work website in the Studio. Start with <b>00 Start here</b>; each section stands on its own.</p>

@@ -1,9 +1,6 @@
 import {pageIsOn} from './projectPage'
 import {
   PUBLIC_MEDIA_BLOCK_TYPES,
-  VIMEO_ID_PATTERN,
-  YOUTUBE_ID_PATTERN,
-  idsAgreeWithWatchUrl,
   isApprovedHostedMediaUrl,
   isApprovedWatchUrl,
   isNonEmptyString,
@@ -94,7 +91,7 @@ export function workPublicationError(value: unknown): true | string {
   const blocks = !feature && Array.isArray(value.contentBlocks) ? value.contentBlocks : []
 
   if (!cover || !hasAssetReference(cover.poster)) {
-    problems.push('add a Sanity cover poster')
+    problems.push('add a cover picture')
   }
 
   if (cover && !isNonEmptyString(cover.alt) && cover.decorative !== true) {
@@ -106,76 +103,22 @@ export function workPublicationError(value: unknown): true | string {
   }
 
   blocks.forEach((block, index) => {
-    if (!isRecord(block)) return
-    const label = `${String(block._type ?? 'media')} block ${index + 1}`
-
-    if (['heroImage', 'fullBleedImage', 'containedImage'].includes(String(block._type))) {
-      if (!hasAssetReference(block.image) && !hasDocumentReference(block.mediaItem)) problems.push(`${label} needs an image`)
-      if (!hasDocumentReference(block.mediaItem) && !isNonEmptyString(block.alt) && block.decorative !== true) {
-        problems.push(`${label} needs a description, or mark it decorative`)
-      }
-    }
-
-    if (block._type === 'imagePair') {
-      ;['left', 'right'].forEach((side) => {
-        const item = isRecord(block[side]) ? block[side] : undefined
-        if (!item || (!hasAssetReference(item.image) && !hasDocumentReference(item.mediaItem))) problems.push(`${label} needs its ${side} image`)
-        if (item && !hasDocumentReference(item.mediaItem) && !isNonEmptyString(item.alt) && item.decorative !== true) {
-          problems.push(`${label} ${side} picture needs a description, or mark it decorative`)
-        }
-      })
-    }
-
+    if (!isRecord(block) || block._type === 'textNote') return
+    const label = `section ${index + 1}`
     if (block._type === 'imageGrid') {
       const images = Array.isArray(block.images) ? block.images : []
-      images.forEach((item, imageIndex) => {
-        if (!isRecord(item) || (!hasAssetReference(item.image) && !hasDocumentReference(item.mediaItem))) {
-          problems.push(`${label} image ${imageIndex + 1} is missing`)
-          return
-        }
-        if (!hasDocumentReference(item.mediaItem) && !isNonEmptyString(item.alt) && item.decorative !== true) {
-          problems.push(`${label} picture ${imageIndex + 1} needs a description, or mark it decorative`)
-        }
+      images.forEach((item, at) => {
+        if (!isRecord(item) || !hasDocumentReference(item.mediaItem)) problems.push(`choose photo ${at + 1} in ${label}`)
       })
+      return
     }
-
-    if (['heroVideo', 'video', 'shortLoop'].includes(String(block._type))) {
-      if (!hasAssetReference(block.poster) && !hasDocumentReference(block.mediaItem)) problems.push(`${label} needs a poster`)
-      const hasHostedSource = isPlayableVideoAssetReference(block.source)
-      const hasRemoteSource =
-        isApprovedWatchUrl(block.externalUrl) ||
-        isApprovedHostedMediaUrl(block.remoteSource) ||
-        isNonEmptyString(block.vimeoId) ||
-        isNonEmptyString(block.youtubeId)
-      if (!hasDocumentReference(block.mediaItem) && !hasHostedSource && !hasRemoteSource) problems.push(`${label} needs a hosted or approved remote source`)
-      if (isNonEmptyString(block.remoteSource) && !isApprovedHostedMediaUrl(block.remoteSource)) {
-        problems.push(`${label} has an unapproved hosted source URL`)
-      }
-      if (isNonEmptyString(block.externalUrl) && !isApprovedWatchUrl(block.externalUrl)) {
-        problems.push(`${label} has an unapproved watch URL`)
-      }
-      if (isNonEmptyString(block.vimeoId) && !VIMEO_ID_PATTERN.test(block.vimeoId)) {
-        problems.push(`${label} has an invalid Vimeo ID`)
-      }
-      if (isNonEmptyString(block.youtubeId) && !YOUTUBE_ID_PATTERN.test(block.youtubeId)) {
-        problems.push(`${label} has an invalid YouTube ID`)
-      }
-      if (!idsAgreeWithWatchUrl(block.externalUrl, block.vimeoId, block.youtubeId)) {
-        problems.push(`${label} watch URL and provider ID do not match`)
-      }
-      if (block.captionsFile !== undefined && !isWebVttAssetReference(block.captionsFile)) {
-        problems.push(`${label} captions must be a WebVTT file`)
-      }
-    }
-
-    if (block._type === 'shortLoop' && !isNonEmptyString(block.alt) && block.decorative !== true) {
-      problems.push(`${label} needs an accessible description or an explicit decorative setting`)
-    }
+    const what = block._type === 'containedImage' ? 'photo' : block._type === 'shortLoop' ? 'loop' : 'film'
+    if (!hasDocumentReference(block.mediaItem)) problems.push(`choose the ${what} in ${label}`)
   })
 
   return problems.length === 0
     ? true
-    : `This Work cannot be public yet: ${problems.join('; ')}.`
+    : `This Project cannot be published yet: ${problems.join('; ')}.`
 }
 
 

@@ -76,7 +76,7 @@ const Guide = styled.div`
 const actions = [
   {href: '/content/workPage', title: 'Work page', description: 'The homepage: gallery, opening splash, ticker, behind the scenes and reel.'},
   {href: '/content/work', title: 'Projects', description: 'Every Project as a picture board. Open one to add photos and films, build its page, or launch it.'},
-  {href: '/content/assets', title: 'Asset library', description: 'Every photo, film and brand file in one place.'},
+  {href: '/content/assets', title: 'Asset library', description: 'Every photo and film in one place, in a Project or not.'},
   {href: '/content/contactPage', title: 'Contact page', description: 'The public email and the enquiry form.'},
   {href: '/content/footerSettings', title: 'Footer', description: 'The contact line, footer ticker, client logos and copyright.'},
   {href: '/content/siteSettings', title: 'Brand & navigation', description: 'Logos, header wording, menu and search text.'},

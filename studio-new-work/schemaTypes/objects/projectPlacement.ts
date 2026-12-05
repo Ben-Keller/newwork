@@ -19,7 +19,7 @@ export const workPlacement = defineType({
       description: 'Any finished photo or film. In a Project, its tile leads there; in none yet, it opens a pop-up.',
       options: {
         disableNew: true,
-        filter: 'kind in ["image", "video"] && brandFile != true',
+        filter: 'kind in ["image", "video"]',
       },
       validation: (Rule) => [Rule.required(), Rule.custom(async (value, context) => {
         if (!value || typeof value !== 'object' || !('_ref' in value)) return true

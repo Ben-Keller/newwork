@@ -17,7 +17,7 @@ export const coverMedia = defineType({
       name: 'poster',
       title: 'Cover picture',
       type: 'editorialImage',
-      description: 'Use the crop button to set its focus.',
+      description: 'Picked above, or upload one here. Use the crop button to set its focus.',
     }),
     defineField({
       name: 'alt',

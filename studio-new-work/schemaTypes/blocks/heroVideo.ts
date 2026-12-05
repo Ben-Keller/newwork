@@ -1,24 +1,16 @@
 import {PlayIcon} from '@sanity/icons/Play'
 import {defineType} from 'sanity'
-import {captionCreditFields, videoSourceFields} from './blockFields'
-import {hiddenAllFieldsGroup} from '../clientGroups'
+import {captionCreditFields, libraryMediaField} from './blockFields'
 
+/** A film from the Project's Photos & films, played on the page. */
 export const heroVideo = defineType({
   name: 'heroVideo',
-  title: 'Hero video',
+  title: 'Film',
   type: 'object',
   icon: PlayIcon,
-  groups: [
-    {name: 'content', title: 'Content', default: true},
-    hiddenAllFieldsGroup,
-  ],
-  fields: [...videoSourceFields, ...captionCreditFields],
+  fields: [libraryMediaField('film'), ...captionCreditFields],
   preview: {
-    select: {media: 'poster', title: 'caption', vimeoId: 'vimeoId', youtubeId: 'youtubeId'},
-    prepare: ({media, title, vimeoId, youtubeId}) => ({
-      title: title || 'Hero video',
-      subtitle: vimeoId ? `Vimeo ${vimeoId}` : youtubeId ? `YouTube ${youtubeId}` : 'Hosted video',
-      media,
-    }),
+    select: {media: 'mediaItem.poster', title: 'caption', film: 'mediaItem.title'},
+    prepare: ({media, title, film}) => ({title: title || film || 'Film', subtitle: 'Film', media}),
   },
 })

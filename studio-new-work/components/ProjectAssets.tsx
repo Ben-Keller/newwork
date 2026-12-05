@@ -91,7 +91,7 @@ function AssetTile({asset, index, onOpen, dragProps}: {
   const editState = useEditState(asset.id, 'mediaItem', 'low')
   const {patch} = useDocumentOperation(asset.id, 'mediaItem')
   const doc = (editState.draft ?? editState.published ?? asset) as Partial<AssetRow>
-  const needsDescription = asset.kind !== 'file' && doc.decorative !== true && !(typeof doc.alt === 'string' && doc.alt.trim())
+  const needsDescription = doc.decorative !== true && !(typeof doc.alt === 'string' && doc.alt.trim())
   return (
     <Card radius={2} border overflow="hidden" {...dragProps} style={{cursor: 'grab'}}>
       <Box style={{position: 'relative', aspectRatio: '4 / 5', background: 'var(--card-code-bg-color, rgba(128,128,128,.12))'}}>
@@ -123,15 +123,13 @@ function AssetTile({asset, index, onOpen, dragProps}: {
       </Box>
       <Stack gap={2} padding={2}>
         <Text size={1} weight="medium" textOverflow="ellipsis">{asset.title || 'Untitled'}</Text>
-        {asset.kind === 'file' ? null : (
-          <Box style={{outline: needsDescription ? '1px solid var(--card-badge-caution-dot-color, #e5a00d)' : undefined, borderRadius: 3}}>
-            <LinkedText
-              value={typeof doc.alt === 'string' ? doc.alt : ''}
-              placeholder={doc.decorative ? 'Decorative' : 'Describe what someone would see'}
-              onCommit={(next) => patch.execute([next ? {set: {alt: next}} : {unset: ['alt']}])}
-            />
-          </Box>
-        )}
+        <Box style={{outline: needsDescription ? '1px solid var(--card-badge-caution-dot-color, #e5a00d)' : undefined, borderRadius: 3}}>
+          <LinkedText
+            value={typeof doc.alt === 'string' ? doc.alt : ''}
+            placeholder={doc.decorative ? 'Decorative' : 'Describe what someone would see'}
+            onCommit={(next) => patch.execute([next ? {set: {alt: next}} : {unset: ['alt']}])}
+          />
+        </Box>
       </Stack>
     </Card>
   )

@@ -84,7 +84,7 @@ function ProjectChecklist(props: ObjectInputProps) {
     <Flex gap={2} align="center">
       <Text size={1} muted><InfoOutlineIcon /></Text>
       <Box flex={1}>
-        <Text size={1} muted>Page not launched. Build it in the Project page tab, then set Project page to Live and Publish.</Text>
+        <Text size={1} muted>In progress: no page yet. Build it in the Project page tab, then set Project page to Live and Publish.</Text>
       </Box>
       <Button mode="bleed" padding={2} fontSize={1} text="Open Project page" onClick={() => props.onFieldGroupSelect('page')} />
     </Flex>

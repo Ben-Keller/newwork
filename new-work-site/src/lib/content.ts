@@ -268,6 +268,7 @@ function normalizeVideo(raw: UnknownRecord, projectTitle: string): VideoView {
     poster: raw.poster || libraryAsset.poster,
     source: raw.source || libraryAsset.source,
     externalUrl: raw.externalUrl || libraryAsset.videoUrl || raw.videoUrl,
+    aspectRatio: raw.aspectRatio || libraryAsset.aspectRatio,
     alt: raw.alt || libraryAsset.alt,
     caption: raw.caption || libraryAsset.caption,
     credit: raw.credit || libraryAsset.credit,

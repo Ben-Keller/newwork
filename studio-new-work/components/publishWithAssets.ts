@@ -8,9 +8,8 @@ const DRAFT_ASSETS_QUERY = `*[_type == "mediaItem" && project._ref == $projectId
   "ready": defined(title) && defined(slug.current) && select(
     kind == "image" => defined(image.asset),
     kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),
-    kind == "file" => defined(file.asset),
     false
-  ) && (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0)
+  ) && (decorative == true || length(coalesce(alt, "")) > 0)
 }`
 
 type DraftAsset = {_id: string; ready: boolean}

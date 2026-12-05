@@ -6,15 +6,14 @@
 
 import {defineQuery} from 'groq';
 
-/** A published photo, film or file that is complete enough to show. */
+/** A published photo or film that is complete enough to show. */
 export const PUBLIC_MEDIA_FILTER = `
   !(_id in path("drafts.**")) &&
   defined(slug.current) && length(slug.current) > 0 &&
-  (kind == "file" || decorative == true || length(coalesce(alt, "")) > 0) &&
+  (decorative == true || length(coalesce(alt, "")) > 0) &&
   select(
     kind == "image" => defined(image.asset),
     kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),
-    kind == "file" => defined(file.asset),
     false
   )
 `;
@@ -37,12 +36,7 @@ export const PUBLIC_PROJECT_FILTER = `
   count(contentBlocks[_type in ["heroImage", "fullBleedImage", "containedImage"] && !defined(mediaItem->image.asset)]) == 0 &&
   count(contentBlocks[_type == "imagePair" && (!defined(left.mediaItem->image.asset) || !defined(right.mediaItem->image.asset))]) == 0 &&
   count(contentBlocks[_type == "imageGrid" && count(images[!defined(mediaItem->image.asset)]) > 0]) == 0 &&
-  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(poster.asset) && !defined(mediaItem->poster.asset)]) == 0 &&
-  count(contentBlocks[_type == "shortLoop" && !defined(poster.asset)]) == 0 &&
-  count(contentBlocks[_type in ["heroVideo", "video"] && !defined(mediaItem) &&
-    !defined(source.asset) && !defined(remoteSource) && !defined(vimeoId) && !defined(youtubeId) && !defined(externalUrl)
-  ]) == 0 &&
-  count(contentBlocks[_type == "shortLoop" && length(coalesce(alt, "")) == 0 && decorative != true]) == 0
+  count(contentBlocks[_type in ["heroVideo", "video", "shortLoop"] && !defined(mediaItem->poster.asset)]) == 0
 `
 
 const IMAGE_PROJECTION = `{
@@ -58,6 +52,9 @@ const FILE_PROJECTION = `{
 }`
 
 const LIBRARY_PHOTO_PROJECTION = `mediaItem->{_id, kind, image${IMAGE_PROJECTION}, alt, decorative, caption, credit}`
+
+/** A section's film or loop, from the Project's Photos & films. */
+const LIBRARY_FILM_PROJECTION = `mediaItem->{_id, kind, poster${IMAGE_PROJECTION}, "source": videoFile${FILE_PROJECTION}, videoUrl, aspectRatio, alt, decorative, caption, credit}`
 
 const IMAGE_ITEM_PROJECTION = `{
   _key,
@@ -91,13 +88,13 @@ const PUBLIC_BLOCK_PROJECTION = `{
   _key,
   _type,
   _type == "heroImage" => {${LIBRARY_PHOTO_PROJECTION}, displayWidth, caption, credit},
-  _type == "heroVideo" => {mediaItem->{_id, kind, poster${IMAGE_PROJECTION}, "source": videoFile${FILE_PROJECTION}, videoUrl, alt, decorative, caption, credit}, source${FILE_PROJECTION}, remoteSource, vimeoId, youtubeId, externalUrl, poster${IMAGE_PROJECTION}, aspectRatio, durationSeconds, captionsFile${FILE_PROJECTION}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, caption, credit},
+  _type == "heroVideo" => {${LIBRARY_FILM_PROJECTION}, caption, credit},
   _type == "fullBleedImage" => {${LIBRARY_PHOTO_PROJECTION}, caption, credit},
   _type == "containedImage" => {${LIBRARY_PHOTO_PROJECTION}, width, alignment, caption, credit},
   _type == "imagePair" => {left${IMAGE_ITEM_PROJECTION}, right${IMAGE_ITEM_PROJECTION}, ratioHandling, sharedCaption, caption, credit},
   _type == "imageGrid" => {images[]${IMAGE_ITEM_PROJECTION}, desktopColumns, mobileLayout, caption, credit},
-  _type == "video" => {mediaItem->{_id, kind, poster${IMAGE_PROJECTION}, "source": videoFile${FILE_PROJECTION}, videoUrl, alt, decorative, caption, credit}, source${FILE_PROJECTION}, remoteSource, vimeoId, youtubeId, externalUrl, poster${IMAGE_PROJECTION}, aspectRatio, durationSeconds, captionsFile${FILE_PROJECTION}, captionsLanguage, captionsLabel, transcript, accessibleDescription, hasDialogue, autoplay, caption, credit},
-  _type == "shortLoop" => {source${FILE_PROJECTION}, remoteSource, poster${IMAGE_PROJECTION}, alt, decorative, autoplayPolicy, startMuted, loop, caption, credit},
+  _type == "video" => {${LIBRARY_FILM_PROJECTION}, caption, credit},
+  _type == "shortLoop" => {${LIBRARY_FILM_PROJECTION}, autoplayPolicy, caption, credit},
   _type == "textNote" => {body, maxWidth, alignment, caption, credit},
   _type == "caption" => {text, credit, association}
 }`
@@ -147,7 +144,6 @@ const REEL_PROJECTION = `{
 const HIDDEN_ASSETS_PROJECTION = `"hiddenAssets": *[
   _type == "mediaItem" &&
   hiddenPage == true &&
-  brandFile != true &&
   kind in ["image", "video"] &&
   ${PUBLIC_MEDIA_FILTER}
 ]{
@@ -171,9 +167,9 @@ const WORK_PAGE_PROJECTION = `{
   tickerCities,
   btsHeading,
   btsSubtitle,
-  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
+  behindTheScenes[]{_key, btsCaption, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
   manifesto,
-  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
+  gallery[]{_key, "workId": asset->project->_id, "assetId": asset->_id, cardSize, treatment, "looseAsset": *[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}][0]${WORK_ASSET_PROJECTION}},
   reel${REEL_PROJECTION},
   seo${SEO_PROJECTION}
 }`
@@ -248,7 +244,7 @@ export const SANITY_RELEASE_AUDIT_QUERY = defineQuery(/* groq */ `{
       "workId": asset->project->_id,
       "workSlug": asset->project->slug.current,
       "workType": asset->project->_type,
-      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && brandFile != true && ${PUBLIC_MEDIA_FILTER}]) > 0
+      "looseAssetPublic": count(*[_type == "mediaItem" && _id == ^.asset._ref && !defined(project) && ${PUBLIC_MEDIA_FILTER}]) > 0
     }
   },
   "workDocuments": *[_type == "work" && !(_id in path("drafts.**"))]{
@@ -265,10 +261,9 @@ export const SANITY_RELEASE_AUDIT_QUERY = defineQuery(/* groq */ `{
       "hasMedia": select(
         kind == "image" => defined(image.asset),
         kind == "video" => defined(poster.asset) && (defined(videoFile.asset) || defined(videoUrl)),
-        kind == "file" => defined(file.asset),
         false
       ),
-      "hasAccessibilityText": kind == "file" || decorative == true || length(coalesce(alt, "")) > 0
+      "hasAccessibilityText": decorative == true || length(coalesce(alt, "")) > 0
     }
   },
   "publicWorkIds": *[_type == "work" && ${PUBLIC_PROJECT_FILTER}]._id

@@ -12,24 +12,20 @@ type Block = Item & {
   _key: string
   _type: string
   poster?: Picture
-  left?: Item
-  right?: Item
   images?: Item[]
 }
 
-const VIDEO_TYPES = new Set(['heroVideo', 'video', 'shortLoop'])
-const TEXT_TYPES = new Set(['textNote', 'caption'])
+const VIDEO_TYPES = new Set(['heroVideo', 'shortLoop'])
+const TEXT_TYPES = new Set(['textNote'])
 /** The website shows the opening image or film plus this many more (new-work-site project-layout). */
 const MEDIA_LIMIT = 6
 
 const LABELS: Record<string, string> = {
-  heroImage: 'Hero image', heroVideo: 'Hero video', fullBleedImage: 'Full-bleed', containedImage: 'Contained',
-  imagePair: 'Pair', imageGrid: 'Grid', video: 'Video', shortLoop: 'Loop', textNote: 'Text', caption: 'Caption',
+  containedImage: 'Photo', imageGrid: 'Photos', heroVideo: 'Film', shortLoop: 'Loop', textNote: 'Text',
 }
 
 /** The pictures a section holds: an image or poster, or an Asset chosen from the library. */
 function picturesOf(block: Block): Array<Item & {_key: string}> {
-  if (block._type === 'imagePair') return [{...block.left, _key: 'left'}, {...block.right, _key: 'right'}]
   if (block._type === 'imageGrid') return (block.images ?? []).map((item, at) => ({...item, _key: item._key ?? `image-${at}`}))
   if (VIDEO_TYPES.has(block._type)) return [{_key: 'poster', image: block.poster, mediaItem: block.mediaItem}]
   if (TEXT_TYPES.has(block._type)) return []
@@ -105,7 +101,7 @@ export function PageOutlineInput(props: ArrayOfObjectsInputProps) {
 
   const shown = shownCounts(blocks)
   const thumb = (url?: string) => url ? <img src={`${url}?h=144&auto=format`} alt="" /> : null
-  const frameWidth = (type: string) => type === 'fullBleedImage' || type === 'heroImage' || VIDEO_TYPES.has(type) ? 128 : type === 'containedImage' ? 84 : 54
+  const frameWidth = (type: string) => VIDEO_TYPES.has(type) ? 128 : type === 'containedImage' ? 84 : 54
 
   return (
     <Stack gap={3}>
