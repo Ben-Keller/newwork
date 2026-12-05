@@ -9,6 +9,9 @@ import {
   wordCount,
 } from '../validation'
 import {rightsApprovalFieldsFor} from '../objects/rightsFields'
+import {PageOutlineInput} from '../../components/PageOutlineInput'
+import {appearsOn} from '../../components/WhereItAppears'
+import {ProjectAssetsInput} from '../../components/ProjectAssets'
 import {hiddenAllFieldsGroup, hideResolvedReviewField} from '../clientGroups'
 import {SANITY_API_VERSION} from '../../sanity.constants'
 import {PROJECT_TEMPLATES, ProjectTemplateInput} from '../../components/ProjectTemplateInput'
@@ -89,6 +92,7 @@ export const work = defineType({
   icon: ProjectsIcon,
   groups: [
     {name: 'overview', title: 'Project details', default: true},
+    {name: 'media', title: 'Photos & films'},
     {name: 'card', title: 'Work-page card'},
     {name: 'page', title: 'Project page'},
     {name: 'credits', title: 'Credits'},
@@ -113,6 +117,15 @@ export const work = defineType({
     },
   ],
   fields: [
+    defineField({
+      name: 'photosAndFilms',
+      title: 'Photos & films',
+      type: 'string',
+      group: 'media',
+      description: 'Every photo and film of this Project. They are Assets in the library, linked to this Project.',
+      // A view of the linked Assets; it stores nothing on the Project.
+      components: {input: ProjectAssetsInput},
+    }),
     defineField({name: 'title', title: 'Title', type: 'string', group: 'overview', validation: (Rule) => Rule.required().max(140)}),
     defineField({
       name: 'legacyId',
@@ -145,10 +158,11 @@ export const work = defineType({
     }),
     defineField({
       name: 'client',
+      components: {field: appearsOn('board', 'Shown on the homepage train board when someone points at this Project’s cards.')},
       title: 'Client / commissioner',
       type: 'string',
       group: 'overview',
-      description: 'This is the only label shown on the homepage train board when this project is hovered or focused. Use a numbered Client placeholder until the name is confirmed; never enter a photographer or director here.',
+      description: 'Use a numbered placeholder such as “Client 07” until the name is confirmed; never a person’s name.',
       validation: (Rule) => Rule.max(120),
     }),
     defineField({
@@ -172,7 +186,7 @@ export const work = defineType({
       title: 'Project page',
       type: 'string',
       group: 'overview',
-      description: 'Until the page is launched, gallery cards open their photo or film in a pop-up and no page is built, so you can work on the Project page tab and publish other changes meanwhile. To launch, choose Live and Publish.',
+      description: 'Build the page while it is not launched; cards open a pop-up meanwhile. To launch, choose Live and Publish.',
       options: {list: PROJECT_PAGE_OPTIONS.map(({title, value}) => ({title, value})), layout: 'radio'},
       initialValue: 'notYet',
     }),
@@ -190,10 +204,13 @@ export const work = defineType({
       title: 'Contributors',
       type: 'array',
       group: 'credits',
+      // Credits holds every name and role; kept for stored values.
+      hidden: ({value}) => !Array.isArray(value) || value.length === 0,
       of: [defineArrayMember({type: 'contributor'})],
     }),
     defineField({
       name: 'shortDescription',
+      components: {field: appearsOn('pageIntro', 'Shown under the title, below the opening picture of the Project page.')},
       title: 'Short description',
       type: 'text',
       rows: 5,
@@ -213,6 +230,7 @@ export const work = defineType({
     }),
     defineField({
       name: 'cover',
+      components: {field: appearsOn('nextLink', 'This cover is the card for this Project at the foot of other Project pages, and in the footer.')},
       title: 'Cover',
       type: 'coverMedia',
       group: 'card',
@@ -242,6 +260,7 @@ export const work = defineType({
       type: 'array',
       group: 'page',
       description: 'Add sections, then drag them into the order they should appear on the Project page.',
+      components: {input: PageOutlineInput},
       of: [
         defineArrayMember({type: 'heroImage'}),
         defineArrayMember({type: 'heroVideo'}),

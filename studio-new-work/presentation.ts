@@ -7,25 +7,18 @@ export const presentationResolve: PresentationPluginOptions['resolve'] = {
       message: 'Open the Work page preview',
       tone: 'positive',
     }),
-    aboutPage: defineLocations({
-      locations: [{title: 'About page', href: '/about'}],
-      message: 'Open the About page preview',
-      tone: 'positive',
-    }),
     contactPage: defineLocations({
       locations: [{title: 'Contact page', href: '/contact'}],
     }),
     footerSettings: defineLocations({
       locations: [
         {title: 'Work page footer', href: '/'},
-        {title: 'About page footer', href: '/about'},
         {title: 'Contact page footer', href: '/contact'},
       ],
     }),
     siteSettings: defineLocations({
       locations: [
         {title: 'Work page', href: '/'},
-        {title: 'About page', href: '/about'},
         {title: 'Contact page', href: '/contact'},
       ],
     }),

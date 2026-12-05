@@ -658,6 +658,7 @@ export type Work = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
+  photosAndFilms?: string;
   title: string;
   legacyId?: string;
   slug: Slug;

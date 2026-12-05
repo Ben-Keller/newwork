@@ -1,8 +1,10 @@
+import {withProjectAssets} from './components/publishWithAssets'
 import {defineConfig} from 'sanity'
 import {presentationTool} from 'sanity/presentation'
 import {structureTool} from 'sanity/structure'
 import {NewWorkIcon} from './components/NewWorkIcon'
-import {hiddenPageBadge, workflowBadge} from './components/documentBadges'
+import {RedirectOldPaths} from './components/RedirectOldPaths'
+import {hiddenPageBadge, websiteUpdateBadge, workflowBadge} from './components/documentBadges'
 import {guardWorkPageAssets} from './components/workPageGuard'
 import {StartAtOverview} from './components/StartAtOverview'
 import {schemaTypes} from './schemaTypes'
@@ -14,6 +16,7 @@ import {WEBSITE_URL} from './website'
 
 const SINGLETONS = ['siteSettings', 'workPage', 'aboutPage', 'contactPage', 'footerSettings']
 const CLIENT_HIDDEN_TYPES = ['note']
+const WEBSITE_TYPES = ['siteSettings', 'workPage', 'footerSettings', 'contactPage', 'mediaItem']
 const CONFIGURED_PREVIEW_ORIGIN = process.env.SANITY_STUDIO_PREVIEW_ORIGIN
 const PREVIEW_ORIGIN = CONFIGURED_PREVIEW_ORIGIN || (process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:4327' : undefined)
 
@@ -27,7 +30,8 @@ export default defineConfig({
   dataset: SANITY_DATASET,
 
   plugins: [
-    structureTool({structure, title: 'Website content', icon: NewWorkIcon}),
+    // Named "content", so Studio addresses read /content/… (old /structure/ links redirect).
+    structureTool({name: 'content', structure, title: 'Website content', icon: NewWorkIcon}),
     ...(PREVIEW_ORIGIN
       ? [
           presentationTool({
@@ -39,7 +43,7 @@ export default defineConfig({
       : []),
   ],
 
-  studio: {components: {activeToolLayout: StartAtOverview}},
+  studio: {components: {activeToolLayout: StartAtOverview, layout: RedirectOldPaths}},
 
   releases: {enabled: false},
   scheduledDrafts: {enabled: false},
@@ -142,13 +146,16 @@ export default defineConfig({
         return previous.filter((action) => !['delete', 'duplicate'].includes(action.action ?? ''))
       }
       if (context.schemaType === 'work') {
-        return previous.map((action) => ['delete', 'unpublish'].includes(action.action ?? '') ? guardWorkPageAssets(action) : action)
+        return previous.map((action) => action.action === 'publish'
+          ? withProjectAssets(action)
+          : ['delete', 'unpublish'].includes(action.action ?? '') ? guardWorkPageAssets(action) : action)
       }
       return previous
     },
     badges: (previous, context) => {
-      if (context.schemaType === 'work') return [workflowBadge, hiddenPageBadge, ...previous]
-      return previous
+      if (context.schemaType === 'work') return [workflowBadge, hiddenPageBadge, websiteUpdateBadge, ...previous]
+      // Only the types the website build tracks (hosting/content-fingerprint.mjs).
+      return WEBSITE_TYPES.includes(context.schemaType) ? [websiteUpdateBadge, ...previous] : previous
     },
   },
 })

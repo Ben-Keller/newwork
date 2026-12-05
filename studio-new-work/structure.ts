@@ -8,6 +8,7 @@ import {ProjectsIcon} from '@sanity/icons/Projects'
 import type {ComponentType} from 'react'
 import type {StructureBuilder, StructureResolver} from 'sanity/structure'
 import {ClientDashboard} from './components/ClientDashboard'
+import {ProjectsBoard} from './components/ProjectsBoard'
 
 const singleton = (
   S: StructureBuilder,
@@ -37,14 +38,12 @@ export const structure: StructureResolver = (S) =>
         .title('Projects')
         .icon(ProjectsIcon)
         .child(
-          // Sanity marks each Project as Draft or Published; publishing one
-          // puts it on the website.
-          S.documentList()
-            .id('work-list')
+          // A picture board of every Project, in columns by Project page;
+          // a card opens its Project beside the board.
+          S.component(ProjectsBoard)
+            .id('projects-board')
             .title('Projects')
-            .schemaType('work')
-            .filter('_type == "work"')
-            .defaultOrdering([{field: 'title', direction: 'asc'}]),
+            .child((id) => S.document().documentId(id).schemaType('work')),
         ),
       S.listItem()
         .id('assets')

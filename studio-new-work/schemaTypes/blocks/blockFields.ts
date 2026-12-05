@@ -1,3 +1,4 @@
+import {videoPosterInput} from '../../components/VideoPosterInput'
 import {defineField} from 'sanity'
 import {
   isApprovedHostedMediaUrl,
@@ -176,7 +177,7 @@ export const videoSourceFields = [
           : 'Use an approved HTTPS Vimeo or YouTube watch URL.',
       ),
   }),
-  defineField({name: 'poster', title: 'Poster', type: 'editorialImage', group: 'content', description: 'Required: the still shown before the film plays, including Vimeo and YouTube films.', hidden: ({parent}) => Boolean(parent?.mediaItem)}),
+  defineField({name: 'poster', title: 'Poster', type: 'editorialImage', group: 'content', components: {input: videoPosterInput('externalUrl')}, description: 'Required: the still shown before the film plays, including Vimeo and YouTube films.', hidden: ({parent}) => Boolean(parent?.mediaItem)}),
   defineField({
     name: 'aspectRatio',
     title: 'Aspect ratio',

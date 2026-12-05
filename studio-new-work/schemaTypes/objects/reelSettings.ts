@@ -1,3 +1,4 @@
+import {videoPosterInput} from '../../components/VideoPosterInput'
 import {parseApprovedWatchUrl} from '../../shared/content-policy'
 import {PlayIcon} from '@sanity/icons/Play'
 import {defineArrayMember, defineField, defineType} from 'sanity'
@@ -18,7 +19,7 @@ export const reelSettings = defineType({
     defineField({name: 'visible', hidden: true, title: 'Show reel section', type: 'boolean', initialValue: true, description: 'Turn off to hide the player entirely. Unset means shown. Your media selection is kept.'}),
     defineField({name: 'enabled', hidden: true, title: 'Show the reel preview on the Work page', type: 'boolean', initialValue: false}),
     defineField({name: 'vimeoUrl', title: 'Vimeo reel URL', type: 'url', description: 'Paste the public Vimeo share link, not the /manage/ address. Takes priority over uploaded preview files. Plays muted when in view; visitors can unmute. Vimeo supplies the poster automatically.', validation: Rule => Rule.custom(value => !value || parseApprovedWatchUrl(value)?.provider === 'vimeo' ? true : 'Use a public Vimeo video URL, such as https://vimeo.com/1043174924.')}),
-    defineField({name: 'poster', title: 'Poster', type: 'editorialImage', description: 'Shown while the Vimeo player loads. A frame from the reel works well.'}),
+    defineField({name: 'poster', title: 'Poster', type: 'editorialImage', components: {input: videoPosterInput('vimeoUrl')}, description: 'Shown while the Vimeo player loads. A frame from the reel works well.'}),
     defineField({
       name: 'desktopSource',
       hidden: true,

@@ -10,7 +10,7 @@ import {useRouter, useRouterState} from 'sanity/router'
 export function StartAtOverview(props: ActiveToolLayoutProps) {
   const {navigate} = useRouter()
   const state = useRouterState() as {panes?: unknown[]; intent?: unknown} | undefined
-  const isStructure = props.activeTool.name === 'structure'
+  const isStructure = props.activeTool.name === 'content'
   const empty = !state?.intent && !(state?.panes && state.panes.length > 0)
   useEffect(() => {
     if (isStructure && empty) navigate({panes: [[{id: 'start-here'}]]}, {replace: true})

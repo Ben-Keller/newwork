@@ -1,17 +1,19 @@
 import {LaunchIcon} from '@sanity/icons/Launch'
 import {PublishIcon} from '@sanity/icons/Publish'
-import {Badge, Box, Button, Card, Flex, Radio, Stack, Text, TextInput} from '@sanity/ui'
-import {useEffect, useState, type ChangeEvent} from 'react'
+import {Badge, Box, Button, Card, Flex, Radio, Stack, Text} from '@sanity/ui'
+import {useEffect, useState} from 'react'
 import {
   useClient,
   useDocumentOperation,
   useEditState,
-  useReferenceInputOptions,
   useValidationStatus,
   type ObjectInputProps,
 } from 'sanity'
 import {useRouter} from 'sanity/router'
+import {usePaneRouter} from 'sanity/structure'
 import {SANITY_API_VERSION} from '../sanity.constants'
+import {LinkedText} from './LinkedText'
+import {publishProjectAssets} from './publishWithAssets'
 import {PROJECT_PAGE_OPTIONS, pageIsOn, projectPage, type ProjectPage} from '../schemaTypes/projectPage'
 
 const PROJECT_QUERY = `*[_id == $assetId][0].project._ref`
@@ -34,28 +36,6 @@ function useProjectId(assetId: string | undefined): string | null | undefined {
   return projectId
 }
 
-/** A text field that writes to the Project as you type, and follows edits made elsewhere. */
-function LinkedText({label, value, onCommit}: {label: string; value: string; onCommit: (next: string) => void}) {
-  const [text, setText] = useState(value)
-  const [focused, setFocused] = useState(false)
-  useEffect(() => { if (!focused) setText(value) }, [focused, value])
-  return (
-    <Stack gap={2}>
-      <Text size={1} weight="medium">{label}</Text>
-      <TextInput
-        fontSize={1}
-        value={text}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          setText(event.currentTarget.value)
-          onCommit(event.currentTarget.value)
-        }}
-      />
-    </Stack>
-  )
-}
-
 const LAYOUTS = [{value: 'video', title: 'Video'}, {value: 'photo', title: 'Photo'}]
 
 /**
@@ -68,6 +48,7 @@ function ProjectSettings({projectId, onOpen}: {projectId: string; onOpen: () => 
   const {patch, publish} = useDocumentOperation(projectId, 'work')
   const doc = (editState.draft ?? editState.published) as Record<string, unknown> | null
   const validation = useValidationStatus(editState.draft?._id ?? projectId, 'work', true)
+  const client = useClient({apiVersion: SANITY_API_VERSION})
 
   if (!editState.ready) return <Card padding={3} radius={2} border><Text size={1} muted>Loading Project…</Text></Card>
   if (!doc) return null
@@ -149,7 +130,7 @@ function ProjectSettings({projectId, onOpen}: {projectId: string; onOpen: () => 
               icon={PublishIcon}
               text="Publish project"
               disabled={!canPublish}
-              onClick={() => publish.execute()}
+              onClick={() => void publishProjectAssets(client, projectId).then(() => publish.execute())}
             />
           </Flex>
         ) : null}
@@ -166,19 +147,16 @@ export function PlacementInput(props: ObjectInputProps) {
   const value = props.value as {asset?: {_ref?: string}} | undefined
   const assetId = value?.asset?._ref?.replace(/^drafts\./u, '')
   const projectId = useProjectId(assetId)
-  const {onEditReference} = useReferenceInputOptions()
+  const pane = usePaneRouter()
   const router = useRouter()
   const pinboard = props.path.some((segment) => segment === 'behindTheScenes')
 
   if (!projectId) return props.renderDefault(props)
 
-  const openProject = () => {
-    if (onEditReference) {
-      onEditReference({parentRefPath: [...props.path, 'asset'], id: projectId, type: 'work', template: {id: 'work'}})
-    } else {
-      router.navigateIntent('edit', {id: projectId, type: 'work'})
-    }
-  }
+  // Opens the Project in a pane beside the gallery.
+  const openProject = () => router.navigate({
+    panes: [...pane.routerPanesState.slice(0, pane.groupIndex + 1), [{id: projectId, params: {type: 'work'}}]],
+  })
 
   return (
     <Stack gap={5}>

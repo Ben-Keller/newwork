@@ -24,7 +24,7 @@ export type ReadinessItem = {
   /** What to do, starting with a verb. */
   text: string
   /** The form tab where it is done, when it is done in this Project. */
-  tab?: 'card' | 'page'
+  tab?: 'media' | 'card' | 'page'
 }
 
 const PAGE_MEDIA_TYPES = new Set(['heroImage', 'heroVideo', 'fullBleedImage', 'containedImage', 'imagePair', 'imageGrid', 'video', 'shortLoop'])
@@ -42,11 +42,11 @@ export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]):
   // A page that is not launched yet needs no sections: cards open a pop-up.
   const feature = !pageIsOn(value)
   const items: ReadinessItem[] = []
-  const plural = (count: number) => (count === 1 ? '' : 's')
+  const media = (count: number) => (count === 1 ? '1 photo or film' : `${count} photos and films`)
 
-  if (!published.size && !unpublished.size) items.push({text: 'Link an Asset (Asset library → By project → this project → +)'})
-  if (unpublished.size) items.push({text: `Publish ${unpublished.size} linked Asset${plural(unpublished.size)}`})
-  if (incomplete) items.push({text: `Finish ${incomplete} linked Asset${plural(incomplete)} (media plus an accessibility description)`})
+  if (!published.size && !unpublished.size) items.push({text: 'Add a photo or film', tab: 'media'})
+  if (unpublished.size) items.push({text: `Publish ${media(unpublished.size)} (Publish does this with the Project)`, tab: 'media'})
+  if (incomplete) items.push({text: `Describe ${media(incomplete)}`, tab: 'media'})
   if (!poster || !isRecord(poster.asset)) items.push({text: 'Add a cover image', tab: 'card'})
   else if (cover.decorative !== true && !(typeof cover.alt === 'string' && cover.alt.trim())) items.push({text: 'Describe the cover image', tab: 'card'})
   if (!feature) {
@@ -71,7 +71,7 @@ export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]):
   return items
 }
 
-const TAB_NAMES = {card: 'Work-page card', page: 'Project page'} as const
+const TAB_NAMES = {media: 'Photos & films', card: 'Work-page card', page: 'Project page'} as const
 
 /** The same list as one sentence, for the validation warning. */
 export function projectReadinessMessage(items: ReadinessItem[]): string {

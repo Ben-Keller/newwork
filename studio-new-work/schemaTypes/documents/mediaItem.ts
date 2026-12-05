@@ -1,3 +1,4 @@
+import {videoPosterInput} from '../../components/VideoPosterInput'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {defineArrayMember, defineField, defineType, type ValidationContext} from 'sanity'
 import {SANITY_API_VERSION} from '../../sanity.constants'
@@ -103,7 +104,7 @@ export const mediaItem = defineType({
       title: 'Client label',
       type: 'string',
       group: 'content',
-      description: 'Optional. For Projects set to Feature: shown on the gallery board when this card is hovered, and under the pop-up. Leave empty to use the Project\'s client.',
+      description: 'Optional. Replaces the Project’s client on the train board and under the pop-up, for this card only.',
       hidden: ({document}) => document?.kind === 'file',
       validation: (Rule) => Rule.max(120),
     }),
@@ -147,7 +148,7 @@ export const mediaItem = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({name: 'image', title: 'Image', type: 'image', group: 'content', options: {hotspot: true}, hidden: ({document}) => document?.kind !== 'image'}),
-    defineField({name: 'poster', title: 'Video poster', type: 'image', group: 'content', options: {hotspot: true}, hidden: ({document}) => document?.kind !== 'video'}),
+    defineField({name: 'poster', title: 'Video poster', type: 'image', group: 'content', options: {hotspot: true}, components: {input: videoPosterInput('videoUrl')}, hidden: ({document}) => document?.kind !== 'video'}),
     defineField({
       name: 'videoUrl',
       title: 'Vimeo or YouTube URL',
@@ -169,7 +170,7 @@ export const mediaItem = defineType({
     defineField({name: 'file', title: 'File', type: 'file', group: 'content', hidden: ({document}) => document?.kind !== 'file'}),
     defineField({name: 'alt', title: 'Accessibility description', type: 'string', group: 'usage', hidden: ({document}) => document?.decorative === true || document?.kind === 'file', validation: (Rule) => Rule.max(220)}),
     defineField({name: 'decorative', title: 'Decorative asset', type: 'boolean', group: 'usage', initialValue: false, description: 'Use only when the image adds no information and nearby text fully describes its meaning.'}),
-    defineField({name: 'caption', title: 'Default caption', type: 'string', group: 'usage', description: 'Optional. Shown under the pop-up for Feature Projects, and as the default caption elsewhere.', validation: (Rule) => Rule.max(320)}),
+    defineField({name: 'caption', title: 'Default caption', type: 'string', group: 'usage', description: 'Optional. Shown under the pop-up, and as the default caption elsewhere.', validation: (Rule) => Rule.max(320)}),
     defineField({name: 'credit', title: 'Default credit', type: 'string', group: 'usage', validation: (Rule) => Rule.max(160)}),
     defineField({
       name: 'sourceUrl',

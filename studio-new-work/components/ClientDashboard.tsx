@@ -6,15 +6,15 @@ import {useEffect, useState} from 'react'
 import {useClient} from 'sanity'
 import {StateLink} from 'sanity/router'
 import {NewWorkWordmark} from './NewWorkWordmark'
+import {OverviewTodo} from './OverviewTodo'
+import {awaitingWebsite, useWebsiteRelease} from './websiteRelease'
 import styled from 'styled-components'
 import {SANITY_API_VERSION} from '../sanity.constants'
 import {PUBLISHING_HELP, WEBSITE_URL} from '../website'
 
 const PREVIEW_ENABLED = Boolean(process.env.SANITY_STUDIO_PREVIEW_ORIGIN) || process.env.NODE_ENV === 'development'
-type Stats = {missingDescriptions: number; updatedAt?: string}
-type Release = {builtAt: string; contentUpdatedAt: string}
+type Stats = {updatedAt?: string}
 const query = defineQuery(/* groq */ `{
-  "missingDescriptions": count(*[_type == "mediaItem" && !(_id in path("drafts.**")) && kind in ["image", "video"] && decorative != true && (!defined(alt) || alt == "")]),
   "updatedAt": *[!(_id in path("drafts.**")) && !(_id in path("versions.**")) && _type in ["siteSettings", "workPage", "footerSettings", "contactPage", "work", "mediaItem", "sanity.imageAsset", "sanity.fileAsset"]] | order(_updatedAt desc)[0]._updatedAt
 }`)
 const Shell = styled(Box)`min-height: 100%; background: var(--card-bg-color);`
@@ -74,39 +74,30 @@ const Guide = styled.div`
   @media(max-width: 720px) { grid-template-columns: 1fr; }
 `
 const actions = [
-  {href: '/structure/workPage', title: 'Homepage', description: 'Gallery tiles and how many show, splash and reel videos, ticker messages and behind-the-scenes photographs.'},
-  {href: '/structure/work', title: 'Projects', description: 'Edit a project, build its page, or start a new one.'},
-  {href: '/structure/assets', title: 'Asset library', description: 'Images, films and brand files, grouped by project.'},
-  {href: '/structure/contactPage', title: 'Contact details', description: 'The public email, address and social links.'},
-  {href: '/structure/footerSettings', title: 'Footer & callout', description: 'The contact line, footer board messages, client logos and copyright.'},
-  {href: '/structure/siteSettings', title: 'Brand & navigation', description: 'Logos, header wording, navigation and search-engine text.'},
+  {href: '/content/workPage', title: 'Homepage', description: 'Gallery tiles and how many show, splash and reel videos, ticker messages and behind-the-scenes photographs.'},
+  {href: '/content/work', title: 'Projects', description: 'Every Project as a picture board. Open one to add photos and films, build its page, or launch it.'},
+  {href: '/content/assets', title: 'Asset library', description: 'Images, films and brand files, grouped by project.'},
+  {href: '/content/contactPage', title: 'Contact details', description: 'The public email, address and social links.'},
+  {href: '/content/footerSettings', title: 'Footer & callout', description: 'The contact line, footer board messages, client logos and copyright.'},
+  {href: '/content/siteSettings', title: 'Brand & navigation', description: 'Logos, header wording, navigation and search-engine text.'},
 ]
 
 export function ClientDashboard() {
   const client = useClient({apiVersion: SANITY_API_VERSION})
   const [stats, setStats] = useState<Stats | null>(null)
-  const [release, setRelease] = useState<Release | null>(null)
-  const [releaseFailed, setReleaseFailed] = useState(false)
+  const {release, failed: releaseFailed} = useWebsiteRelease()
   useEffect(() => {
     let active = true
-    const controller = new AbortController()
     const refresh = () => {
       client.withConfig({perspective: 'published'}).fetch<Stats>(query).then(value => {
         if (active) setStats(value)
       }).catch(() => undefined)
-      fetch(`${WEBSITE_URL}release-info.json?check=${Date.now()}`, {signal: controller.signal, cache: 'no-store'})
-        .then(async response => {
-          if (!response.ok) throw new Error('Website status unavailable')
-          const value = await response.json() as Release
-          if (!value.builtAt || !value.contentUpdatedAt) throw new Error('Website status unavailable')
-          if (active) { setRelease(value); setReleaseFailed(false) }
-        }).catch(() => { if (active) setReleaseFailed(true) })
     }
     refresh()
     const interval = setInterval(refresh, 60000)
-    return () => { active = false; controller.abort(); clearInterval(interval) }
+    return () => { active = false; clearInterval(interval) }
   }, [client])
-  const pending = stats?.updatedAt && release && stats.updatedAt > release.contentUpdatedAt
+  const pending = awaitingWebsite(release, stats?.updatedAt)
   return (
     <Shell padding={[3, 4, 5]}>
       <Content>
@@ -134,10 +125,11 @@ export function ClientDashboard() {
             </div>
           </div>
         </GuideFeature>
+        <OverviewTodo />
         <Section aria-labelledby="edit-heading">
           <Heading size={2} id="edit-heading">Make an update</Heading>
           <Grid>{actions.map((item, index) => (
-            <LinkCard as={StateLink} state={{panes: item.href.replace('/structure/', '').split(';').map(id => [{id}])}} key={item.href}>
+            <LinkCard as={StateLink} state={{panes: item.href.replace('/content/', '').split(';').map(id => [{id}])}} key={item.href}>
               <Flex justify="space-between"><span className="number">0{index + 1}</span><ArrowTopRightIcon /></Flex>
               <h3>{item.title}</h3><p>{item.description}</p>
             </LinkCard>
@@ -147,15 +139,14 @@ export function ClientDashboard() {
           <Heading size={2} id="publish-heading">From edit to website</Heading>
           <Guide>
             <div><h3>01 · Edit</h3><p>Changes save automatically as drafts. Drafts do not appear on the website.</p></div>
-            <div><h3>02 · Publish</h3><p>Publish the project and its assets, then any page that selects them. Published projects are on the website.</p></div>
+            <div><h3>02 · Publish</h3><p>Publish the Project: its finished photos and films publish with it. Then publish any page that selects them.</p></div>
             <div><h3>03 · Check the website</h3><p>{PUBLISHING_HELP}</p></div>
           </Guide>
           <Card padding={4} border radius={2} tone={pending ? 'caution' : 'default'}>
             <Flex gap={3} align="center"><CheckmarkCircleIcon /><Text size={1}>
-              {releaseFailed ? 'Website update status is temporarily unavailable.' : !release ? 'Checking the latest website update…' : pending ? 'Published changes are waiting for the next website update.' : `Website last updated ${new Date(release.builtAt).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})}.`}
+              {releaseFailed ? 'Website update status is temporarily unavailable.' : !release ? 'Checking the latest website update…' : pending ? 'Updating the website: published changes appear within about 15 minutes.' : `Website last updated ${new Date(release.builtAt).toLocaleString([], {dateStyle: 'medium', timeStyle: 'short'})}.`}
             </Text></Flex>
           </Card>
-          {stats && stats.missingDescriptions > 0 ? <Card padding={4} tone="caution" border radius={2}><Text size={1}>{stats.missingDescriptions === 1 ? '1 asset needs an image description. Add it' : `${stats.missingDescriptions} assets need an image description. Add them`} in the Asset library.</Text></Card> : null}
           {PREVIEW_ENABLED ? <LinkCard href="/presentation"><h3>Open local draft preview <ArrowTopRightIcon /></h3><p>Review changes before publishing with the connected development preview.</p></LinkCard> : null}
         </Section>
       </Content>

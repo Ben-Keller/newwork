@@ -4313,6 +4313,13 @@
           "type": "string"
         }
       },
+      "photosAndFilms": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "title": {
         "type": "objectAttribute",
         "value": {

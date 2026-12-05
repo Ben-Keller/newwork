@@ -90,7 +90,7 @@ export const workPlacement = defineType({
       // Read by the grid tile caption (components/GalleryTile).
       client: clientLabel || projectClient,
       placementKey,
-      // A Feature card's own client is what the gallery board shows.
+      // An Asset's own client label is what the gallery board shows.
       subtitle: clientLabel || asset,
       media: media || fallbackMedia,
     }),

@@ -1,6 +1,7 @@
 import {WarningOutlineIcon} from '@sanity/icons/WarningOutline'
 import type {DocumentBadgeComponent} from 'sanity'
 import {projectPage} from '../schemaTypes/projectPage'
+import {awaitingWebsite, useWebsiteRelease} from './websiteRelease'
 
 type BadgeDocument = {
   _type?: string
@@ -29,4 +30,14 @@ export const workflowBadge: DocumentBadgeComponent = ({draft, published}) => {
     return {label: 'Approval blocked', title: 'Explicit publication approval is still required', color: 'danger', icon: WarningOutlineIcon}
   }
   return null
+}
+
+/**
+ * After Publish, until the website has rebuilt with this document: the site
+ * updates every 15 minutes or so, and this says the change is on its way.
+ */
+export const websiteUpdateBadge: DocumentBadgeComponent = function WebsiteUpdateBadge({published}) {
+  const {release} = useWebsiteRelease()
+  if (!published || !awaitingWebsite(release, published._updatedAt)) return null
+  return {label: 'Website updating…', title: 'Published. The website picks this up within about 15 minutes.', color: 'primary'}
 }

@@ -6,6 +6,7 @@ import { getSiteContent } from '../lib/content';
 const content = await getSiteContent();
 ---
 <BaseLayout content={content} title="Contact" seo={content.settings.contactSeo} pageClass="utility-page contact-page">
-  <ContactFilmStrip entries={content.galleryEntries} />
+  {/* Only the pieces on the homepage; later Front gallery entries are reserve. */}
+  <ContactFilmStrip entries={content.galleryEntries.slice(0, content.settings.galleryCount)} />
   <ContactDetails settings={content.settings} />
 </BaseLayout>
