@@ -1,7 +1,6 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineField, defineType} from 'sanity'
-import {internalSafetyFields} from './blockFields'
-import {hiddenAllFieldsGroup, reviewRequiredGroup} from '../clientGroups'
+import {hiddenAllFieldsGroup} from '../clientGroups'
 
 export const caption = defineType({
   name: 'caption',
@@ -10,7 +9,6 @@ export const caption = defineType({
   icon: DocumentTextIcon,
   groups: [
     {name: 'content', title: 'Content', default: true},
-    reviewRequiredGroup,
     hiddenAllFieldsGroup,
   ],
   fields: [
@@ -28,7 +26,6 @@ export const caption = defineType({
       ], layout: 'radio'},
       validation: (Rule) => Rule.required(),
     }),
-    ...internalSafetyFields,
   ],
   preview: {select: {title: 'text', subtitle: 'credit'}},
 })

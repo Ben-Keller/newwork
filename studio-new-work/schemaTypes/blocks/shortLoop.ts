@@ -7,8 +7,8 @@ import {
   isNonEmptyString,
   isPlayableVideoAssetReference,
 } from '../validation'
-import {captionCreditFields, internalSafetyFields} from './blockFields'
-import {hiddenAllFieldsGroup, reviewRequiredGroup} from '../clientGroups'
+import {captionCreditFields} from './blockFields'
+import {hiddenAllFieldsGroup} from '../clientGroups'
 
 export const shortLoop = defineType({
   name: 'shortLoop',
@@ -17,7 +17,6 @@ export const shortLoop = defineType({
   icon: PlayIcon,
   groups: [
     {name: 'content', title: 'Content', default: true},
-    reviewRequiredGroup,
     hiddenAllFieldsGroup,
   ],
   fields: [
@@ -79,7 +78,6 @@ export const shortLoop = defineType({
     defineField({name: 'startMuted', title: 'Start muted', type: 'boolean', group: 'content', initialValue: true, hidden: true, readOnly: true}),
     defineField({name: 'loop', title: 'Loop', type: 'boolean', group: 'content', initialValue: true, hidden: true, readOnly: true}),
     ...captionCreditFields,
-    ...internalSafetyFields,
   ],
   preview: {select: {media: 'poster', title: 'caption'}, prepare: ({media, title}) => ({title: title || 'Short muted loop', media})},
 })

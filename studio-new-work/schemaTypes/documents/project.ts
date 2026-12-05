@@ -11,7 +11,7 @@ import {
 import {PageOutlineInput} from '../../components/PageOutlineInput'
 import {appearsOn} from '../../components/WhereItAppears'
 import {ProjectAssetsInput} from '../../components/ProjectAssets'
-import {hiddenAllFieldsGroup, hideResolvedReviewField} from '../clientGroups'
+import {hiddenAllFieldsGroup} from '../clientGroups'
 import {SANITY_API_VERSION} from '../../sanity.constants'
 import {PROJECT_TEMPLATES, ProjectTemplateInput} from '../../components/ProjectTemplateInput'
 import {PROJECT_PAGE_OPTIONS, pageIsOn, projectPage} from '../projectPage'
@@ -27,16 +27,6 @@ async function isUniqueSlug(slug: string | undefined, context: ValidationContext
     {slug, publishedId: documentId, draftId: `drafts.${documentId}`},
   ) as number
   return duplicateCount === 0
-}
-
-async function duplicateHomeOrderWarning(value: number | undefined, context: ValidationContext): Promise<true | string> {
-  if (typeof value !== 'number') return true
-  const documentId = String(context.document?._id ?? '').replace(/^drafts\./u, '')
-  const duplicateCount = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch(
-    `count(*[_type == "work" && homeOrder == $homeOrder && !(_id in [$publishedId, $draftId])])`,
-    {homeOrder: value, publishedId: documentId, draftId: `drafts.${documentId}`},
-  ) as number
-  return duplicateCount === 0 ? true : 'Another Project uses this home order.'
 }
 
 async function approvedProjectAssetsError(
@@ -95,8 +85,6 @@ export const work = defineType({
     {name: 'card', title: 'Cover'},
     {name: 'page', title: 'Project page'},
     {name: 'credits', title: 'Credits'},
-    // Only shown while an old publication block is still set.
-    {name: 'publishing', title: 'Publishing', hidden: ({document}: {document?: Record<string, unknown>}) => document?.doNotPublishWithoutExplicitApproval !== true},
     {name: 'seo', title: 'Search & sharing'},
     {name: 'advanced', title: 'Page style', hidden: true},
     hiddenAllFieldsGroup,
@@ -106,12 +94,6 @@ export const work = defineType({
       name: 'artDirection',
       title: 'Advanced art direction',
       description: 'Use these overrides only when the standard Project-page template is not sufficient.',
-      options: {collapsible: true, collapsed: true},
-    },
-    {
-      name: 'legacyGallery',
-      title: 'Legacy gallery placement',
-      description: 'The Front gallery now controls public order and card presentation.',
       options: {collapsible: true, collapsed: true},
     },
   ],
@@ -188,14 +170,6 @@ export const work = defineType({
       description: 'To launch, choose Live and Publish.',
       options: {list: PROJECT_PAGE_OPTIONS.map(({title, value}) => ({title, value})), layout: 'radio'},
       initialValue: 'notYet',
-    }),
-    defineField({
-      name: 'unlisted',
-      title: 'Hidden page',
-      type: 'boolean',
-      group: 'overview',
-      // Replaced by Project page: Hidden. Kept for stored values.
-      hidden: true,
     }),
     defineField({name: 'role', title: 'Role', type: 'string', group: 'overview', validation: (Rule) => Rule.max(120)}),
     defineField({
@@ -297,67 +271,6 @@ export const work = defineType({
       validation: (Rule) => Rule.unique(),
     }),
     defineField({
-      name: 'homeOrder',
-      title: 'Home order',
-      type: 'number',
-      group: 'advanced',
-      fieldset: 'legacyGallery',
-      description: 'Preserved for migration. The Front gallery now controls order.',
-      deprecated: {reason: 'Drag Asset placements into order from Work page → Front gallery.'},
-      validation: (Rule) => [
-        Rule.integer(),
-        Rule.custom(duplicateHomeOrderWarning).warning(),
-      ],
-    }),
-    defineField({
-      name: 'homeCardSize',
-      title: 'Home card size',
-      type: 'string',
-      group: 'advanced',
-      fieldset: 'legacyGallery',
-      description: 'Controls editorial emphasis without changing the source media. Wide is reserved for a reviewed feature placement.',
-      options: {list: [
-        {title: 'Standard', value: 'standard'},
-        {title: 'Tall', value: 'tall'},
-        {title: 'Large', value: 'large'},
-        {title: 'Wide feature', value: 'wide'},
-      ], layout: 'radio'},
-      initialValue: 'standard',
-    }),
-    defineField({
-      name: 'homeColumn',
-      title: 'Preferred desktop column',
-      type: 'number',
-      group: 'advanced',
-      fieldset: 'legacyGallery',
-      description: 'Optional art-direction hint from 1–4. Smaller layouts and unavailable placements fall back to editorial order.',
-      validation: (Rule) => Rule.integer().min(1).max(4),
-    }),
-    defineField({
-      name: 'homeOffset',
-      title: 'Home vertical offset',
-      type: 'number',
-      group: 'advanced',
-      fieldset: 'legacyGallery',
-      description: 'A bounded editorial offset. Values are preserved from -240…320; the near-tessellated home renderer safely displays 0…12px to prevent overlap and oversized lane gaps.',
-      initialValue: 0,
-      validation: (Rule) => Rule.integer().min(-240).max(320),
-    }),
-    defineField({
-      name: 'homeTreatment',
-      title: 'Home card treatment',
-      type: 'string',
-      group: 'advanced',
-      fieldset: 'legacyGallery',
-      options: {list: [
-        {title: 'Standard', value: 'standard'},
-        {title: 'Masked', value: 'masked'},
-        {title: 'Framed', value: 'framed'},
-        {title: 'Poster', value: 'poster'},
-      ], layout: 'radio'},
-      initialValue: 'standard',
-    }),
-    defineField({
       name: 'projectTheme',
       title: 'Project theme',
       type: 'string',
@@ -441,28 +354,15 @@ export const work = defineType({
       ], layout: 'radio'},
       initialValue: 'medium',
     }),
-    defineField({
-      name: 'doNotPublishWithoutExplicitApproval',
-      title: 'Do not publish without explicit approval',
-      type: 'boolean',
-      group: 'publishing',
-      initialValue: false,
-      hidden: hideResolvedReviewField,
-      validation: (Rule) => Rule.custom((value) => value === true ? 'Publication remains blocked until documented approval is obtained and this flag is deliberately cleared.' : true).warning(),
-    }),
     defineField({name: 'seo', title: 'SEO overrides', type: 'seoFields', group: 'seo'}),
   ],
   initialValue: {
     pageStatus: 'notYet',
-    homeCardSize: 'standard',
-    homeOffset: 0,
-    homeTreatment: 'standard',
     projectTheme: 'light',
     titleTreatment: 'standard',
     heroTreatment: 'contained',
     layoutVariant: 'cinematic',
     motionIntensity: 'medium',
-    doNotPublishWithoutExplicitApproval: false,
   },
   validation: (Rule) => [
     Rule.custom(workPublicationError),
@@ -479,18 +379,15 @@ export const work = defineType({
       projectId: '_id',
       title: 'title',
       media: 'cover.poster',
-      blocked: 'doNotPublishWithoutExplicitApproval',
       template: 'template',
-      unlisted: 'unlisted',
       pageStatus: 'pageStatus',
       types: 'types',
     },
-    prepare: ({projectId, title, media, blocked, template, unlisted, pageStatus, types}) => ({
+    prepare: ({projectId, title, media, template, pageStatus, types}) => ({
       title: title || 'Untitled Project',
       subtitle: [
-        PROJECT_PAGE_OPTIONS.find((option) => option.value === projectPage({pageStatus, template, unlisted}))?.short,
+        PROJECT_PAGE_OPTIONS.find((option) => option.value === projectPage({pageStatus, template}))?.short,
         Array.isArray(types) ? types.join(' / ') : undefined,
-        blocked ? 'approval blocked' : undefined,
       ].filter(Boolean).join(' · '),
       media,
       projectId,

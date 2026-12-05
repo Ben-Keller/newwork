@@ -1,7 +1,7 @@
 import {PlayIcon} from '@sanity/icons/Play'
 import {defineType} from 'sanity'
-import {captionCreditFields, internalSafetyFields, videoSourceFields} from './blockFields'
-import {hiddenAllFieldsGroup, reviewRequiredGroup} from '../clientGroups'
+import {captionCreditFields, videoSourceFields} from './blockFields'
+import {hiddenAllFieldsGroup} from '../clientGroups'
 
 export const heroVideo = defineType({
   name: 'heroVideo',
@@ -10,10 +10,9 @@ export const heroVideo = defineType({
   icon: PlayIcon,
   groups: [
     {name: 'content', title: 'Content', default: true},
-    reviewRequiredGroup,
     hiddenAllFieldsGroup,
   ],
-  fields: [...videoSourceFields, ...captionCreditFields, ...internalSafetyFields],
+  fields: [...videoSourceFields, ...captionCreditFields],
   preview: {
     select: {media: 'poster', title: 'caption', vimeoId: 'vimeoId', youtubeId: 'youtubeId'},
     prepare: ({media, title, vimeoId, youtubeId}) => ({

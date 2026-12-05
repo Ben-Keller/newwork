@@ -28,10 +28,10 @@ try {
     for (const error of result.errors) console.error(`- ${error}`);
     process.exitCode = 1;
   } else {
-    const {galleryPlacements, publicNotes, publicWorks, works} = result.summary;
+    const {galleryPlacements, publicWorks, works} = result.summary;
     console.log(
       `Sanity release audit passed: ${publicWorks}/${works} Work documents public, `
-      + `${galleryPlacements} gallery placements, ${publicNotes} public Notes.`,
+      + `${galleryPlacements} gallery placements.`,
     );
   }
 } catch (error) {

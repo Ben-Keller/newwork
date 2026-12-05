@@ -47,7 +47,7 @@ const {
   showSiteChrome = true,
   showSiteFooter = showSiteChrome,
 } = Astro.props;
-const { mode, settings, notes } = content;
+const { mode, settings } = content;
 const headerSiteName = settings.siteName;
 const suppliedBrandAsset: BrandAssetView = {
   src: withBase('/media/brand/new-black.svg'),
@@ -57,19 +57,16 @@ const suppliedBrandAsset: BrandAssetView = {
 const wordmarkAsset = settings.wordmark ?? suppliedBrandAsset;
 const compactMarkAsset = settings.compactMark ?? wordmarkAsset;
 const brandTone = pageTheme === 'dark' ? 'light' : 'dark';
-const showNotes = settings.notesEnabled && notes.length > 0;
 // Review round 2: the About page is archived (src/archive/about-experience)
 // and not routed, so an About destination from the CMS has nowhere to go and
 // is dropped from the menus rather than linking to a missing page.
-const destinationHref: Partial<Record<'work' | 'about' | 'notes' | 'contact', string>> = {
+const destinationHref: Partial<Record<'work' | 'about' | 'contact', string>> = {
   work: withBase('/#work-gallery'),
-  notes: withBase('/notes'),
   contact: withBase('/contact'),
 };
 const navigationItems = settings.navigation
   .filter((item) => item.visible
-    && Boolean(destinationHref[item.destination])
-    && (item.destination !== 'notes' || showNotes))
+    && Boolean(destinationHref[item.destination]))
   .map((item) => ({
     href: destinationHref[item.destination]!,
     label: item.label,
@@ -171,7 +168,6 @@ const isWorkProject = pageClass.includes('project-page');
     {showSiteChrome ? (
       <SiteHeader
         currentPath={routePath}
-        showNotes={showNotes}
         siteName={headerSiteName}
         navItems={navigationItems}
         wordmarkAsset={wordmarkAsset}

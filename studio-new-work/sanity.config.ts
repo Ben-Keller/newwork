@@ -4,7 +4,7 @@ import {presentationTool} from 'sanity/presentation'
 import {structureTool} from 'sanity/structure'
 import {NewWorkIcon} from './components/NewWorkIcon'
 import {RedirectOldPaths} from './components/RedirectOldPaths'
-import {hiddenPageBadge, websiteUpdateBadge, workflowBadge} from './components/documentBadges'
+import {hiddenPageBadge, websiteUpdateBadge} from './components/documentBadges'
 import {guardWorkPageAssets} from './components/workPageGuard'
 import {StartAtOverview} from './components/StartAtOverview'
 import {schemaTypes} from './schemaTypes'
@@ -15,7 +15,6 @@ import {theme} from './theme'
 import {WEBSITE_URL} from './website'
 
 const SINGLETONS = ['siteSettings', 'workPage', 'aboutPage', 'contactPage', 'footerSettings']
-const CLIENT_HIDDEN_TYPES = ['note']
 const WEBSITE_TYPES = ['siteSettings', 'workPage', 'footerSettings', 'contactPage', 'mediaItem']
 const CONFIGURED_PREVIEW_ORIGIN = process.env.SANITY_STUDIO_PREVIEW_ORIGIN
 const PREVIEW_ORIGIN = CONFIGURED_PREVIEW_ORIGIN || (process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:4327' : undefined)
@@ -92,8 +91,7 @@ export default defineConfig({
       ...previous.filter(
         (template) =>
           !['work', 'mediaItem'].includes(template.schemaType) &&
-          !SINGLETONS.includes(template.schemaType) &&
-          !CLIENT_HIDDEN_TYPES.includes(template.schemaType),
+          !SINGLETONS.includes(template.schemaType),
       ),
     ],
   },
@@ -107,11 +105,7 @@ export default defineConfig({
     comments: {enabled: false},
     newDocumentOptions: (previous, {creationContext}) =>
       creationContext.type === 'global'
-        ? previous.filter(
-            (template) =>
-              !SINGLETONS.includes(template.templateId) &&
-              !CLIENT_HIDDEN_TYPES.includes(template.templateId),
-          )
+        ? previous.filter((template) => !SINGLETONS.includes(template.templateId))
         : previous,
     actions: (previous, context) => {
       if (SINGLETONS.includes(context.schemaType)) {
@@ -125,7 +119,7 @@ export default defineConfig({
       return previous
     },
     badges: (previous, context) => {
-      if (context.schemaType === 'work') return [workflowBadge, hiddenPageBadge, websiteUpdateBadge, ...previous]
+      if (context.schemaType === 'work') return [hiddenPageBadge, websiteUpdateBadge, ...previous]
       // Only the types the website build tracks (hosting/content-fingerprint.mjs).
       return WEBSITE_TYPES.includes(context.schemaType) ? [websiteUpdateBadge, ...previous] : previous
     },

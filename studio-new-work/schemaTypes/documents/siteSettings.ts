@@ -1,6 +1,5 @@
 import {ColorWheelIcon} from '@sanity/icons/ColorWheel'
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {collectBlockingSafetyFlags, isRecord} from '../validation'
 import {hiddenAllFieldsGroup} from '../clientGroups'
 
 export const siteSettings = defineType({
@@ -70,20 +69,6 @@ export const siteSettings = defineType({
     ],
     defaultSeo: {noIndex: false},
   },
-  validation: (Rule) =>
-    Rule.custom((value) => {
-      if (!isRecord(value)) return true
-      const publicAssets = {
-        wordmark: value.wordmark,
-        compactMark: value.compactMark,
-        stackedWordmark: value.stackedWordmark,
-        defaultSeo: value.defaultSeo,
-      }
-      const blockers = collectBlockingSafetyFlags(publicAssets)
-      return blockers.length === 0
-        ? true
-        : `Clear brand or SEO safety flags before publishing settings: ${blockers.join(', ')}.`
-    }),
   preview: {
     select: {title: 'siteName'},
     prepare: ({title}) => ({title: title || 'New Work Agency', subtitle: 'Brand, navigation and SEO defaults'}),

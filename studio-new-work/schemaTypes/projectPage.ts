@@ -18,13 +18,12 @@ export const PROJECT_PAGE_OPTIONS: {value: ProjectPage; title: string; short: st
 
 /**
  * The page state. With no setting a page is not launched, so nothing goes
- * live by default; the retired "Hidden page" switch still means Hidden.
- * The website reads the same rule (new-work-site/src/lib/content/project-page.ts).
+ * live by default. The website reads the same rule
+ * (new-work-site/src/lib/content/project-page.ts).
  */
 export function projectPage(value: unknown): ProjectPage {
   const record = value && typeof value === 'object' ? (value as Record<string, unknown>) : {}
-  if (record.pageStatus === 'notYet' || record.pageStatus === 'byLink' || record.pageStatus === 'live') return record.pageStatus
-  return record.unlisted === true ? 'byLink' : 'notYet'
+  return record.pageStatus === 'byLink' || record.pageStatus === 'live' ? record.pageStatus : 'notYet'
 }
 
 /** Page sections and credits only count once the page is on the website. */

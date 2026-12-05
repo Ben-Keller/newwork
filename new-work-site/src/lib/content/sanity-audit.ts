@@ -32,8 +32,6 @@ export interface SanityReleaseAuditResult {
   summary: {
     galleryPlacements: number;
     galleryVideoPlacements: number;
-    legacyProjects: number;
-    publicNotes: number;
     publicWorks: number;
     works: number;
   };
@@ -45,12 +43,6 @@ function records(value: unknown): UnknownRecord[] {
 
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter(isNonEmptyString) : [];
-}
-
-function isDue(value: unknown, now: Date): boolean {
-  if (!isNonEmptyString(value)) return true;
-  const timestamp = Date.parse(value);
-  return Number.isFinite(timestamp) && timestamp <= now.getTime();
 }
 
 function label(document: UnknownRecord): string {
@@ -69,17 +61,14 @@ function duplicateValues(values: string[]): string[] {
   return [...duplicates].sort();
 }
 
-export function auditPublishedSanity(
-  input: unknown,
-  now = new Date(),
-): SanityReleaseAuditResult {
+export function auditPublishedSanity(input: unknown): SanityReleaseAuditResult {
   const errors: string[] = [];
   const warnings: string[] = [];
   if (!isRecord(input)) {
     return {
       errors: ['The Sanity release-audit query did not return an object.'],
       warnings,
-      summary: {galleryPlacements: 0, galleryVideoPlacements: 0, legacyProjects: 0, publicNotes: 0, publicWorks: 0, works: 0},
+      summary: {galleryPlacements: 0, galleryVideoPlacements: 0, publicWorks: 0, works: 0},
     };
   }
 
@@ -182,36 +171,12 @@ export function auditPublishedSanity(
     );
   }
 
-  const notes = records(input.notes);
-  const publicNoteIds = new Set(strings(input.publicNoteIds));
-  if (workPage.notesEnabled === true) {
-    for (const note of notes) {
-      if (
-        note.visible === true
-        && isDue(note.date, now)
-        && isDue(note.publishAt, now)
-        && !publicNoteIds.has(String(note._id))
-      ) {
-        errors.push(`${label(note)} is visible but excluded by the production Notes filter.`);
-      }
-    }
-  }
-
-  const legacyProjects = Number(input.legacyProjectCount) || 0;
-  if (legacyProjects > 0) {
-    warnings.push(
-      `${legacyProjects} legacy Project rollback document${legacyProjects === 1 ? '' : 's'} remain in the dataset.`,
-    );
-  }
-
   return {
     errors,
     warnings,
     summary: {
       galleryPlacements: gallery.length,
       galleryVideoPlacements,
-      legacyProjects,
-      publicNotes: publicNoteIds.size,
       publicWorks: publicWorkIds.size,
       works: works.length,
     },

@@ -1,5 +1,4 @@
 ---
-import NotesStrip from '../components/NotesStrip.astro';
 import HomeIdentity from '../components/HomeIdentity.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
 import GalleryBackdropCapture from '../components/GalleryBackdropCapture.astro';
@@ -14,7 +13,7 @@ import { buildBtsItems } from '../lib/bts';
 import { buildWorkGallery } from '../lib/content/work-gallery';
 
 const content = await getSiteContent();
-const { settings, projects, galleryEntries, notes, mode } = content;
+const { settings, projects, galleryEntries, mode } = content;
 const homeProjects = mode === 'production' ? projects.filter((project) => project.featuredOnHome) : projects;
 const placeholderReelProject = projects.find((project) => project.slug === 'mercury-an-unexpected-life')
   ?? projects.find((project) => Boolean(project.cover.previewVideo));
@@ -133,7 +132,6 @@ const preloadImageSizes = preloadEntry
           </div>
         </div>
         <GalleryBackdropCapture />
-        <NotesStrip notes={notes} mode={mode} />
         {settings.showReel && <Reel reel={workReel} />}
         {settings.showBts && btsItems.length > 0 && <BehindTheScenes artworks={settings.btsArtworks} artworkMode={settings.btsArtworkMode} showCaptions={settings.btsShowCaptions} showNumbers={settings.btsShowNumbers} items={btsItems} heading={settings.btsHeading} subtitle={settings.btsSubtitle} />}
         <ContactCallout text={settings.footer.calloutText} />

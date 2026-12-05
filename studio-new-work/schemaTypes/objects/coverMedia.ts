@@ -6,7 +6,6 @@ import {
   isRecord,
   isPlayableVideoAssetReference,
 } from '../validation'
-import {hideResolvedReviewField} from '../clientGroups'
 
 
 export const coverMedia = defineType({
@@ -107,16 +106,6 @@ export const coverMedia = defineType({
     }),
     defineField({name: 'mobilePoster', hidden: true, title: 'Optional mobile poster', type: 'editorialImage', description: 'Not shown on the website at present; phones use the cover image.'}),
     defineField({name: 'focalPoint', title: 'Fixture focal point', type: 'focalPoint', hidden: true, readOnly: true}),
-    defineField({
-      name: 'previewIsPlaceholder',
-      title: 'Preview is a placeholder',
-      type: 'boolean',
-      initialValue: false,
-      hidden: hideResolvedReviewField,
-      description: 'Replace this still-derived interaction test before approving the Project for the website.',
-    }),
-    defineField({name: 'prototypeOnly', title: 'Prototype only', type: 'boolean', initialValue: false, hidden: hideResolvedReviewField}),
-    defineField({name: 'needsReview', title: 'Needs review', type: 'boolean', initialValue: false, hidden: hideResolvedReviewField}),
   ],
   validation: (Rule) =>
     Rule.custom((value) => {
@@ -127,10 +116,10 @@ export const coverMedia = defineType({
       return true
     }),
   preview: {
-    select: {media: 'poster', mediaType: 'mediaType', ratio: 'cardRatio', placeholder: 'previewIsPlaceholder'},
-    prepare: ({media, mediaType, ratio, placeholder}) => ({
+    select: {media: 'poster', mediaType: 'mediaType', ratio: 'cardRatio'},
+    prepare: ({media, mediaType, ratio}) => ({
       title: mediaType === 'motion' ? 'Motion cover' : 'Still cover',
-      subtitle: `${ratio === 'wideFeature' ? '3:2 feature' : '4:5 portrait'}${placeholder ? ' · placeholder preview' : ''}`,
+      subtitle: ratio === 'wideFeature' ? '3:2 feature' : '4:5 portrait',
       media,
     }),
   },

@@ -11,7 +11,6 @@ import {
   getContentMode,
   getFixtureProjects,
   isProductionEligible,
-  isProductionEligibleNote,
   normalizeProject,
   normalizeSiteSettings,
   safeApprovedWatchUrl,
@@ -286,7 +285,6 @@ describe('site settings content', () => {
     const normalized = normalizeSiteSettings(localFixtureSettingsJson, 'production');
 
     expect(normalized.manifesto).toBeUndefined();
-    expect(normalized.notesEnabled).toBe(false);
   });
 });
 
@@ -395,22 +393,6 @@ describe('production eligibility', () => {
     expect(safeApprovedWatchUrl('https://unapproved.invalid/watch')).toBeUndefined();
   });
 
-  it('requires complete, approved note media', () => {
-    const note = {
-      title: 'A note', slug: 'a-note', date: '2026-08-13', summary: 'A concise summary.',
-      media: {
-        kind: 'video',
-        poster: { asset: { url: 'https://cdn.sanity.io/images/example/poster.jpg' } },
-        remoteUrl: 'https://vimeo.com/12345',
-        remotePlayerId: '12345',
-      },
-    };
-    expect(isProductionEligibleNote(note)).toBe(true);
-    expect(isProductionEligibleNote({
-      ...note,
-      media: { ...note.media, remoteUrl: 'https://unapproved.invalid/video' },
-    })).toBe(false);
-  });
 
   it('rejects malformed or mismatched player identities', () => {
     expect(safeApprovedWatchUrl('https://youtube.com/watch?v=short')).toBeUndefined();
@@ -855,13 +837,13 @@ describe('Feature Projects', () => {
     ],
   });
 
-  it('reads the Project page state: not launched unless set, and the retired Hidden page switch', () => {
+  it('reads the Project page state: not launched unless set', () => {
     const feature = normalizeProject(raw('feature'));
     expect(feature.page).toBe('notYet');
     expect(feature.template).toBe('photo');
     expect(normalizeProject(raw('photo')).page).toBe('notYet');
     expect(normalizeProject({...raw('photo'), pageStatus: 'live'}).page).toBe('live');
-    expect(normalizeProject({...raw('photo'), unlisted: true})).toMatchObject({page: 'byLink', unlisted: true});
+    expect(normalizeProject({...raw('photo'), pageStatus: 'byLink'})).toMatchObject({page: 'byLink', unlisted: true});
     expect(normalizeProject({...raw('photo'), pageStatus: 'notYet'}).page).toBe('notYet');
     expect(normalizeProject({...raw('feature'), pageStatus: 'live'}).page).toBe('live');
   });

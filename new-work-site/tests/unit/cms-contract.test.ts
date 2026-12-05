@@ -44,20 +44,11 @@ const project = {
   contentBlocks: [],
 };
 
-const note = {
-  _id: 'note.one',
-  title: 'One note',
-  summary: 'A summary.',
-  date: '2026-08-01',
-  media: {},
-};
-
 describe('CMS payload boundary', () => {
   it('accepts the minimum projected shape and preserves records', () => {
-    expect(parseCmsPayload({settings, projects: [project], notes: [note]})).toEqual({
+    expect(parseCmsPayload({settings, projects: [project]})).toEqual({
       settings,
       projects: [project],
-      notes: [note],
     });
   });
 
@@ -71,17 +62,16 @@ describe('CMS payload boundary', () => {
     [{...settings, contactPage: undefined}, 'contactPage singleton'],
     [{...settings, footer: undefined}, 'footerSettings singleton'],
   ])('rejects malformed settings', (candidate, message) => {
-    expect(() => parseCmsPayload({settings: candidate, projects: [], notes: []})).toThrow(message);
+    expect(() => parseCmsPayload({settings: candidate, projects: []})).toThrow(message);
   });
 
   it('rejects non-record lists and reports the exact entry', () => {
-    expect(() => parseCmsPayload({settings, projects: 'wrong', notes: []})).toThrow('projects must be an array');
-    expect(() => parseCmsPayload({settings, projects: [null], notes: []})).toThrow('projects[0] must be an object');
+    expect(() => parseCmsPayload({settings, projects: 'wrong'})).toThrow('projects must be an array');
+    expect(() => parseCmsPayload({settings, projects: [null]})).toThrow('projects[0] must be an object');
   });
 
-  it('reports invalid project and note contracts before normalization', () => {
-    expect(() => parseCmsPayload({settings, projects: [{_id: 'broken'}], notes: []})).toThrow('broken is missing or has invalid');
-    expect(() => parseCmsPayload({settings, projects: [project], notes: [{_id: 'bad-note'}]})).toThrow('bad-note is missing or has invalid');
+  it('reports invalid project contracts before normalization', () => {
+    expect(() => parseCmsPayload({settings, projects: [{_id: 'broken'}]})).toThrow('broken is missing or has invalid');
   });
 });
 

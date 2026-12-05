@@ -16,11 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
     (
       !(content.settings.aboutPage.seo?.noIndex ?? defaultNoIndex)
     ) ||
-    content.projects.some((project) => !(project.seo?.noIndex ?? defaultNoIndex)) ||
-    (
-      content.settings.notesEnabled &&
-      content.notes.some((note) => !(note.seo?.noIndex ?? defaultNoIndex))
-    );
+    content.projects.some((project) => !(project.seo?.noIndex ?? defaultNoIndex));
   const sitemap = hasIndexablePage
     ? `Sitemap: ${new URL(`${import.meta.env.BASE_URL}sitemap-index.xml`, siteUrl).href}\n`
     : '';

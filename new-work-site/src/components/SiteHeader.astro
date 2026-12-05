@@ -9,7 +9,6 @@ import { withBase, withoutBase } from '../lib/base-path';
 
 export interface Props {
   currentPath?: string;
-  showNotes?: boolean;
   siteName?: string;
   descriptor?: string;
   navItems?: readonly NavItem[];
@@ -28,7 +27,6 @@ export interface Props {
 
 const {
   currentPath = withoutBase(Astro.url.pathname),
-  showNotes = false,
   siteName = 'New Work Agency',
   descriptor = 'film + photo\nproduction agency',
   navItems,
@@ -42,7 +40,6 @@ const {
 
 const defaultItems: NavItem[] = [
   { href: withBase('/#work-gallery'), label: 'Work', match: 'section' },
-  ...(showNotes ? [{ href: withBase('/notes'), label: 'Notes', match: 'section' as const }] : []),
   { href: withBase('/contact'), label: 'Contact', match: 'section' },
 ];
 const items = navItems ?? defaultItems;

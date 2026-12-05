@@ -1,7 +1,7 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineField, defineType} from 'sanity'
-import {captionCreditFields, internalSafetyFields} from './blockFields'
-import {hiddenAllFieldsGroup, reviewRequiredGroup} from '../clientGroups'
+import {captionCreditFields} from './blockFields'
+import {hiddenAllFieldsGroup} from '../clientGroups'
 
 export const textNote = defineType({
   name: 'textNote',
@@ -10,7 +10,6 @@ export const textNote = defineType({
   icon: DocumentTextIcon,
   groups: [
     {name: 'content', title: 'Content', default: true},
-    reviewRequiredGroup,
     hiddenAllFieldsGroup,
   ],
   fields: [
@@ -41,7 +40,6 @@ export const textNote = defineType({
       validation: (Rule) => Rule.required(),
     }),
     ...captionCreditFields,
-    ...internalSafetyFields,
   ],
   preview: {select: {body: 'body'}, prepare: ({body}) => ({title: body?.[0]?.children?.[0]?.text || 'Text note'})},
 })

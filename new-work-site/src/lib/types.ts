@@ -12,7 +12,7 @@ export type HeroTreatment = 'contained' | 'fullViewport' | 'split' | 'masked';
 export type ProjectLayoutVariant = 'cinematic' | 'photoEssay' | 'campaign' | 'experimental';
 export type WorkTemplate = 'photo' | 'video';
 export type MotionIntensity = 'low' | 'medium' | 'high';
-export type NavigationDestination = 'work' | 'about' | 'notes' | 'contact';
+export type NavigationDestination = 'work' | 'about' | 'contact';
 
 export interface FocalPoint {
   x: number;
@@ -395,20 +395,8 @@ export interface SiteSettingsView {
   location?: string;
   socialLinks: Array<{ _key?: string; label: string; url: string }>;
   reel: ReelView;
-  notesEnabled: boolean;
   defaultSeo: SeoFields;
   footer: FooterSettingsView;
-}
-
-export interface NoteView {
-  id: string;
-  title: string;
-  slug: string;
-  date: string;
-  summary: string;
-  media: ImageView | VideoView;
-  body?: RichTextView;
-  seo?: SeoFields;
 }
 
 export interface SiteContent {
@@ -420,7 +408,6 @@ export interface SiteContent {
   /** Single photos and films with a hidden page of their own, at /film/ or /photo/ plus their slug. */
   hiddenAssets: ProjectView[];
   galleryEntries: WorkGalleryEntryView[];
-  notes: NoteView[];
 }
 
 export interface AttributionRecord {

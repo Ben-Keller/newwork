@@ -16,7 +16,6 @@ type Row = {
   client?: string
   pageStatus?: string
   template?: string
-  unlisted?: boolean
   cover?: string
   owner?: string
 }
@@ -24,7 +23,7 @@ type Row = {
 type Project = Row & {id: string; page: ProjectPage; draft: boolean; published: boolean}
 
 const QUERY = `*[_type == "work" && !(_id in path("versions.**"))]{
-  _id, title, client, owner, pageStatus, template, unlisted, "cover": cover.poster.asset->url
+  _id, title, client, owner, pageStatus, template, "cover": cover.poster.asset->url
 }`
 
 const COLUMNS: Array<{page: ProjectPage; title: string; note: string}> = [

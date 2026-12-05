@@ -1,7 +1,7 @@
 import {ImagesIcon} from '@sanity/icons/Images'
 import {defineField, defineType} from 'sanity'
-import {captionCreditFields, internalSafetyFields} from './blockFields'
-import {hiddenAllFieldsGroup, reviewRequiredGroup} from '../clientGroups'
+import {captionCreditFields} from './blockFields'
+import {hiddenAllFieldsGroup} from '../clientGroups'
 
 export const imagePair = defineType({
   name: 'imagePair',
@@ -10,7 +10,6 @@ export const imagePair = defineType({
   icon: ImagesIcon,
   groups: [
     {name: 'content', title: 'Content', default: true},
-    reviewRequiredGroup,
     hiddenAllFieldsGroup,
   ],
   fields: [
@@ -31,7 +30,6 @@ export const imagePair = defineType({
     }),
     defineField({name: 'sharedCaption', hidden: true, title: 'Shared caption', type: 'string', group: 'content'}),
     ...captionCreditFields,
-    ...internalSafetyFields,
   ],
-  preview: {select: {media: 'left.image', title: 'sharedCaption'}, prepare: ({media, title}) => ({title: title || 'Image pair', media})},
+  preview: {select: {media: 'left.mediaItem.image', title: 'sharedCaption'}, prepare: ({media, title}) => ({title: title || 'Image pair', media})},
 })

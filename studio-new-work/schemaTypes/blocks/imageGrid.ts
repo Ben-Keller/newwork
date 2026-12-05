@@ -1,7 +1,7 @@
 import {ImagesIcon} from '@sanity/icons/Images'
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {captionCreditFields, internalSafetyFields} from './blockFields'
-import {hiddenAllFieldsGroup, reviewRequiredGroup} from '../clientGroups'
+import {captionCreditFields} from './blockFields'
+import {hiddenAllFieldsGroup} from '../clientGroups'
 
 export const imageGrid = defineType({
   name: 'imageGrid',
@@ -10,7 +10,6 @@ export const imageGrid = defineType({
   icon: ImagesIcon,
   groups: [
     {name: 'content', title: 'Content', default: true},
-    reviewRequiredGroup,
     hiddenAllFieldsGroup,
   ],
   fields: [
@@ -42,7 +41,6 @@ export const imageGrid = defineType({
       options: {list: [{title: 'Stack', value: 'stack'}]},
     }),
     ...captionCreditFields,
-    ...internalSafetyFields,
   ],
   preview: {
     select: {media: 'images.0.image', count: 'images.length', title: 'caption'},

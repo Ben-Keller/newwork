@@ -9,7 +9,6 @@ import {imagePair} from './blocks/imagePair'
 import {shortLoop} from './blocks/shortLoop'
 import {textNote} from './blocks/textNote'
 import {video} from './blocks/video'
-import {note} from './documents/note'
 import {aboutPage} from './documents/aboutPage'
 import {contactPage} from './documents/contactPage'
 import {footerSettings} from './documents/footerSettings'
@@ -25,7 +24,6 @@ import {editorialFile} from './objects/editorialFile'
 import {editorialImage} from './objects/editorialImage'
 import {focalPoint} from './objects/focalPoint'
 import {imageItem} from './objects/imageItem'
-import {mediaAsset} from './objects/mediaAsset'
 import {portableText} from './objects/portableText'
 import {reelSettings} from './objects/reelSettings'
 import {splashSettings} from './objects/splashSettings'
@@ -44,7 +42,6 @@ const types = [
   footerSettings,
   work,
   mediaItem,
-  note,
   portableText,
   brandAsset,
   editorialImage,
@@ -62,7 +59,6 @@ const types = [
   splashSettings,
   btsArtwork,
   coverMedia,
-  mediaAsset,
   imageItem,
   heroImage,
   heroVideo,

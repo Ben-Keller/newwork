@@ -3,7 +3,6 @@ import {isNonEmptyString, isRecord, type UnknownRecord} from '../../shared/conte
 export interface CmsPayload {
   settings: UnknownRecord;
   projects: UnknownRecord[];
-  notes: UnknownRecord[];
 }
 
 function recordLabel(record: UnknownRecord, fallback: string): string {
@@ -39,18 +38,6 @@ function validateProject(project: UnknownRecord, index: number): void {
   if (errors.length) throw new Error(`${label} is missing or has invalid: ${errors.join(', ')}.`);
 }
 
-function validateNote(note: UnknownRecord, index: number): void {
-  const label = recordLabel(note, `note ${index + 1}`);
-  const errors = [
-    isNonEmptyString(note._id) || isNonEmptyString(note.id) ? undefined : 'id',
-    isNonEmptyString(note.title) ? undefined : 'title',
-    isNonEmptyString(note.summary) ? undefined : 'summary',
-    isNonEmptyString(note.date) ? undefined : 'date',
-    isRecord(note.media) ? undefined : 'media',
-  ].filter(Boolean);
-  if (errors.length) throw new Error(`${label} is missing or has invalid: ${errors.join(', ')}.`);
-}
-
 function requireNonEmptyFields(record: UnknownRecord, fields: readonly string[], label: string): void {
   const missing = fields.filter((field) => !isNonEmptyString(record[field]));
   if (missing.length) throw new Error(`${label} is missing required fields: ${missing.join(', ')}.`);
@@ -59,7 +46,6 @@ function requireNonEmptyFields(record: UnknownRecord, fields: readonly string[],
 export function parseCmsPayload(input: {
   settings: unknown;
   projects: unknown;
-  notes: unknown;
 }): CmsPayload {
   if (!isRecord(input.settings)) throw new Error('siteSettings must be an object.');
   if (!isNonEmptyString(input.settings.siteName)) throw new Error('siteSettings.siteName is required.');
@@ -88,8 +74,6 @@ export function parseCmsPayload(input: {
   if (!isRecord(input.settings.footer)) throw new Error('The footerSettings singleton is required.');
 
   const projects = recordArray(input.projects, 'projects');
-  const notes = recordArray(input.notes, 'notes');
   projects.forEach(validateProject);
-  notes.forEach(validateNote);
-  return {settings: input.settings, projects, notes};
+  return {settings: input.settings, projects};
 }

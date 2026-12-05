@@ -1,15 +1,5 @@
 export type UnknownRecord = Record<string, unknown>;
 
-export const PUBLICATION_BLOCKING_FLAGS = [
-  'needsReview',
-  'doNotPublishWithoutExplicitApproval',
-  'prototypeOnly',
-  'previewIsPlaceholder',
-  'altNeedsReview',
-  'needsApprovedEmbed',
-  'needsApprovedMaster',
-] as const;
-
 export const PUBLIC_MEDIA_BLOCK_TYPES = new Set([
   'heroImage',
   'heroVideo',

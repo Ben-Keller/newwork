@@ -4,12 +4,9 @@ import {auditPublishedSanity} from '../../src/lib/content/sanity-audit';
 type AuditFixture = {
   singletonCounts: Record<string, number>;
   aboutPage: Record<string, string>;
-  workPage: {notesEnabled: boolean; gallery: Array<Record<string, unknown>>};
+  workPage: {gallery: Array<Record<string, unknown>>};
   workDocuments: Array<Record<string, unknown>>;
   publicWorkIds: string[];
-  legacyProjectCount: number;
-  notes: Array<Record<string, unknown>>;
-  publicNoteIds: string[];
 };
 
 function validSnapshot(): AuditFixture {
@@ -41,7 +38,6 @@ function validSnapshot(): AuditFixture {
     },
     aboutPage,
     workPage: {
-      notesEnabled: false,
       gallery: [{
         _key: 'arc',
         assetId: 'asset.arc',
@@ -57,7 +53,6 @@ function validSnapshot(): AuditFixture {
       _id: 'work.arc',
       title: 'Arc',
       slug: 'arc',
-      editorialStatus: 'approved',
       assets: [{
         _id: 'asset.arc',
         title: 'Arc cover',
@@ -68,9 +63,6 @@ function validSnapshot(): AuditFixture {
       }],
     }],
     publicWorkIds: ['work.arc'],
-    legacyProjectCount: 0,
-    notes: [],
-    publicNoteIds: [],
   };
 }
 
@@ -82,8 +74,6 @@ describe('published Sanity release audit', () => {
       summary: {
         galleryPlacements: 1,
         galleryVideoPlacements: 0,
-        legacyProjects: 0,
-        publicNotes: 0,
         publicWorks: 1,
         works: 1,
       },
@@ -97,7 +87,6 @@ describe('published Sanity release audit', () => {
       _id: 'work.hidden',
       title: 'Hidden approved work',
       slug: 'hidden',
-      editorialStatus: 'approved',
     });
     snapshot.workPage.gallery = [{
       _key: 'legacy',
@@ -105,16 +94,14 @@ describe('published Sanity release audit', () => {
       workType: undefined,
       legacyProjectId: 'project.arc',
     }];
-    snapshot.legacyProjectCount = 16;
 
-    const result = auditPublishedSanity(snapshot, new Date('2026-08-27T00:00:00Z'));
+    const result = auditPublishedSanity(snapshot);
     expect(result.errors).toEqual(expect.arrayContaining([
       expect.stringContaining('openingHeadline'),
       expect.stringContaining('Hidden approved work'),
       expect.stringContaining('must reference a flat Asset document'),
     ]));
     expect(result.warnings).toEqual(expect.arrayContaining([
-      '16 legacy Project rollback documents remain in the dataset.',
       expect.stringContaining('is in no Project and is not ready to show'),
     ]));
   });
@@ -132,7 +119,7 @@ describe('published Sanity release audit', () => {
       looseAssetPublic: true,
     });
 
-    const result = auditPublishedSanity(snapshot, new Date('2026-08-27T00:00:00Z'));
+    const result = auditPublishedSanity(snapshot);
     expect(result.errors.join('\n')).not.toContain('loose');
     expect(result.warnings.join('\n')).not.toContain('loose');
   });

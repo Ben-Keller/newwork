@@ -1,7 +1,6 @@
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {hiddenAllFieldsGroup} from '../clientGroups'
-import {collectBlockingSafetyFlags, isRecord} from '../validation'
 import {safeFormspreeEndpoint} from '../../shared/content-policy'
 
 export const contactPage = defineType({
@@ -53,12 +52,5 @@ export const contactPage = defineType({
     defineField({name: 'seo', title: 'Contact-page SEO', type: 'seoFields', group: 'seo'}),
   ],
   initialValue: {heading: 'Contact Us'},
-  validation: (Rule) => Rule.custom((value) => {
-    if (!isRecord(value)) return true
-    const blockers = collectBlockingSafetyFlags(value.seo)
-    return blockers.length
-      ? `Clear Contact-page publication flags: ${blockers.join(', ')}.`
-      : true
-  }),
   preview: {prepare: () => ({title: 'Contact page', subtitle: 'Email, enquiry form and social links'})},
 })

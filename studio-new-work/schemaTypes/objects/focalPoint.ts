@@ -18,19 +18,10 @@ export const focalPoint = defineType({
       type: 'number',
       validation: (Rule) => Rule.min(0).max(1),
     }),
-    defineField({
-      name: 'needsReview',
-      title: 'Crop needs review',
-      type: 'boolean',
-      initialValue: false,
-    }),
   ],
   preview: {
-    select: {x: 'x', y: 'y', needsReview: 'needsReview'},
-    prepare: ({x, y, needsReview}) => ({
-      title: `x ${Number(x ?? 0.5).toFixed(2)}, y ${Number(y ?? 0.5).toFixed(2)}`,
-      subtitle: needsReview ? 'Needs crop review' : 'Reviewed',
-    }),
+    select: {x: 'x', y: 'y'},
+    prepare: ({x, y}) => ({title: `x ${Number(x ?? 0.5).toFixed(2)}, y ${Number(y ?? 0.5).toFixed(2)}`}),
   },
 })
 

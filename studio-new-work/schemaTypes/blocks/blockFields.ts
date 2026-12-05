@@ -7,7 +7,6 @@ import {
   isWebVttAssetReference,
 } from '../validation'
 import {YOUTUBE_ID_PATTERN} from '../../shared/content-policy'
-import {hideResolvedReviewField} from '../clientGroups'
 
 export const captionCreditFields = [
   defineField({name: 'caption', title: 'Caption', type: 'string', group: 'content'}),
@@ -39,102 +38,12 @@ export function libraryMediaField(kind: 'image' | 'video') {
     description: kind === 'image'
       ? 'Choose one of this Project’s photos. Add photos in the Photos & films tab.'
       : 'Choose one of this Project’s films. Add films in the Photos & films tab.',
-    hidden: ({parent}) => kind === 'image'
-      ? Boolean(parent?.image)
-      : Boolean(parent?.source || parent?.remoteSource || parent?.vimeoId || parent?.youtubeId || parent?.externalUrl),
+    validation: (Rule) => kind === 'image' ? Rule.required() : Rule,
+    hidden: kind === 'image'
+      ? undefined
+      : ({parent}) => Boolean(parent?.source || parent?.remoteSource || parent?.vimeoId || parent?.youtubeId || parent?.externalUrl),
   })
 }
-
-/** A picture uploaded straight into a section, from before sections chose the Project's photos. Shown only while one is set. */
-export const hiddenUnlessSet = ({parent, value}: {parent?: {mediaItem?: unknown}; value?: unknown}) => Boolean(parent?.mediaItem) || !value
-
-/** A section's own description, only for a picture uploaded into it: a chosen photo brings its own. */
-export const hiddenWithLibraryPhoto = ({parent}: {parent?: {mediaItem?: unknown}}) => Boolean(parent?.mediaItem)
-
-export const internalSafetyFields = [
-  defineField({name: 'needsReview', title: 'Needs review', type: 'boolean', group: 'internal', initialValue: false, hidden: hideResolvedReviewField}),
-  defineField({
-    name: 'prototypeOnly',
-    title: 'Prototype only',
-    type: 'boolean',
-    group: 'internal',
-    initialValue: false,
-    hidden: hideResolvedReviewField,
-    validation: (Rule) =>
-      Rule.custom((value) =>
-        value === true ? 'Prototype-only media is blocked from production queries.' : true,
-      ).warning(),
-  }),
-  defineField({
-    name: 'altNeedsReview',
-    title: 'Alt text needs review',
-    type: 'boolean',
-    group: 'internal',
-    initialValue: false,
-    hidden: hideResolvedReviewField,
-    validation: (Rule) =>
-      Rule.custom((value) =>
-        value === true ? 'Add a description, or mark the picture decorative.' : true,
-      ).warning(),
-  }),
-  defineField({
-    name: 'needsApprovedEmbed',
-    title: 'Needs approved embed',
-    type: 'boolean',
-    group: 'internal',
-    initialValue: false,
-    hidden: hideResolvedReviewField,
-    validation: (Rule) =>
-      Rule.custom((value) =>
-        value === true ? 'Obtain approval for this player/embed before publication.' : true,
-      ).warning(),
-  }),
-  defineField({
-    name: 'needsApprovedMaster',
-    title: 'Needs approved master',
-    type: 'boolean',
-    group: 'internal',
-    initialValue: false,
-    hidden: hideResolvedReviewField,
-    validation: (Rule) =>
-      Rule.custom((value) =>
-        value === true ? 'Replace the portfolio rendition with an approved master.' : true,
-      ).warning(),
-  }),
-  defineField({
-    name: 'previewIsPlaceholder',
-    title: 'Preview is a placeholder',
-    type: 'boolean',
-    group: 'internal',
-    initialValue: false,
-    hidden: hideResolvedReviewField,
-    validation: (Rule) =>
-      Rule.custom((value) =>
-        value === true ? 'This preview is not a finished film.' : true,
-      ).warning(),
-  }),
-  defineField({
-    name: 'doNotPublishWithoutExplicitApproval',
-    title: 'Do not publish without explicit approval',
-    type: 'boolean',
-    group: 'internal',
-    initialValue: false,
-    hidden: hideResolvedReviewField,
-    validation: (Rule) =>
-      Rule.custom((value) =>
-        value === true ? 'Document approval, then deliberately clear this blocker.' : true,
-      ).warning(),
-  }),
-  defineField({
-    name: 'sourceDurationSeconds',
-    title: 'Original source duration (seconds)',
-    type: 'number',
-    group: 'internal',
-    hidden: true,
-    readOnly: true,
-    validation: (Rule) => Rule.positive(),
-  }),
-]
 
 export const videoSourceFields = [
   libraryMediaField('video'),

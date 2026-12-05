@@ -8,8 +8,6 @@ import fixtureSettings from '../content/local/site-settings.json';
 import attributionRecords from '../content/local/asset-attribution.json';
 import { michaelPhotoWork } from '../content/local/michael-gallery';
 import {
-  notesQuery,
-  previewNotesQuery,
   previewProjectsQuery,
   previewSiteSettingsQuery,
   projectsQuery,
@@ -42,7 +40,6 @@ import {
   hasEligibleEnabledReel,
   isProductionEligible,
   withPublicContentBlocks,
-  isProductionEligibleNote,
 } from './content/publication';
 import {
   VIMEO_ID_PATTERN,
@@ -70,7 +67,6 @@ import type {
   ImageView,
   FooterSettingsView,
   NavigationDestination,
-  NoteView,
   ProjectOwner,
   ProjectType,
   ProjectView,
@@ -104,7 +100,6 @@ export {
   adjacentProjects,
   buildWorkGallery,
   isProductionEligible,
-  isProductionEligibleNote,
   sortProjects,
   workGalleryEntryId,
 };
@@ -704,7 +699,7 @@ function normalizeNavigation(value: unknown): SiteSettingsView['navigation'] {
     const label = stringFrom(item?.label);
     const destination = enumValue(
       item?.destination,
-      ['work', 'about', 'notes', 'contact'] as const,
+      ['work', 'about', 'contact'] as const,
     );
     if (!label || !destination) return [];
     return [{
@@ -830,7 +825,7 @@ function normalizeFooter(value: unknown, mode: ContentMode = 'prototype'): Foote
         const label = stringFrom(link?.label);
         const destination = enumValue(
           link?.destination,
-          ['work', 'about', 'notes', 'contact', 'external'] as const,
+          ['work', 'about', 'contact', 'external'] as const,
         );
         const url = destination === 'external' ? safeHttpsUrl(link?.url) : undefined;
         if (!label || !destination || (destination === 'external' && !url)) return [];
@@ -941,57 +936,8 @@ export function normalizeSiteSettings(
       : [],
     splash: normalizeSplash(workPage?.splash),
     reel: normalizeReel(workPage?.reel || fixtureFallback.reel),
-    notesEnabled: Boolean(workPage ? workPage.notesEnabled : fixtureFallback.notesEnabled),
     defaultSeo: normalizeSeo(raw.defaultSeo) || { noIndex: true },
     footer: normalizeFooter(raw.footer, mode),
-  };
-}
-
-function normalizeNote(raw: UnknownRecord): NoteView {
-  const slug = typeof raw.slug === 'string' ? raw.slug : recordOrEmpty(raw.slug).current;
-  const mediaRaw = recordOrEmpty(raw.media);
-  let media: ImageView | VideoView;
-  if (mediaRaw.kind === 'image' || mediaRaw.image) {
-    media = resolveImage(mediaRaw.image, {
-      alt: mediaRaw.alt,
-      needsReview: Boolean(mediaRaw.altNeedsReview),
-      caption: mediaRaw.caption,
-      credit: mediaRaw.credit,
-    });
-  } else {
-    const parsedWatch = parseApprovedWatchUrl(mediaRaw.remoteUrl);
-    const remoteUrl = parsedWatch?.href;
-    const provider = parsedWatch?.provider;
-    media = normalizeVideo({
-      source: mediaRaw.file,
-      poster: mediaRaw.poster,
-      alt: mediaRaw.alt,
-      externalUrl: remoteUrl,
-      vimeoId: provider === 'vimeo' ? mediaRaw.remotePlayerId : undefined,
-      youtubeId: provider === 'youtube' ? mediaRaw.remotePlayerId : undefined,
-      width: mediaRaw.intrinsicWidth,
-      height: mediaRaw.intrinsicHeight,
-      aspectRatio: mediaRaw.intrinsicWidth && mediaRaw.intrinsicHeight
-        ? `${mediaRaw.intrinsicWidth}:${mediaRaw.intrinsicHeight}`
-        : undefined,
-      caption: mediaRaw.caption,
-      credit: mediaRaw.credit,
-      transcript: mediaRaw.transcript,
-      captionsFile: mediaRaw.captionsFile,
-      captionsLanguage: mediaRaw.captionsLanguage,
-      captionsLabel: mediaRaw.captionsLabel,
-      accessibleDescription: mediaRaw.alt,
-    }, String(raw.title));
-  }
-  return {
-    id: String(raw.id || raw._id),
-    title: String(raw.title),
-    slug: String(slug),
-    date: String(raw.date),
-    summary: String(raw.summary || ''),
-    media,
-    body: normalizeRichText(raw.body),
-    seo: normalizeSeo(raw.seo),
   };
 }
 
@@ -1021,7 +967,6 @@ function prototypeContent(): SiteContent {
     hiddenProjects: [],
     hiddenAssets: [],
     galleryEntries: buildPrototypeWorkGallery(projects, michaelPhotoWork.id),
-    notes: [],
   };
 }
 
@@ -1069,11 +1014,7 @@ async function sanityContent(mode: 'preview' | 'production'): Promise<SiteConten
         throw new Error('A public page singleton still contains a blocking review or approval flag.');
       }
     }
-    const preliminarySettings = normalizeSiteSettings(settingsRaw as UnknownRecord, mode);
-    const notesRaw = preliminarySettings.notesEnabled
-      ? await client.fetch(mode === 'preview' ? previewNotesQuery : notesQuery)
-      : [];
-    const parsed = parseCmsPayload({settings: settingsRaw, projects: projectsRaw, notes: notesRaw});
+    const parsed = parseCmsPayload({settings: settingsRaw, projects: projectsRaw});
     const settings = normalizeSiteSettings(parsed.settings, mode);
     if (mode === 'production' && settings.showReel && !hasEligibleEnabledReel(settings.reel)) {
       throw new Error('The enabled Reel is missing an approved poster or hosted source.');
@@ -1089,15 +1030,12 @@ async function sanityContent(mode: 'preview' | 'production'): Promise<SiteConten
       throw new Error('Production requires at least one approved project featured on the home page.');
     }
     if (mode === 'production' && settings.manifestoNeedsReview) settings.manifesto = undefined;
-    const notes = settings.notesEnabled || mode === 'preview'
-      ? (mode === 'production' ? parsed.notes.filter(isProductionEligibleNote) : parsed.notes).map(normalizeNote)
-      : [];
     const galleryEntries = buildWorkGallery(
       projects.filter((project) => mode !== 'production' || project.featuredOnHome),
       settings.workGallery,
     );
     const hiddenAssets = hiddenAssetWorks((settingsRaw as UnknownRecord).hiddenAssets);
-    return { mode, settings, projects, hiddenProjects, hiddenAssets, galleryEntries, notes };
+    return { mode, settings, projects, hiddenProjects, hiddenAssets, galleryEntries };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Sanity ${mode} content could not be loaded; fixture fallback is disabled. ${message}`);

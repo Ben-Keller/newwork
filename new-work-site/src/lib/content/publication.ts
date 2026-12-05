@@ -171,31 +171,6 @@ export function isProductionEligible(project: UnknownRecord): boolean {
   ));
 }
 
-export function isProductionEligibleNote(raw: UnknownRecord): boolean {
-  const slug = typeof raw.slug === 'string' ? raw.slug : recordOrEmpty(raw.slug).current;
-  if (!isNonEmptyString(raw.title) || !isNonEmptyString(slug) || !isNonEmptyString(raw.date)) return false;
-  if (!isNonEmptyString(raw.summary) || String(raw.summary).length > 220) return false;
-  const media = raw.media && typeof raw.media === 'object' ? raw.media as UnknownRecord : undefined;
-  if (!media) return false;
-  if (media.kind === 'image' || media.image) {
-    return isApprovedSanityAsset(media.image, 'image')
-      && Boolean(media.decorative || isNonEmptyString(media.alt));
-  }
-  if (!isApprovedSanityAsset(media.poster, 'image')) return false;
-  if (media.remoteUrl && !safeApprovedWatchUrl(media.remoteUrl)) return false;
-  if (media.file && !safeHostedVideoUrl(sourceUrl(media.file))) return false;
-  if (media.captionsFile && !safeWebVttUrl(sourceUrl(media.captionsFile))) return false;
-  const hasHostedFile = Boolean(safeHostedVideoUrl(sourceUrl(media.file)));
-  const remoteUrl = safeApprovedWatchUrl(media.remoteUrl);
-  if (!hasHostedFile && !remoteUrl) return false;
-  if (media.remotePlayerId) {
-    if (!remoteUrl || typeof media.remotePlayerId !== 'string') return false;
-    const parsed = parseApprovedWatchUrl(remoteUrl);
-    if (!parsed || parsed.providerId !== media.remotePlayerId) return false;
-  }
-  return true;
-}
-
 export function hasEligibleEnabledReel(reel: ReelView): boolean {
   if (!reel.enabled) return true;
   if (reel.vimeoUrl) return parseApprovedWatchUrl(reel.vimeoUrl)?.provider === 'vimeo';

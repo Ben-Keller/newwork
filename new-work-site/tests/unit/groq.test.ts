@@ -5,7 +5,6 @@ import {
   PREVIEW_PROJECT_DETAILS_QUERY,
   PREVIEW_SITE_SETTINGS_QUERY,
   PUBLIC_ASSET_FILTER,
-  PUBLIC_NOTE_FILTER,
   PUBLIC_PROJECT_FILTER,
   SITE_SETTINGS_QUERY,
 } from '../../sanity/queries';
@@ -28,9 +27,6 @@ function approvedProject() {
     _type: 'project',
     title: 'Approved project',
     slug: {current: 'approved-project'},
-    visible: true,
-    featuredOnHome: true,
-    homeOrder: 10,
     cover: {
       poster: {asset: {_ref: 'image-cover'}},
       alt: 'A confirmed project cover.',
@@ -38,8 +34,7 @@ function approvedProject() {
     contentBlocks: [{
       _key: 'hero',
       _type: 'heroImage',
-      image: {asset: {_ref: 'image-hero'}},
-      alt: 'A confirmed hero image.',
+      mediaItem: {_type: 'reference', _ref: 'asset.project.approved'},
     }],
     types: ['Photography'],
   };
@@ -59,31 +54,13 @@ function approvedAsset(projectId = 'project.approved') {
   };
 }
 
-function approvedNote() {
-  return {
-    _id: 'note.approved',
-    _type: 'note',
-    title: 'Approved note',
-    slug: {current: 'approved-note'},
-    summary: 'One confirmed sentence.',
-    date: '2025-01-01',
-    visible: true,
-    media: {
-      kind: 'image',
-      image: {asset: {_ref: 'image-note'}},
-      alt: 'A confirmed note image.',
-    },
-  };
-}
-
 describe('public GROQ safety filters', () => {
   it('accepts only the fully approved project', async () => {
     const approved = approvedProject();
     const blocked = [
-      {...approved, _id: 'blocked', doNotPublishWithoutExplicitApproval: true},
-      {...approved, _id: 'placeholder', cover: {...approved.cover, previewIsPlaceholder: true}},
-      {...approved, _id: 'blocker', contentBlocks: [{...approved.contentBlocks[0], needsApprovedMaster: true}]},
-      {...approved, _id: 'missing-image', contentBlocks: [{...approved.contentBlocks[0], image: undefined}]},
+      {...approved, _id: 'no-cover', cover: {...approved.cover, poster: undefined}},
+      {...approved, _id: 'no-sections', contentBlocks: []},
+      {...approved, _id: 'missing-image', contentBlocks: [{...approved.contentBlocks[0], mediaItem: undefined}]},
     ];
     const assets = [approved, ...blocked].map((project) => approvedAsset(project._id));
     expect(await idsFor(PUBLIC_PROJECT_FILTER, [approved, ...blocked, ...assets])).toEqual(['project.approved']);
@@ -102,16 +79,6 @@ describe('public GROQ safety filters', () => {
     expect(await idsFor(PUBLIC_ASSET_FILTER, [approved, incomplete])).toEqual([approved._id]);
     expect(await idsFor(PUBLIC_PROJECT_FILTER, [project, approved, incomplete])).toEqual([]);
   });
-
-  it('accepts only the fully approved note', async () => {
-    const approved = approvedNote();
-    const blocked = [
-      {...approved, _id: 'note-hidden', visible: false},
-      {...approved, _id: 'note-alt', media: {...approved.media, alt: ''}},
-      {...approved, _id: 'note-review', media: {...approved.media, needsReview: true}},
-    ];
-    expect(await idsFor(PUBLIC_NOTE_FILTER, [approved, ...blocked])).toEqual(['note.approved']);
-  });
 });
 
 describe('project presentation projections', () => {
@@ -120,10 +87,6 @@ describe('project presentation projections', () => {
     ['preview detail', PREVIEW_PROJECT_DETAILS_QUERY],
   ])('includes every editable presentation field in the %s query', (_label, query) => {
     [
-      'homeCardSize',
-      'homeColumn',
-      'homeOffset',
-      'homeTreatment',
       'projectTheme',
       'accentColor',
       'titleTreatment',

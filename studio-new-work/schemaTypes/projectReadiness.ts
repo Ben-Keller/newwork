@@ -1,5 +1,5 @@
 import {pageIsOn} from './projectPage'
-import {collectBlockingSafetyFlags, describeFlagLocations, hasAssetReference, isRecord} from './validation'
+import {hasAssetReference, isRecord} from './validation'
 
 /**
  * Everything that keeps a Project off the website, in plain language. Shared
@@ -75,13 +75,6 @@ export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]):
       }
     })
   }
-  const flags = collectBlockingSafetyFlags({
-    ...value,
-    ...(feature ? {contentBlocks: []} : {}),
-    needsReview: false,
-    cover: {...cover, focalPoint: undefined},
-  })
-  if (flags.length) items.push({text: `Untick the boxes under "Review required" on ${describeFlagLocations(flags)}`})
   return items
 }
 

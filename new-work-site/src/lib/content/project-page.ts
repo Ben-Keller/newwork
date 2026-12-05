@@ -8,10 +8,7 @@
  */
 export type ProjectPage = 'notYet' | 'byLink' | 'live';
 
-/** With no setting, a page is not launched: nothing goes live by default.
- * The retired "Hidden page" switch still means Hidden. */
+/** With no setting, a page is not launched: nothing goes live by default. */
 export function projectPage(raw: Record<string, unknown>): ProjectPage {
-  const stored = raw.pageStatus;
-  if (stored === 'notYet' || stored === 'byLink' || stored === 'live') return stored;
-  return raw.unlisted === true ? 'byLink' : 'notYet';
+  return raw.pageStatus === 'byLink' || raw.pageStatus === 'live' ? raw.pageStatus : 'notYet';
 }

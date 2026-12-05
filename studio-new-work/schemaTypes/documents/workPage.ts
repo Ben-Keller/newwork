@@ -1,6 +1,6 @@
 import {HomeIcon} from '@sanity/icons/Home'
 import {defineArrayMember, defineField, defineType} from 'sanity'
-import {collectBlockingSafetyFlags, isRecord, wordCount} from '../validation'
+import {isRecord, wordCount} from '../validation'
 import {hiddenAllFieldsGroup} from '../clientGroups'
 import {galleryGrid} from '../../components/GalleryTile'
 import {DefaultOnInput} from '../../components/DefaultOnInput'
@@ -100,31 +100,12 @@ export const workPage = defineType({
       initialValue: {enabled: false, startMuted: true, aspectRatio: '16:9'},
       validation: (Rule) => Rule.required(),
     }),
-    defineField({
-      name: 'notesEnabled',
-      title: 'Show Notes on the website',
-      type: 'boolean',
-      group: 'modules',
-      initialValue: false,
-      hidden: true,
-      readOnly: true,
-      deprecated: {reason: 'Notes are not part of the current client website workflow.'},
-    }),
     defineField({name: 'seo', title: 'Work-page SEO', type: 'seoFields', group: 'seo'}),
   ],
   initialValue: {
     introName: 'New Work',
     reel: {enabled: false, startMuted: true, aspectRatio: '16:9'},
-    notesEnabled: false,
   },
-  validation: (Rule) => Rule.custom((value) => {
-    if (!isRecord(value)) return true
-    const reel = isRecord(value.reel) && value.reel.visible !== false && value.reel.enabled === true ? value.reel : undefined
-    const blockers = collectBlockingSafetyFlags({reel, splash: value.splash, seo: value.seo, btsArtworks: value.btsArtworkMode === 'custom' && Array.isArray(value.btsArtworks) ? value.btsArtworks.filter(item => !isRecord(item) || item.hidden !== true) : undefined})
-    return blockers.length
-      ? `Clear Work-page publication flags: ${blockers.join(', ')}.`
-      : true
-  }),
   preview: {
     prepare: () => ({title: 'Work page', subtitle: 'Opening copy, Work order and reel'}),
   },
