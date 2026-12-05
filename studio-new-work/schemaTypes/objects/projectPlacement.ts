@@ -87,7 +87,7 @@ export const workPlacement = defineType({
     prepare: ({title, media, fallbackMedia, asset, clientLabel, projectClient, btsCaption, placementKey}) => ({
       title: btsCaption || title || clientLabel || asset || 'Choose a photo or film',
       // Read by the grid tile caption (components/GalleryTile).
-      client: clientLabel || projectClient,
+      client: title ? clientLabel || projectClient : 'Not in a Project',
       placementKey,
       // An Asset's own client label is what the gallery board shows.
       subtitle: title ? clientLabel || asset : 'Not in a Project yet',

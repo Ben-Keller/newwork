@@ -169,18 +169,18 @@ page('1.1 / Project details', f'''
 
 page('1.2 / Photos &amp; films', f'''
   <p class="lead">Add and arrange a Project’s photos and films on its <b>Photos &amp; films</b> tab. One you cannot place yet can wait in <b>Asset library → Not in a Project</b>.</p>
-  {row(shot('photos', PROJ, 790, 280, 510, 265, [(1, 129, 377), (2, 700, 352), (3, 129, 745), (4, 129, 475)]),
+  {row(shot('photos', PROJ, 790, 280, 510, 265, [(1, 129, 362), (2, 688, 334), (3, 129, 700), (4, 129, 440)]),
       step(1, 'Drop photos onto the box,', 'or click <b>Add photos</b>. Each becomes part of this Project.'),
       step(2, 'Add film', 'opens a new film beside the Project. Paste its Vimeo or YouTube link, then click <b>Use the film’s own still</b> for its poster.'),
       step(3, 'Describe every picture', 'in the box under it: what someone would see. A tile outlined in yellow still needs one.'),
       step(4, 'Drag tiles to reorder.', 'The first, marked <b>Opening image</b>, opens the Project page.'))}
-  {row('<div style="display:grid;gap:8pt">' + shot('asset', 188, 790, 125, 650, 190) + shot('asset-describe', 188, 790, 200, 520, 190) + '</div>',
+  {row('<div style="display:grid;gap:8pt">' + shot('asset', 160, 790, 150, 580, 190) + shot('asset-describe', 160, 790, 220, 590, 190) + '</div>',
       step('', 'Click a tile to open it', 'beside the Project, with the picture first.'),
       table(('Description', 'What the picture shows, for people who cannot see it. Required.'),
             ('Decorative', 'Only when the picture adds nothing the nearby text does not already say.'),
             ('Title', 'For finding it in the Studio. Not shown on the website.'),
-            ('Project', 'The Project it belongs to. Its gallery tile opens this Project.'),
-            ('Client label', 'Optional: a different client name for this tile only.'),
+            ('Project', 'Optional. Its gallery tile opens this Project; with none yet, the tile opens a pop-up.'),
+            ('Client label', 'The client the homepage shows for this tile. Needed while it is in no Project.'),
             ('Caption &amp; credit', 'An optional caption under its pop-up, and a credit.')),
       tip('When you publish the Project, its finished photos and films publish with it: the button reads <b>Publish with 3 photos and films</b>.'))}
 ''')

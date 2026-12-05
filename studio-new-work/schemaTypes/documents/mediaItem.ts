@@ -41,7 +41,7 @@ async function workPageLinkError(value: unknown, context: ValidationContext): Pr
   )
   return published
     ? true
-    : `This Asset is on the Work page (${where}), so its Project must be published first. Publish the Project, then this Asset.`
+    : `This is on the Work page (${where}), so its Project must be published first. Publish the Project, then this.`
 }
 
 /** Explains what the website will do with this Asset's current link. */
@@ -62,11 +62,11 @@ async function projectLinkWarning(value: unknown, context: ValidationContext): P
 
 export const mediaItem = defineType({
   name: 'mediaItem',
-  title: 'Asset',
+  title: 'Photo or film',
   type: 'document',
   icon: ImagesIcon,
   groups: [
-    {name: 'content', title: 'Asset', default: true},
+    {name: 'content', title: 'Details', default: true},
     {name: 'usage', title: 'Caption & credit'},
     // Every field in it is hidden.
     {name: 'internal', title: 'Internal', hidden: true},

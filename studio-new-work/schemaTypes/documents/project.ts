@@ -63,7 +63,7 @@ async function approvedProjectAssetsError(
     }`,
     {workId},
   )
-  if (!assets.length) return 'Link at least one Asset to this Project before publishing it.'
+  if (!assets.length) return 'Add at least one photo or film in the Photos & films tab before publishing.'
   const blocked = assets.filter((asset) => !asset.hasMedia || !asset.accessible)
   return blocked.length === 0 ? true
     : `${blocked.length} linked Project assets cannot be published. Each needs valid media and accessibility text.`

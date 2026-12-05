@@ -14,7 +14,7 @@ function uniqueGalleryAssets(value: unknown): true | string {
   ))
   return new Set(assetIds).size === assetIds.length
     ? true
-    : 'The same Asset can appear in the front gallery only once.'
+    : 'This photo or film is already in the gallery. Each can appear once.'
 }
 
 /**
