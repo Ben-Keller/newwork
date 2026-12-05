@@ -16,6 +16,12 @@ function uniqueGalleryAssets(value: unknown): true | string {
     : 'The same Asset can appear in the front gallery only once.'
 }
 
+/**
+ * The gallery grids always show every tile: the Studio's "Show all items"
+ * collapse would hide the order the client is arranging.
+ * (collapseItemsAfter arrived in a later Sanity than the installed types.)
+ */
+const GRID_OPTIONS = {layout: 'grid' as const, collapseItemsAfter: false}
 export const workPage = defineType({
   name: 'workPage',
   title: 'Work page',
@@ -35,8 +41,8 @@ export const workPage = defineType({
     defineField({name: 'galleryCount', title: 'Gallery tiles shown', type: 'number', group: 'gallery', initialValue: 16, description: 'Show the top eligible Front gallery entries, up to this number. Default: 16. Additional entries stay hidden. Multiples of four give complete desktop rows.', validation: Rule => Rule.integer().min(1).max(40)}),
     defineField({name: 'showBts', title: 'Show Behind the scenes', type: 'boolean', group: 'bts', initialValue: true, description: 'Turn off to hide the section without deleting its photos. Unset means shown.'}),
     defineField({name: 'btsCount', title: 'BTS photos shown', type: 'number', group: 'bts', initialValue: 12, description: 'Show the top selected photographs, up to this number. Default: 12. With the original storyboard, 11 fills three full rows on desktop.', validation: Rule => Rule.integer().min(1).max(24)}),
-    defineField({name: 'behindTheScenes', title: 'Pinboard photographs', type: 'array', group: 'bts', description: 'Drag photographs into order. The first entries appear, up to BTS photos shown; later ones are dimmed and marked Not shown. Add photographs to the Asset library first. Remove them all to hide the section.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid({countField: 'btsCount', defaultCount: 12})}, options: {layout: 'grid'}, validation: Rule => Rule.custom(uniqueGalleryAssets)}),
-    defineField({name: 'btsArtworks', title: 'Pinboard artwork', type: 'array', group: 'bts', of: [defineArrayMember({type: 'btsArtwork'})], options: {layout: 'grid'}, description: 'Sketches and graphics pinned between the photographs, such as the original storyboard. Open a piece to choose which photo it follows, its size and tilt. Remove them all for a board of photographs only.'}),
+    defineField({name: 'behindTheScenes', title: 'Pinboard photographs', type: 'array', group: 'bts', description: 'Drag photographs into order. The first entries appear, up to BTS photos shown; later ones are dimmed and marked Not shown. Add photographs to the Asset library first. Remove them all to hide the section.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid({countField: 'btsCount', defaultCount: 12})}, options: GRID_OPTIONS, validation: Rule => Rule.custom(uniqueGalleryAssets)}),
+    defineField({name: 'btsArtworks', title: 'Pinboard artwork', type: 'array', group: 'bts', of: [defineArrayMember({type: 'btsArtwork'})], options: GRID_OPTIONS, description: 'Sketches and graphics pinned between the photographs, such as the original storyboard. Open a piece to choose which photo it follows, its size and tilt. Remove them all for a board of photographs only.'}),
     defineField({name: 'btsUseFallback', hidden: true, title: 'Use portfolio photos when empty', type: 'boolean', group: 'bts', initialValue: true, description: 'Turn off to hide the section until you select BTS photographs. Unset keeps the existing portfolio fallback.'}),
     defineField({name: 'splash', title: 'Opening splash', type: 'splashSettings', group: 'splash'}),
     defineField({name: 'oliverRevision', title: 'Revision migration', type: 'string', hidden: true, readOnly: true}),
@@ -74,11 +80,11 @@ export const workPage = defineType({
       group: 'gallery',
       description: 'Drag to reorder. The first entries appear on the homepage, up to Gallery tiles shown (16 unless changed); later ones are dimmed and marked Not shown. Films are spread across the rows. Removing an entry never deletes its Asset or Project.',
       of: [defineArrayMember({type: 'workPlacement'})],
-      components: {input: galleryGrid({countField: 'galleryCount', defaultCount: 16, showOpens: true})},
-      options: {layout: 'grid'},
+      components: {input: galleryGrid({countField: 'galleryCount', defaultCount: 16})},
+      options: GRID_OPTIONS,
       validation: (Rule) => Rule.required().min(1).custom(uniqueGalleryAssets),
     }),
-    defineField({name: 'galleryReserve', title: 'Reserve gallery assets', type: 'array', group: 'gallery', description: 'Saved placements that are not shown on the homepage. To use one, replace an item in Front gallery with the same Asset.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid({showOpens: true})}, options: {layout: 'grid'}}),
+    defineField({name: 'galleryReserve', title: 'Reserve gallery assets', type: 'array', group: 'gallery', description: 'Saved placements that are not shown on the homepage. To use one, replace an item in Front gallery with the same Asset.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid()}, options: GRID_OPTIONS}),
     defineField({name: 'tickerWords', title: 'Ticker messages', type: 'array', group: 'ticker', description: 'Messages rotate with the selected city clocks. Long messages page within the single-line Tall board.', of: [defineArrayMember({type: 'string', validation: (Rule) => Rule.required().max(60)})], initialValue: ['Film + photo', 'In production'], validation: (Rule) => Rule.min(1).max(12)}),
     defineField({name: 'tickerCities', title: 'City clocks', type: 'array', group: 'ticker', description: 'Actual local times rotate between messages. Leave empty for messages only.', of: [defineArrayMember({type: 'string', options: {list: [{title: 'San Francisco', value: 'sf'}, {title: 'Los Angeles', value: 'la'}, {title: 'New York', value: 'nyc'}]}})], initialValue: ['sf', 'la', 'nyc'], validation: (Rule) => Rule.unique().max(3)}),
     defineField({name: 'btsShowCaptions', hidden: true, title: 'Show photo captions', type: 'boolean', group: 'bts', initialValue: true, description: 'Unset keeps captions visible.'}),

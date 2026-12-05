@@ -3,7 +3,6 @@ import {defineField, defineType} from 'sanity'
 import {PlacementPreview} from '../../components/GalleryTile'
 import {PlacementInput} from '../../components/PlacementInput'
 import {SANITY_API_VERSION} from '../../sanity.constants'
-import {projectPage} from '../projectPage'
 
 export const workPlacement = defineType({
   name: 'workPlacement',
@@ -85,17 +84,12 @@ export const workPlacement = defineType({
       projectClient: 'asset.project.client',
       btsCaption: 'btsCaption',
       placementKey: '_key',
-      pageStatus: 'asset.project.pageStatus',
-      template: 'asset.project.template',
-      unlisted: 'asset.project.unlisted',
     },
-    prepare: ({title, media, fallbackMedia, asset, clientLabel, projectClient, btsCaption, placementKey, pageStatus, template, unlisted}) => ({
+    prepare: ({title, media, fallbackMedia, asset, clientLabel, projectClient, btsCaption, placementKey}) => ({
       title: btsCaption || title || 'Choose a gallery Asset',
       // Read by the grid tile caption (components/GalleryTile).
       client: clientLabel || projectClient,
       placementKey,
-      // What the card opens, shown on gallery tiles.
-      page: projectPage({pageStatus, template, unlisted}),
       // A Feature card's own client is what the gallery board shows.
       subtitle: clientLabel || asset,
       media: media || fallbackMedia,
