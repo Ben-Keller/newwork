@@ -12,6 +12,7 @@ import {rightsApprovalFieldsFor} from '../objects/rightsFields'
 import {hiddenAllFieldsGroup, hideResolvedReviewField} from '../clientGroups'
 import {SANITY_API_VERSION} from '../../sanity.constants'
 import {PROJECT_TEMPLATES, ProjectTemplateInput} from '../../components/ProjectTemplateInput'
+import {PROJECT_PAGE_OPTIONS, pageIsOn, projectPage} from '../projectPage'
 import {ProjectChecklistInput} from '../../components/ProjectChecklist'
 import {ProjectPreview} from '../../components/ProjectPreview'
 import {READINESS_ASSETS_QUERY, projectReadinessItems, projectReadinessMessage, type ReadinessAsset} from '../projectReadiness'
@@ -40,7 +41,7 @@ async function approvedProjectAssetsError(
   value: unknown,
   context: ValidationContext,
 ): Promise<true | string> {
-  if (!isRecord(value) || value.editorialStatus !== 'approved') return true
+  if (!isRecord(value)) return true
   const workId = String(value._id || context.document?._id || '').replace(/^drafts\./u, '')
   const assets = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch<Array<{
     _id: string
@@ -59,7 +60,7 @@ async function approvedProjectAssetsError(
     }`,
     {workId},
   )
-  if (!assets.length) return 'Link at least one flat Asset to this Project before approving it.'
+  if (!assets.length) return 'Link at least one Asset to this Project before publishing it.'
   const blocked = assets.filter((asset) => !asset.hasMedia || !asset.accessible)
   return blocked.length === 0 ? true
     : `${blocked.length} linked Project assets cannot be published. Each needs valid media and accessibility text.`
@@ -81,9 +82,6 @@ async function projectReadinessWarning(
   return items.length ? projectReadinessMessage(items) : true
 }
 
-/** Feature Projects have no page, so the page and credits tabs stay out of the way. */
-const hiddenForFeature = ({document}: {document?: Record<string, unknown>}) => document?.template === 'feature'
-
 export const work = defineType({
   name: 'work',
   title: 'Project',
@@ -92,9 +90,10 @@ export const work = defineType({
   groups: [
     {name: 'overview', title: 'Project details', default: true},
     {name: 'card', title: 'Work-page card'},
-    {name: 'page', title: 'Project page', hidden: hiddenForFeature},
-    {name: 'credits', title: 'Credits', hidden: hiddenForFeature},
-    {name: 'publishing', title: 'Approval & publishing'},
+    {name: 'page', title: 'Project page'},
+    {name: 'credits', title: 'Credits'},
+    // Only shown while an old publication block is still set.
+    {name: 'publishing', title: 'Publishing', hidden: ({document}: {document?: Record<string, unknown>}) => document?.doNotPublishWithoutExplicitApproval !== true},
     {name: 'seo', title: 'Search & sharing'},
     {name: 'advanced', title: 'Page style', hidden: true},
     hiddenAllFieldsGroup,
@@ -169,29 +168,21 @@ export const work = defineType({
       validation: (Rule) => Rule.required().min(1).unique(),
     }),
     defineField({
-      name: 'template',
-      title: 'Page template',
+      name: 'pageStatus',
+      title: 'Project page',
       type: 'string',
       group: 'overview',
-      description: 'Video opens on the film; Photo opens on a lead photograph; Feature has no page and opens each gallery card as a pop-up. Presentation only: every image, video or file stays a linked Asset.',
-      options: {list: PROJECT_TEMPLATES.map(({title, value}) => ({title, value})), layout: 'radio'},
-      components: {input: ProjectTemplateInput},
-      // Feature is the default: no page to build, each card opens as a pop-up.
-      initialValue: 'feature',
-      validation: (Rule) => [
-        Rule.required(),
-        Rule.custom((value) => value === 'featured'
-          ? 'Featured is retired. Choose Feature, Video or Photo; until then the website shows a page chosen from the project media.'
-          : true).warning(),
-      ],
+      description: 'Until the page is launched, gallery cards open their photo or film in a pop-up and no page is built, so you can work on the Project page tab and publish other changes meanwhile. To launch, choose Live and Publish.',
+      options: {list: PROJECT_PAGE_OPTIONS.map(({title, value}) => ({title, value})), layout: 'radio'},
+      initialValue: 'notYet',
     }),
     defineField({
       name: 'unlisted',
       title: 'Hidden page',
       type: 'boolean',
       group: 'overview',
-      initialValue: false,
-      description: 'On: the page is published at /work/<URL slug> for sharing by link, but it is left off the homepage gallery, next/previous project links and search engines. Still needs Approved for website and Publish.',
+      // Replaced by Project page: Live, by link only. Kept for stored values.
+      hidden: true,
     }),
     defineField({name: 'role', title: 'Role', type: 'string', group: 'overview', validation: (Rule) => Rule.max(120)}),
     defineField({
@@ -226,13 +217,23 @@ export const work = defineType({
       type: 'coverMedia',
       group: 'card',
       validation: (Rule) => Rule.custom((value, context) => {
-        const document = context.document as {editorialStatus?: string; visible?: boolean; featuredOnHome?: boolean}
-        const publicProject = document?.editorialStatus === 'approved' ||
-          (document?.editorialStatus === undefined && (document?.visible === true || document?.featuredOnHome === true))
-        if (!publicProject) return true
+        // Publishing a Project puts it on the website, so it always needs a cover.
         return isRecord(value) && hasAssetReference(value.poster)
           ? true
           : 'A visible or featured Project requires a cover poster.'
+      }),
+    }),
+    defineField({
+      name: 'template',
+      title: 'Page layout',
+      type: 'string',
+      group: 'page',
+      description: 'Presentation only: every image, video or file stays a linked Asset.',
+      options: {list: PROJECT_TEMPLATES.map(({title, value}) => ({title, value})), layout: 'radio'},
+      components: {input: ProjectTemplateInput},
+      validation: (Rule) => Rule.custom((value, context) => {
+        if (!pageIsOn(context.document) || value === 'video' || value === 'photo') return true
+        return 'Choose Video or Photo before the page goes live.'
       }),
     }),
     defineField({
@@ -255,11 +256,8 @@ export const work = defineType({
       ],
       validation: (Rule) => Rule.custom((value, context) => {
         const blocks = Array.isArray(value) ? value : []
-        const document = context.document as {editorialStatus?: string; visible?: boolean; template?: string}
-        const publicProject = document?.editorialStatus === 'approved' ||
-          (document?.editorialStatus === undefined && document?.visible === true)
-        // Feature Projects have no page, so they need no page sections.
-        if (!publicProject || document?.template === 'feature') return true
+        // A page that is not launched yet needs no sections.
+        if (!pageIsOn(context.document)) return true
         return blocks.some((block) => isRecord(block) && PUBLIC_MEDIA_BLOCK_TYPES.has(String(block._type)))
           ? true
           : 'A public Project requires at least one media block.'
@@ -271,9 +269,9 @@ export const work = defineType({
       type: 'array',
       group: 'credits',
       of: [defineArrayMember({type: 'credit'})],
-      validation: (Rule) => Rule.custom((value, context) => (context.document as {template?: string} | undefined)?.template === 'feature'
-        ? true
-        : warningForMissing(value, 'Credits')).warning(),
+      validation: (Rule) => Rule.custom((value, context) => pageIsOn(context.document)
+        ? warningForMissing(value, 'Credits')
+        : true).warning(),
     }),
     defineField({
       name: 'whatWeDid',
@@ -445,17 +443,18 @@ export const work = defineType({
       name: 'editorialStatus',
       title: 'Editorial status',
       type: 'string',
-      group: 'publishing',
-      description: 'In progress keeps the Project off the website. Approved for website lets it go live once you click Publish.',
+      group: 'advanced',
+      // Retired: publishing a Project now puts it on the website. Kept for
+      // stored values; the website treats a missing status as an old import.
+      hidden: true,
+      readOnly: true,
       options: {
         list: [
           {title: 'In progress', value: 'draft'},
           {title: 'Approved for website', value: 'approved'},
         ],
-        layout: 'radio',
       },
-      initialValue: 'draft',
-      validation: (Rule) => Rule.required(),
+      initialValue: 'approved',
     }),
     defineField({
       name: 'visible',
@@ -465,7 +464,7 @@ export const work = defineType({
       initialValue: false,
       hidden: true,
       readOnly: true,
-      deprecated: {reason: 'Use Editorial status in the Publishing tab.'},
+      deprecated: {reason: 'Publishing a Project puts it on the website.'},
     }),
     defineField({
       name: 'publishAt',
@@ -483,7 +482,7 @@ export const work = defineType({
       group: 'advanced',
       hidden: true,
       readOnly: true,
-      deprecated: {reason: 'Use Editorial status in the Publishing tab.'},
+      deprecated: {reason: 'Publishing a Project puts it on the website.'},
       initialValue: true,
     }),
     defineField({
@@ -509,10 +508,10 @@ export const work = defineType({
     defineField({name: 'seo', title: 'SEO overrides', type: 'seoFields', group: 'seo'}),
   ],
   initialValue: {
-    template: 'feature',
+    pageStatus: 'notYet',
     visible: false,
-    editorialStatus: 'draft',
-    needsReview: true,
+    editorialStatus: 'approved',
+    needsReview: false,
     featuredOnHome: false,
     homeCardSize: 'standard',
     homeOffset: 0,
@@ -540,18 +539,16 @@ export const work = defineType({
       title: 'title',
       media: 'cover.poster',
       blocked: 'doNotPublishWithoutExplicitApproval',
-      status: 'editorialStatus',
       template: 'template',
       unlisted: 'unlisted',
+      pageStatus: 'pageStatus',
       types: 'types',
     },
-    prepare: ({projectId, title, media, blocked, status, template, unlisted, types}) => ({
+    prepare: ({projectId, title, media, blocked, template, unlisted, pageStatus, types}) => ({
       title: title || 'Untitled Project',
       subtitle: [
-        status === 'approved' ? 'Approved' : 'In progress',
-        PROJECT_TEMPLATES.find((option) => option.value === template)?.title,
+        PROJECT_PAGE_OPTIONS.find((option) => option.value === projectPage({pageStatus, template, unlisted}))?.short,
         Array.isArray(types) ? types.join(' / ') : undefined,
-        unlisted ? 'hidden page' : undefined,
         blocked ? 'approval blocked' : undefined,
       ].filter(Boolean).join(' · '),
       media,

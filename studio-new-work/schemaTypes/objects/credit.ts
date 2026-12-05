@@ -29,6 +29,8 @@ export const credit = defineType({
     }),
     defineField({
       name: 'richValue',
+      // Flattened to plain text on the website; the plain value is used.
+      hidden: true,
       title: 'Rich credit value',
       type: 'portableText',
       description: 'Optional alternative to the plain-text value.',

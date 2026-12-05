@@ -28,11 +28,13 @@ export const contactPage = defineType({
       description: 'Public inbox linked from Contact. The current placeholder may stay until your real inbox is ready.',
       validation: (Rule) => [Rule.required().email(), Rule.custom((value) => value?.endsWith('@lorem.ipsum') ? 'Replace this placeholder when your public inbox is ready.' : true).warning()],
     }),
-    defineField({name: 'location', title: 'Location or public address', type: 'text', rows: 3, group: 'content', description: 'Not shown on the Contact page at present. Kept for later use.', validation: (Rule) => Rule.max(240)}),
+    defineField({name: 'location', hidden: true, title: 'Location or public address', type: 'text', rows: 3, group: 'content', description: 'Not shown on the Contact page at present. Kept for later use.', validation: (Rule) => Rule.max(240)}),
     defineField({
       name: 'formspreeEndpoint',
       title: 'Formspree form endpoint',
       type: 'url',
+      // Set once when the enquiry form was connected; shown again only if it is cleared.
+      hidden: ({value}) => Boolean(value),
       group: 'enquiries',
       description: 'Paste the public https://formspree.io/f/… endpoint from Formspree → Website enquiries → Integration. Publish to enable Send enquiry on the next website build. Leave empty for copy-only mode. Manage the receiving inbox and spam settings in Formspree; never paste a password or API key here.',
       validation: (Rule) => Rule.custom((value) => !value || safeFormspreeEndpoint(value)

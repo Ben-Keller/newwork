@@ -1,6 +1,7 @@
 import {sanityClient} from 'sanity:client';
 import placeholderLogos from '../../shared/client-logo-placeholders.json';
 import { withBase } from './base-path';
+import { projectPage } from './content/project-page';
 import { displayCount } from './gallery-settings';
 import fixtureProjects from '../content/local/projects.json';
 import fixtureSettings from '../content/local/site-settings.json';
@@ -627,7 +628,7 @@ export function normalizeProject(raw: UnknownRecord): ProjectView {
         ? raw.shortDescription
         : undefined,
     template,
-    ...(stringFrom(raw.template) === 'feature' ? {feature: true} : {}),
+    page: projectPage(raw),
     assets,
     photos,
     defaultPhotoId: defaultPhoto?.id,
@@ -638,7 +639,7 @@ export function normalizeProject(raw: UnknownRecord): ProjectView {
       ? raw.whatWeDid.filter((value): value is string => typeof value === 'string' && Boolean(value.trim()))
       : [],
     featuredOnHome: Boolean(raw.featuredOnHome),
-    unlisted: raw.unlisted === true,
+    unlisted: projectPage(raw) === 'byLink',
     homeOrder: Number.isFinite(Number(raw.homeOrder))
       ? Number(raw.homeOrder)
       : Number.MAX_SAFE_INTEGER,
@@ -847,7 +848,11 @@ export function normalizeSiteSettings(
     btsSubtitle: typeof workPage?.btsSubtitle === 'string' ? workPage.btsSubtitle.trim() : '',
     btsShowCaptions: workPage?.btsShowCaptions !== false,
     btsShowNumbers: workPage?.btsShowNumbers !== false,
-    btsArtworkMode: enumValue(workPage?.btsArtworkMode, ['default', 'custom', 'none'] as const) || 'default',
+    // Once the pieces are listed in the Studio they are the artwork, and an
+    // empty list means none; before that the stored mode still applies.
+    btsArtworkMode: Array.isArray(workPage?.btsArtworks)
+      ? 'custom'
+      : enumValue(workPage?.btsArtworkMode, ['default', 'custom', 'none'] as const) || 'default',
     btsArtworks: (Array.isArray(workPage?.btsArtworks) ? workPage.btsArtworks : []).flatMap((candidate, index) => {
       const artwork = optionalRecord(candidate);
       if (!artwork || artwork.hidden === true || hasBlockedContent(artwork) || !isApprovedSanityAsset(artwork.image, 'image')) return [];
@@ -857,7 +862,8 @@ export function normalizeSiteSettings(
       return [{key: stringFrom(artwork._key) || `artwork-${index}`, image,
         afterPhoto: typeof position === 'number' && Number.isInteger(position) && position >= 0 && position <= 24 ? position : 2,
         size: enumValue(artwork.size, ['standard', 'large'] as const) || 'standard',
-        tilt: enumValue(artwork.tilt, ['left', 'straight', 'right'] as const) || 'right'}];
+        tilt: enumValue(artwork.tilt, ['left', 'straight', 'right'] as const) || 'right',
+        ...(artwork.original === true ? {original: true} : {})}];
     }),
     confirmationMessage: stringFrom(contactPage?.confirmationMessage)?.slice(0, 400),
     btsGallery: normalizeWorkGallery(workPage?.behindTheScenes),

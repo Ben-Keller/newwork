@@ -21,8 +21,9 @@ export const PUBLIC_ASSET_FILTER = `
 
 export const PUBLIC_PROJECT_FILTER = `
   !(_id in path("drafts.**")) &&
-  (editorialStatus == "approved" || (!defined(editorialStatus) && visible == true)) &&
-  (defined(editorialStatus) || needsReview != true) &&
+  // Publishing a Project puts it on the website. Old imports without an
+  // editorial status still need to be visible with their review flag cleared.
+  (defined(editorialStatus) || (visible == true && needsReview != true)) &&
   doNotPublishWithoutExplicitApproval != true &&
   (!defined(publishAt) || publishAt <= now()) &&
   defined(cover.poster.asset) &&
@@ -281,7 +282,7 @@ const WORK_PAGE_PROJECTION = `{
   btsShowCaptions,
   btsShowNumbers,
   btsArtworkMode,
-  btsArtworks[]{_key, hidden, afterPhoto, size, tilt, image${IMAGE_PROJECTION}},
+  btsArtworks[]{_key, hidden, original, afterPhoto, size, tilt, image${IMAGE_PROJECTION}},
   introName,
   splash{video${FILE_PROJECTION}, poster${IMAGE_PROJECTION}},
   tickerWords,
@@ -475,6 +476,7 @@ const PROJECT_DETAIL_FIELDS = `
   whatWeDid,
   featuredOnHome,
   unlisted,
+  pageStatus,
   homeOrder,
   homeCardSize,
   homeColumn,

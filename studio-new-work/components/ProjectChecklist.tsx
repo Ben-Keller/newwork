@@ -4,6 +4,8 @@ import {InfoOutlineIcon} from '@sanity/icons/InfoOutline'
 import {Box, Button, Card, Flex, Stack, Text} from '@sanity/ui'
 import {useEffect, useMemo, useState} from 'react'
 import {useClient, type ObjectInputProps} from 'sanity'
+import {useRouter} from 'sanity/router'
+import {projectPage} from '../schemaTypes/projectPage'
 import {SANITY_API_VERSION} from '../sanity.constants'
 import {
   READINESS_ASSETS_QUERY,
@@ -12,11 +14,11 @@ import {
   type ReadinessAsset,
 } from '../schemaTypes/projectReadiness'
 
-type ChecklistData = {assets: ReadinessAsset[]; inGallery: boolean}
+type ChecklistData = {assets: ReadinessAsset[]; galleryCards: number}
 
 const CHECKLIST_QUERY = `{
   "assets": ${READINESS_ASSETS_QUERY},
-  "inGallery": count(*[_id == "workPage"][0].gallery[asset._ref in *[_type == "mediaItem" && project._ref == $workId]._id]) > 0
+  "galleryCards": count(*[_id == "workPage"][0].gallery[asset._ref in *[_type == "mediaItem" && project._ref == $workId]._id])
 }`
 
 /** Linked Assets and gallery picks, refreshed whenever one of them changes. */
@@ -51,24 +53,38 @@ function ProjectChecklist(props: ObjectInputProps) {
   const id = typeof value?._id === 'string' ? value._id : ''
   const workId = id.replace(/^drafts\./u, '')
   const data = useChecklistData(workId)
+  const router = useRouter()
   const items = useMemo(() => (data ? projectReadinessItems(value, data.assets) : []), [data, value])
   if (!value || !data) return null
 
   const hasDraft = id.startsWith('drafts.')
-  const hidden = value.unlisted === true
-  const feature = value.template === 'feature'
+  const page = projectPage(value)
   const openTab = (tab: keyof typeof READINESS_TAB_NAMES) => props.onFieldGroupSelect(tab)
+  const openGallery = () => router.navigateIntent('edit', {id: 'workPage', type: 'workPage'})
 
-  const galleryNote = !hidden && !data.inGallery ? (
-    <Flex gap={2} align="flex-start">
+  const cards = data.galleryCards
+  const galleryNote = page === 'byLink' ? null : (
+    <Flex gap={2} align="center">
       <Text size={1} muted><InfoOutlineIcon /></Text>
-      <Stack gap={2} flex={1}>
+      <Box flex={1}>
         <Text size={1} muted>
-          {feature
-            ? 'None of its Assets are in the Front gallery, so visitors cannot open it. Add them under Work page → Front gallery.'
-            : 'None of its Assets are in the Front gallery, so it is reachable only from other Project pages. Add one under Work page → Front gallery.'}
+          {cards > 0
+            ? `On the homepage in ${cards} gallery card${cards === 1 ? '' : 's'}. ${page === 'notYet' ? 'They open a pop-up of their photo or film.' : 'They open the Project page.'}`
+            : page === 'notYet'
+              ? 'Not on the homepage yet, so visitors cannot open it. Add its Assets to the Front gallery.'
+              : 'Not on the homepage yet, so it is reachable only from other Project pages. Add an Asset to the Front gallery.'}
         </Text>
-      </Stack>
+      </Box>
+      <Button mode="bleed" padding={2} fontSize={1} text="Open Front gallery" onClick={openGallery} />
+    </Flex>
+  )
+  const launchNote = page === 'notYet' ? (
+    <Flex gap={2} align="center">
+      <Text size={1} muted><InfoOutlineIcon /></Text>
+      <Box flex={1}>
+        <Text size={1} muted>The Project page is not launched. Work on it in the Project page tab; when it is ready, set Project page to Live and Publish.</Text>
+      </Box>
+      <Button mode="bleed" padding={2} fontSize={1} text="Open Project page" onClick={() => props.onFieldGroupSelect('page')} />
     </Flex>
   ) : null
 
@@ -81,10 +97,11 @@ function ProjectChecklist(props: ObjectInputProps) {
             <Text size={1} weight="semibold">
               {hasDraft
                 ? 'Ready. Click Publish to send your changes to the website.'
-                : hidden ? 'On the website as a hidden page (by link only).' : 'On the website.'}
+                : page === 'byLink' ? 'On the website as a page shared by link only.' : 'On the website.'}
             </Text>
           </Flex>
           {galleryNote}
+          {launchNote}
         </Stack>
       </Card>
     )
@@ -109,6 +126,7 @@ function ProjectChecklist(props: ObjectInputProps) {
         </Stack>
         <Text size={1} muted>Then click Publish.</Text>
         {galleryNote}
+        {launchNote}
       </Stack>
     </Card>
   )

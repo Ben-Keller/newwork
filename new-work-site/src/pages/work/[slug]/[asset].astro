@@ -5,7 +5,8 @@ import type { ProjectView, SiteContent } from '../../../lib/types';
 
 export async function getStaticPaths() {
   const content = await getSiteContent();
-  return [...content.projects, ...content.hiddenProjects].flatMap((work) => {
+  // Pages that are not launched yet are not built: their cards open a pop-up.
+  return [...content.projects, ...content.hiddenProjects].filter((work) => work.page !== 'notYet').flatMap((work) => {
     const assetRoutes = work.assets.map((asset) => ({
       params: {slug: work.slug, asset: asset.slug},
       props: {work, selectedAssetId: asset.id, content},

@@ -17,6 +17,8 @@ export const video = defineType({
     ...videoSourceFields,
     defineField({
       name: 'autoplay',
+      // Not read by the website.
+      hidden: true,
       title: 'Autoplay',
       type: 'boolean',
       group: 'content',

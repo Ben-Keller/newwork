@@ -118,7 +118,7 @@ def contents():
     sub = [
         ('1.1 Start a Project', 4), ('1.2 Project details', 5), ('1.3 Add its Assets', 6),
         ('1.4 Work-page card', 7), ('1.5 Project page sections', 8), ('1.6 Credits, search & sharing', 9),
-        ('1.7 Approve and publish', 9), ('1.8 Show it or share it', 10), ('1.9 Edit a Project later', 10),
+        ('1.7 Publish', 9), ('1.8 Show it or share it', 10), ('1.9 Edit a Project later', 10),
         ('1.10 Not showing up?', 10),
     ]
     items = ''.join(f'<li><span>{t}</span><span>{p}</span></li>' for t, p in sub)
@@ -148,23 +148,23 @@ def chapter():
     pages.append(page(p, '01 / Projects', f'''
       <p class="para">Every piece of work on the website is a <b>Project</b>. A Project brings together its title, client and description, its photos and films (called <b>Assets</b>), and the layout of its page. Follow these steps in order the first time; each one has its own page.</p>
       <div class="flow">
-        <div class="hot"><b>1.1</b><span>Start a Project from the Feature, Video or Photo starter</span></div>
+        <div class="hot"><b>1.1</b><span>Start a new Project</span></div>
         <div><b>1.2</b><span>Fill in Project details</span></div>
         <div><b>1.3</b><span>Add its photos and films as Assets, and publish them</span></div>
         <div><b>1.4</b><span>Choose the Work-page card cover</span></div>
         <div><b>1.5</b><span>Build the Project page from sections</span></div>
         <div><b>1.6</b><span>Add credits, search &amp; sharing</span></div>
-        <div><b>1.7</b><span>Approve for website, then Publish</span></div>
-        <div class="hot"><b>1.8</b><span>Put it on the homepage, or share it by link</span></div>
+        <div><b>1.7</b><span>Publish the Project and its Assets</span></div>
+        <div class="hot"><b>1.8</b><span>Put it on the homepage, and launch its page when ready</span></div>
       </div>
       <div class="callout">
         <h2>A Project appears on the website only when all of these are true</h2>
         <ul>
-          <li>It is set to <b>Approved for website</b> and has been <b>published</b>.</li>
+          <li>It has been <b>published</b>. Drafts never appear.</li>
           <li>It has a <b>Title</b>, a URL <b>Slug</b> and at least one <b>Output type</b>.</li>
           <li>Its <b>Work-page card</b> has a cover image with a description.</li>
           <li>At least one <b>Asset</b> is linked to it, and every linked Asset is <b>published</b> and complete (media plus a description). One unfinished Asset hides the whole Project.</li>
-          <li>For a Video or Photo project, its <b>Project page</b> has at least one image or video section. A Feature project has no page, so it skips this.</li>
+          <li>Once its <b>Project page</b> is set to Live, the page has a layout (Video or Photo) and at least one image or video section. A page that is not launched yet skips this.</li>
         </ul>
         <p class="small">Sanity checks these for you. A checklist at the top of each Project lists what is still missing, with a button that opens the right tab. It turns green once the Project is ready.</p>
       </div>
@@ -172,10 +172,10 @@ def chapter():
         {shot('00-projects', 100, 320, 300, 0, 700, [(1, 0, 244), (2, 0, 281), (3, 0, 207)])}
         <div class="text">
           <div class="label">Where things live in Sanity</div>
-          {step('1', 'Projects', 'holds every Project, in three lists: <b>In progress</b>, <b>Approved for website</b>, and <b>Live on the website</b> (approved and published).')}
+          {step('1', 'Projects', 'holds every Project in one list, A to Z. A badge shows any Project whose page is not launched yet or shared by link only.')}
           {step('2', 'Asset library', 'holds the photos and films. <b>By project</b> lists each Project’s Assets.')}
           {step('3', 'Work page', 'controls the homepage, including the <b>Front gallery</b>.')}
-          <div class="tip"><b>Publish</b> makes your saved changes available to the website; edits save automatically as drafts until then. <b>Approved for website</b> is the Editorial status inside the Project that says it is ready to be shown. A Project needs both.</div>
+          <div class="tip">Edits save automatically as drafts. <b>Publish</b> puts them on the website; there is no separate approval step.</div>
         </div>
       </div>
     '''))
@@ -186,7 +186,7 @@ def chapter():
         {shot('01-new-menu', 52, 320, 240, 0, 360, [(1, 192, 54), (2, 0, 192)])}
         <div class="text">
           {step('1', 'Click + at the top of Sanity.', 'It sits next to <b>New Work</b>.')}
-          {step('2', 'Choose Feature project, Video project or Photo project.', '<b>Feature</b> is the default: each photo or film opens as a pop-up from the gallery, with no page to build. <b>Video</b> opens a page on a film; <b>Photo</b> opens one on a lead photograph. You can switch later under Page template.')}
+          {step('2', 'Choose Project.', 'A new Project starts with its page <b>Not launched yet</b>: its gallery cards open a pop-up of their photo or film, so it can go on the homepage straight away while you build the page (1.8).')}
           <p class="small">The other three options create single Assets. For a Project’s own photos and films, use the steps in 1.3 instead, so they are linked automatically.</p>
         </div>
       </div>
@@ -194,9 +194,9 @@ def chapter():
         {shot('03-details-top', 160, 600, 285, F, SHOT_W, [(3, F, 680), (4, F, 546), (5, F, 368)])}
         <div class="text">
           {step('3', 'Type the Title,', 'then click <b>Generate</b> under <b>Slug</b>. The slug is the page address, for example <i>/work/down-the-line</i>. Check it now: once set it is hidden, so links you share keep working.')}
-          {step('4', 'Work through the tabs.', '<b>Project details</b>, <b>Work-page card</b>, <b>Project page</b>, <b>Credits</b>, <b>Approval &amp; publishing</b> and <b>Search &amp; sharing</b>. A Feature project has no page, so it shows no Project page or Credits tab. The next pages take them in order.')}
+          {step('4', 'Work through the tabs.', '<b>Project details</b>, <b>Work-page card</b>, <b>Project page</b>, <b>Credits</b> and <b>Search &amp; sharing</b>. The next pages take them in order.')}
           {step('5', 'Read the checklist.', 'The card at the top lists what still keeps this Project off the website, with buttons that open the right tab. It turns green when the Project is ready.')}
-          <div class="tip">Everything saves automatically as a draft. Find it again under <b>Projects &gt; In progress</b>. Nothing appears on the website until you approve and publish it (1.7).</div>
+          <div class="tip">Everything saves automatically as a draft. Find it again under <b>Projects</b>. Nothing appears on the website until you publish it (1.7).</div>
         </div>
       </div>
     '''))
@@ -209,11 +209,11 @@ def chapter():
           {shot('06-role-description', 255, 330, 255, F, SHOT_W)}
         </div>
         <table>
-          <tr><td>Client / commissioner</td><td>The client or brand. It is the label on the homepage train board when someone points at this Project. In a Feature Project, an Asset’s own <b>Client label</b> replaces it for that card. Use a numbered placeholder such as “Client 07” until the name is confirmed; never a person’s name.</td></tr>
+          <tr><td>Client / commissioner</td><td>The client or brand. It is the label on the homepage train board when someone points at this Project. An Asset’s own <b>Client label</b> replaces it for that Asset’s card. Use a numbered placeholder such as “Client 07” until the name is confirmed; never a person’s name.</td></tr>
           <tr><td>Year</td><td>Optional.</td></tr>
           <tr><td>Output types</td><td>Tick at least one: Film, Photography, Campaign, Animation or BTS. Required.</td></tr>
-          <tr><td>Page template <span class="marker inline">1</span></td><td><b>Feature</b> (the default) has no page: clicking its gallery card brings that photo or film forward over the darkened gallery, and clicking outside closes it. <b>Video</b> opens a page on the film, then a few stills. <b>Photo</b> opens a page on a lead photograph and the photographs form the page. Click a card to choose. There is no size or layout switch: pictures size themselves to their shape.</td></tr>
-          <tr><td>Hidden page <span class="marker inline">2</span></td><td>Leave off for normal work. Turn on to share a Project by link only (see 1.8).</td></tr>
+          <tr><td>Project page <span class="marker inline">1</span></td><td><b>Not launched yet</b> (the default): gallery cards open a pop-up of their photo or film over the darkened gallery. <b>Live</b>: gallery cards open the Project page. <b>Live, by link only</b>: the page exists but stays off the homepage, next/previous links and search engines. Change it when the page is ready (1.8).</td></tr>
+          
           <tr><td>Role</td><td>What New Work did, for example “Director, Editor”.</td></tr>
           <tr><td>Short description</td><td>Shown under the title on the Project page. Aim for 12–90 words; more than 160 is blocked. Keep it brief.</td></tr>
         </table>
@@ -228,7 +228,7 @@ def chapter():
         <div class="text">
           {step('1', 'Open Asset library &gt; By project', 'and choose your Project.')}
           {step('2', 'Click + above Project assets.', 'Choose <b>Image for this project</b> or <b>Film or short loop for this project</b>. The Project link is filled in for you.')}
-          {step('3', 'Add the media.', '<b>Image:</b> upload it under Image. <b>Film:</b> add a <b>Video poster</b> still and paste the <b>Vimeo or YouTube URL</b> (unlisted Vimeo links work), or upload a short silent loop. In a Feature Project, add a <b>Client label</b> if this card should name its own client. The Asset title is only for finding it in the Studio.')}
+          {step('3', 'Add the media.', '<b>Image:</b> upload it under Image. <b>Film:</b> add a <b>Video poster</b> still and paste the <b>Vimeo or YouTube URL</b> (unlisted Vimeo links work), or upload a short silent loop. Add a <b>Client label</b> only if this card should name a different client from the Project. The Asset title is only for finding it in the Studio.')}
         </div>
       </div>
       <div class="row">
@@ -254,18 +254,10 @@ def chapter():
         <div class="text">{step('1', 'Poster.', 'Upload or select the cover still. Required. Use the crop tool on the image to frame it.')}</div>
       </div>
       <div class="row">
-        {shot('08-card-alt', 325, 400, 250, F, SHOT_W, [(2, F, 342), (3, F, 611)])}
+        {shot('08-card-alt', 325, 170, 250, F, SHOT_W, [(2, F, 342)])}
         <div class="text">
           {step('2', 'Poster alt text.', 'Describe the image in a sentence. Required unless it only repeats the Project title.')}
-          {step('3', 'Hosted preview video (optional).', 'A silent 3–8 second clip for the footer’s client-logo previews. Add a Preview poster override only if the clip’s first frame is not a good still.')}
-        </div>
-      </div>
-      <div class="row">
-        <div style="display:grid;gap:8pt">
-          {shot('10-card-crop', 580, 120, 250, F, SHOT_W, [(4, F, 596)])}
-        </div>
-        <div class="text">
-          {step('4', 'Crop tab.', 'Leave <b>Card ratio</b> on <b>Portrait — 4:5</b>; the homepage shows every card at 4:5. Skip the mobile poster: phones use the same cover image.')}
+          <p class="small">That is all the card needs: it is shown at the same shape everywhere, and phones use the same image.</p>
         </div>
       </div>
     '''))
@@ -303,18 +295,14 @@ def chapter():
       <div class="row">
         {shot('14-credits', 395, 400, 240, F, SHOT_W)}
         <div class="text">
-          {step('1.6', 'Credits (Video and Photo projects).', '<b>Contributors</b> (name and role), <b>Credits</b> (a label and value, for example “Director — Oliver Hamilton”) and <b>What we did</b> appear at the bottom of the Project page exactly as entered.')}
+          {step('1.6', 'Credits.', '<b>Contributors</b> (name and role), <b>Credits</b> (a label and value, for example “Director — Oliver Hamilton”) and <b>What we did</b> appear at the bottom of the Project page exactly as entered.')}
           {step('', 'Search &amp; sharing.', 'Optional. Leave the meta title and description empty to use the Project title and short description.')}
         </div>
       </div>
       <div class="row">
-        <div style="display:grid;gap:8pt">
-          {shot('15-approval', 665, 160, 240, F, SHOT_W, [(1, F, 796)])}
-          {shot('15-approval', 915, 40, 240, F, SHOT_W, [(2, 625, 935)])}
-        </div>
+        {shot('15-approval', 915, 40, 240, F, SHOT_W, [(1, 625, 935)])}
         <div class="text">
-          {step('1.7', 'Approve.', 'In <b>Approval &amp; publishing</b>, choose <b>Approved for website</b>.')}
-          {step('', 'Check what is missing.', 'The checklist at the top of the Project lists anything still to do; its buttons open the right tab. A red mark on a tab means a required field; Publish stays greyed out until it is fixed.')}
+          {step('1.7', 'Check what is missing.', 'The checklist at the top of the Project lists anything still to do; its buttons open the right tab. A red mark on a tab means a required field; Publish stays greyed out until it is fixed.')}
           {step('', 'Publish.', 'Click <b>Publish</b> at the bottom right, and publish its Assets too. The website updates within about 15 minutes (section 07).')}
         </div>
       </div>
@@ -329,17 +317,17 @@ def chapter():
       <div class="row">
         {shot('23-front-gallery', 236, 498, 250, 100, 750, [(1, 352, 717)])}
         <div class="text">
-          {step('1.8', 'Put it on the homepage.', 'Open <b>Work page &gt; Front gallery</b>, click <b>Add item</b> and choose one of the Project’s Assets. Drag it into place and Publish the Work page. Only entries up to <b>Gallery tiles shown</b> (16) appear; later ones are dimmed and marked <b>Not shown</b>. A Feature project can only be opened from the gallery, so add its Assets here.')}
-          {step('', 'Or share it by link only.', 'Turn on <b>Hidden page</b> in Project details, approve and publish. The page lives at <i>ben-keller.github.io/newwork/work/</i> plus its slug, and stays off the homepage, next/previous links and search engines.')}
+          {step('1.8', 'Put it on the homepage.', 'Open <b>Work page &gt; Front gallery</b>, click <b>Add item</b> and choose one of the Project’s Assets. Drag it into place and Publish the Work page. Only entries up to <b>Gallery tiles shown</b> (16) appear; later ones are dimmed and marked <b>Not shown</b>. Each tile says what it opens, <b>Opens pop-up</b> or <b>Opens page</b>, following its Project. Click a tile and use <b>Open project</b> to edit the Project beside the gallery.')}
+          {step('', 'Launch the page.', 'When the Project page is built, set <b>Project page</b> in Project details to <b>Live</b> and Publish. Every gallery card for the Project now opens the page. Choose <b>Live, by link only</b> to share it at <i>ben-keller.github.io/newwork/work/</i> plus its slug without listing it.')}
         </div>
       </div>
-      {step('1.9', 'Edit a Project later.', 'Open <b>Projects &gt; Approved for website</b>, change what you need and Publish. Replace a photo or film in <b>Asset library &gt; By project</b>, then publish that Asset. To take work off the homepage, remove its Front gallery item and publish the Work page; the Project stays. To take a Project offline, set its Editorial status back to <b>In progress</b> and Publish.')}
+      {step('1.9', 'Edit a Project later.', 'Open <b>Projects</b>, change what you need and Publish. Replace a photo or film in <b>Asset library &gt; By project</b>, then publish that Asset. To take work off the homepage, remove its Front gallery item and publish the Work page; the Project stays. To take a Project offline, choose <b>Unpublish</b> from the menu beside Publish.')}
       <div class="label" style="margin-top:2pt">1.10 Not showing up?</div>
       <table>
-        <tr><td>Not on the website at all</td><td>Read the checklist at the top of the Project. Usually an Asset is unpublished or missing its description, the cover has no description, or a Video or Photo project has no image or video section.</td></tr>
+        <tr><td>Not on the website at all</td><td>Read the checklist at the top of the Project. Usually an Asset is unpublished or missing its description, the cover has no description, or a live Project page has no layout or no image or video section.</td></tr>
         <tr><td>Publish is greyed out</td><td>A required field is empty. Look for a red mark on a tab, or open the ! panel at the top right.</td></tr>
         <tr><td>Changes not visible yet</td><td>Wait about 15 minutes and refresh. Check that every changed Asset, Project and page was published.</td></tr>
-        <tr><td>Not on the homepage</td><td>Add one of its Assets to the Front gallery and publish the Work page. Check Hidden page is off.</td></tr>
+        <tr><td>Not on the homepage</td><td>Add one of its Assets to the Front gallery and publish the Work page. Check its Project page is not set to Live, by link only.</td></tr>
         <tr><td>Fewer pictures than added</td><td>Pages show the opening image plus six more. Drag the ones you want to the top.</td></tr>
       </table>
     '''))

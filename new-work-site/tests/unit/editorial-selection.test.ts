@@ -35,6 +35,11 @@ describe('client gallery editing', () => {
     expect(result[1]!.href).toBe(`/work/${photo.slug}/${chosen[1]!.id}`);
     expect(buildWorkGallery([photo])[0]!.image).toEqual(photo.photos.find(item => item.id === photo.defaultPhotoId)!.image);
   });
+  it('opens a pop-up until the Project page is launched', () => {
+    const base = {_key: 'k', workId: films[0]!.id, cardSize: 'standard' as const, treatment: 'standard' as const};
+    expect(buildWorkGallery([{...films[0]!, page: 'live'}], [base])[0]!.popup).toBe(false);
+    expect(buildWorkGallery([{...films[0]!, page: 'notYet'}], [base])[0]!.popup).toBe(true);
+  });
   it('interleaves photos with films in prototype fallback', () => {
     const selected = films.slice(0, 2);
     const mixed = buildPrototypeWorkGallery([...selected, photo], photo.id);

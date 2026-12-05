@@ -49,38 +49,14 @@ export default defineConfig({
     types: schemaTypes,
     templates: (previous) => [
       {
-        id: 'work-feature',
-        title: 'Feature project',
-        description: 'The default. Each photo or film opens as a pop-up from the gallery; no page to build.',
+        id: 'work-project',
+        title: 'Project',
+        description: 'Starts with its gallery cards opening a pop-up. Build its page when you are ready.',
         schemaType: 'work',
         value: {
           types: ['Photography'],
-          template: 'feature',
-          editorialStatus: 'draft',
-          needsReview: false,
-        },
-      },
-      {
-        id: 'work-video',
-        title: 'Video project',
-        description: 'Opens on the film, then a few stills.',
-        schemaType: 'work',
-        value: {
-          types: ['Film'],
-          template: 'video',
-          editorialStatus: 'draft',
-          needsReview: false,
-        },
-      },
-      {
-        id: 'work-photo',
-        title: 'Photo project',
-        description: 'Opens on a lead photograph; the photographs form the page.',
-        schemaType: 'work',
-        value: {
-          types: ['Photography'],
-          template: 'photo',
-          editorialStatus: 'draft',
+          pageStatus: 'notYet',
+          editorialStatus: 'approved',
           needsReview: false,
         },
       },

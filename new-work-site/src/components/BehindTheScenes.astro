@@ -45,7 +45,7 @@ const imageSizes = (wide: boolean) => wide
           {showCaptions && <span class="bts__caption">{showNumbers && <span class="bts__number">{String(entry.index + 1).padStart(2, '0')}</span>}<span class="bts__label">{entry.item.caption || entry.item.project}</span></span>}
         </div>
       ) : (
-        <div class:list={['bts__storyboard', {'bts__storyboard--custom': !!entry.artwork}]} aria-hidden="true"
+        <div class:list={['bts__storyboard', {'bts__storyboard--custom': !!entry.artwork && !entry.artwork.original}]} aria-hidden="true"
           style={`grid-column:span ${entry.artwork?.size === 'large' ? 2 : 1};--artwork-angle:${entry.artwork?.tilt === 'left' ? -3 : entry.artwork?.tilt === 'straight' ? 0 : 3}deg`}>
           {entry.artwork ? <ResponsiveImage image={entry.artwork.image} sizes={imageSizes(entry.artwork.size === 'large')} /> : <img src={withBase('/media/bts-pinboard/storyboard.webp')} alt="" width="640" height="960" loading="lazy" decoding="async" />}
         </div>

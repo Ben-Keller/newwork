@@ -15,10 +15,12 @@ interface Props {
 
 const { work, content, selectedAssetId } = Astro.props;
 const project = selectWorkAsset(work, selectedAssetId);
-// A hidden page has no place in the order; it points on to the first listed project.
+// Only launched pages are in the order. A hidden page has no place in it; it
+// points on to the first listed project.
+const launched = content.projects.filter((candidate) => candidate.page === 'live');
 const { previous, next } = work.unlisted
-  ? { previous: undefined, next: content.projects[0] }
-  : adjacentProjects(content.projects, work.slug);
+  ? { previous: undefined, next: launched[0] }
+  : adjacentProjects(launched, work.slug);
 const presentation = resolveProjectPresentation(project);
 const description = project.seo?.metaDescription || project.shortDescription;
 const selectedAsset = work.assets.find((asset) => asset.id === selectedAssetId);

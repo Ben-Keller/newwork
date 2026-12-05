@@ -66,7 +66,8 @@ export const mediaItem = defineType({
   groups: [
     {name: 'content', title: 'Asset', default: true},
     {name: 'usage', title: 'Usage & credits'},
-    {name: 'internal', title: 'Internal'},
+    // Every field in it is hidden.
+    {name: 'internal', title: 'Internal', hidden: true},
     hiddenAllFieldsGroup,
   ],
   fields: [
@@ -183,6 +184,8 @@ export const mediaItem = defineType({
     }),
     defineField({
       name: 'tags',
+      // Not read by the website.
+      hidden: true,
       title: 'Tags',
       type: 'array',
       group: 'usage',

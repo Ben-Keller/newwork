@@ -45,9 +45,9 @@ const usesWideCard = false;
 const doorwayVideo = entry.asset?.kind === 'video' ? entry.asset.video : undefined;
 const previewSource = doorwayVideo?.src
   || (!entry.asset && !entry.photo ? project.cover.previewVideo : undefined);
-// Feature Projects have no page: the card opens its own Asset in a pop-up.
-// The Project page link stays as the href for new tabs and no-JS visitors.
-const feature = project.feature === true;
+// Until the Project page is launched, the card opens its own Asset in a
+// pop-up. With no page to link to, new tabs and no-JS visitors get the image.
+const feature = entry.popup ?? project.page === 'notYet';
 const featureImage = feature ? entry.asset?.poster || entry.image : undefined;
 const featureFilm = feature && entry.asset?.kind === 'video' ? entry.asset.video : undefined;
 const featureLabel = feature ? entry.asset?.clientLabel || project.client : undefined;
@@ -82,7 +82,7 @@ const galleryImageSizes = buildGalleryImageSizes(entry.image, {
   data-motion-delay={index === 0 ? undefined : Math.min(index, 7) * 0.035}
 >
   <a
-    href={withBase(entry.href)}
+    href={feature && featureImage?.src ? featureImage.src : withBase(entry.href)}
     data-project-link
     data-project-slug={entry.id}
     data-gallery-asset-link={entry.asset ? true : undefined}

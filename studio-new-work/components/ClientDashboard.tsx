@@ -75,7 +75,7 @@ const Guide = styled.div`
 `
 const actions = [
   {href: '/structure/workPage', title: 'Homepage', description: 'Gallery tiles and how many show, splash and reel videos, ticker messages and behind-the-scenes photographs.'},
-  {href: '/structure/work;work-live', title: 'Project pages', description: 'Edit approved projects or start a new Feature, Video or Photo project.'},
+  {href: '/structure/work', title: 'Projects', description: 'Edit a project, build its page, or start a new one.'},
   {href: '/structure/assets', title: 'Asset library', description: 'Images, films and brand files, grouped by project.'},
   {href: '/structure/contactPage', title: 'Contact details', description: 'The public email, address and social links.'},
   {href: '/structure/footerSettings', title: 'Footer & callout', description: 'The contact line, footer board messages, client logos and copyright.'},
@@ -147,7 +147,7 @@ export function ClientDashboard() {
           <Heading size={2} id="publish-heading">From edit to website</Heading>
           <Guide>
             <div><h3>01 · Edit</h3><p>Changes save automatically as drafts. Drafts do not appear on the website.</p></div>
-            <div><h3>02 · Publish</h3><p>Publish the project and its assets, then any page that selects them. Projects also need Approved for website.</p></div>
+            <div><h3>02 · Publish</h3><p>Publish the project and its assets, then any page that selects them. Published projects are on the website.</p></div>
             <div><h3>03 · Check the website</h3><p>{PUBLISHING_HELP}</p></div>
           </Guide>
           <Card padding={4} border radius={2} tone={pending ? 'caution' : 'default'}>

@@ -226,6 +226,8 @@ export const videoSourceFields = [
   }),
   defineField({
     name: 'hasDialogue',
+    // Not read by the website.
+    hidden: true,
     title: 'Contains dialogue',
     type: 'boolean',
     group: 'content',

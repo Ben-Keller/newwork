@@ -1884,7 +1884,7 @@
               }
             ]
           },
-          "optional": false
+          "optional": true
         },
         "mobilePoster": {
           "type": "objectAttribute",
@@ -2000,6 +2000,13 @@
           "optional": true
         },
         "hidden": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        },
+        "original": {
           "type": "objectAttribute",
           "value": {
             "type": "boolean"
@@ -2351,7 +2358,7 @@
               }
             ]
           },
-          "optional": false
+          "optional": true
         },
         "treatment": {
           "type": "objectAttribute",
@@ -4377,26 +4384,26 @@
         },
         "optional": false
       },
-      "template": {
+      "pageStatus": {
         "type": "objectAttribute",
         "value": {
           "type": "union",
           "of": [
             {
               "type": "string",
-              "value": "feature"
+              "value": "notYet"
             },
             {
               "type": "string",
-              "value": "video"
+              "value": "byLink"
             },
             {
               "type": "string",
-              "value": "photo"
+              "value": "live"
             }
           ]
         },
-        "optional": false
+        "optional": true
       },
       "unlisted": {
         "type": "objectAttribute",
@@ -4446,6 +4453,23 @@
         "value": {
           "type": "inline",
           "name": "coverMedia"
+        },
+        "optional": true
+      },
+      "template": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "video"
+            },
+            {
+              "type": "string",
+              "value": "photo"
+            }
+          ]
         },
         "optional": true
       },
@@ -4864,7 +4888,7 @@
             }
           ]
         },
-        "optional": false
+        "optional": true
       },
       "visible": {
         "type": "objectAttribute",
@@ -5296,6 +5320,50 @@
         },
         "optional": true
       },
+      "behindTheScenes": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "workPlacement"
+            }
+          }
+        },
+        "optional": true
+      },
+      "btsArtworks": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "_key": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                }
+              }
+            },
+            "rest": {
+              "type": "inline",
+              "name": "btsArtwork"
+            }
+          }
+        },
+        "optional": true
+      },
       "btsUseFallback": {
         "type": "objectAttribute",
         "value": {
@@ -5445,28 +5513,6 @@
         },
         "optional": true
       },
-      "btsArtworks": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "array",
-          "of": {
-            "type": "object",
-            "attributes": {
-              "_key": {
-                "type": "objectAttribute",
-                "value": {
-                  "type": "string"
-                }
-              }
-            },
-            "rest": {
-              "type": "inline",
-              "name": "btsArtwork"
-            }
-          }
-        },
-        "optional": true
-      },
       "btsHeading": {
         "type": "objectAttribute",
         "value": {
@@ -5478,28 +5524,6 @@
         "type": "objectAttribute",
         "value": {
           "type": "string"
-        },
-        "optional": true
-      },
-      "behindTheScenes": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "array",
-          "of": {
-            "type": "object",
-            "attributes": {
-              "_key": {
-                "type": "objectAttribute",
-                "value": {
-                  "type": "string"
-                }
-              }
-            },
-            "rest": {
-              "type": "inline",
-              "name": "workPlacement"
-            }
-          }
         },
         "optional": true
       },

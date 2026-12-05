@@ -8,7 +8,6 @@ import {ProjectsIcon} from '@sanity/icons/Projects'
 import type {ComponentType} from 'react'
 import type {StructureBuilder, StructureResolver} from 'sanity/structure'
 import {ClientDashboard} from './components/ClientDashboard'
-import {SANITY_API_VERSION} from './sanity.constants'
 
 const singleton = (
   S: StructureBuilder,
@@ -38,48 +37,14 @@ export const structure: StructureResolver = (S) =>
         .title('Projects')
         .icon(ProjectsIcon)
         .child(
-          S.list()
+          // Sanity marks each Project as Draft or Published; publishing one
+          // puts it on the website.
+          S.documentList()
+            .id('work-list')
             .title('Projects')
-            .items([
-              // Named after Editorial status, so they never read like
-              // Sanity's own Draft and Published labels.
-              S.listItem()
-                .id('work-drafts')
-                .title('In progress')
-                .child(
-                  S.documentList()
-                    .id('work-drafts-list')
-                    .title('In progress')
-                    .schemaType('work')
-                    .filter('_type == "work" && editorialStatus == "draft"')
-                    .defaultOrdering([{field: '_updatedAt', direction: 'desc'}]),
-                ),
-              S.listItem()
-                .id('work-live')
-                .title('Approved for website')
-                .child(
-                  S.documentList()
-                    .id('work-live-list')
-                    .title('Approved for website')
-                    .schemaType('work')
-                    .filter('_type == "work" && editorialStatus == "approved"')
-                    .defaultOrdering([{field: 'title', direction: 'asc'}]),
-                ),
-              S.divider(),
-              // Approved and published: what the website reads.
-              S.listItem()
-                .id('work-published')
-                .title('Live on the website')
-                .child(
-                  S.documentList()
-                    .id('work-published-list')
-                    .title('Live on the website')
-                    .schemaType('work')
-                    .apiVersion(SANITY_API_VERSION)
-                    .filter('_type == "work" && editorialStatus == "approved" && !(_id in path("drafts.**"))')
-                    .defaultOrdering([{field: 'title', direction: 'asc'}]),
-                ),
-            ]),
+            .schemaType('work')
+            .filter('_type == "work"')
+            .defaultOrdering([{field: 'title', direction: 'asc'}]),
         ),
       S.listItem()
         .id('assets')

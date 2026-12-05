@@ -1,3 +1,4 @@
+import type { ProjectPage } from './content/project-page';
 export type ContentMode = 'prototype' | 'preview' | 'production';
 
 export type ProjectType = 'Film' | 'Photography' | 'Campaign' | 'Animation' | 'BTS';
@@ -199,8 +200,8 @@ export interface ProjectView {
   contributors: Contributor[];
   shortDescription?: string;
   template: WorkTemplate;
-  /** Feature mode: gallery cards open their Asset in a pop-up instead of a page. */
-  feature?: boolean;
+  /** Whether the Project page is built: until it is, gallery cards open a pop-up. */
+  page: ProjectPage;
   assets: WorkAssetView[];
   photos: WorkPhotoView[];
   defaultPhotoId?: string;
@@ -270,6 +271,8 @@ export interface WorkGalleryEntryView {
   href: string;
   cardSize: HomeCardSize;
   treatment: HomeTreatment;
+  /** The card opens its photo or film in a pop-up instead of the Project page. */
+  popup?: boolean;
 }
 
 export interface FooterLineView {
@@ -344,6 +347,8 @@ export interface BtsArtworkView {
   afterPhoto: number;
   size: 'standard' | 'large';
   tilt: 'left' | 'straight' | 'right';
+  /** The original storyboard sketch, drawn larger than its frame. */
+  original?: boolean;
 }
 
 export interface SiteSettingsView {

@@ -108,12 +108,12 @@ export function auditPublishedSanity(
   }
 
   for (const work of works) {
-    if (work.editorialStatus === 'approved' && isDue(work.publishAt, now) && !publicWorkIds.has(String(work._id))) {
-      errors.push(`${label(work)} is approved but excluded by the production publication filter.`);
+    if (isDue(work.publishAt, now) && !publicWorkIds.has(String(work._id))) {
+      errors.push(`${label(work)} is published but excluded by the production publication filter.`);
     }
     const assets = records(work.assets);
-    if (work.editorialStatus === 'approved' && isDue(work.publishAt, now) && assets.length === 0) {
-      errors.push(`${label(work)} is approved but has no flat Assets linked to its Project.`);
+    if (isDue(work.publishAt, now) && assets.length === 0) {
+      errors.push(`${label(work)} is published but has no flat Assets linked to its Project.`);
     }
     const duplicateAssetSlugs = duplicateValues(
       assets.flatMap((asset) => isNonEmptyString(asset.slug) ? [asset.slug] : []),

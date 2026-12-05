@@ -109,6 +109,8 @@ export function buildWorkGallery(
       href: doorwayId ? `/work/${work.slug}/${doorwayId}` : `/work/${work.slug}`,
       cardSize,
       treatment,
+      // Until the Project page is launched, the card opens a pop-up.
+      popup: work.page === 'notYet',
     };
   };
 

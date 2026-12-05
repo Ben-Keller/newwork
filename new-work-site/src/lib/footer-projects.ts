@@ -1,7 +1,7 @@
 import {withBase} from './base-path';
 import type {ClientLogoView, ImageView, ProjectView} from './types';
 
-type FooterProject = Pick<ProjectView, 'id' | 'title' | 'slug' | 'client' | 'cover'>;
+type FooterProject = Pick<ProjectView, 'id' | 'title' | 'slug' | 'client' | 'cover'> & Partial<Pick<ProjectView, 'page'>>;
 export interface FooterLogoLink extends ClientLogoView {
   href?: string;
   projectTitle?: string;
@@ -15,10 +15,12 @@ export function resolveFooterLogos(
   logos: readonly ClientLogoView[],
   projects: readonly FooterProject[],
 ): FooterLogoLink[] {
+  // A Project whose page is not launched has no page to link to.
+  const withPages = projects.filter(project => project.page !== 'notYet');
   return logos.map(logo => {
     const matches = logo.projectId
-      ? projects.filter(project => project.id === logo.projectId)
-      : logo.url ? [] : projects.filter(project =>
+      ? withPages.filter(project => project.id === logo.projectId)
+      : logo.url ? [] : withPages.filter(project =>
         project.client?.trim().toLowerCase() === logo.name.trim().toLowerCase());
     const project = matches.length === 1 ? matches[0] : undefined;
     if (!project?.slug) return {...logo, href: logo.projectId ? undefined : logo.url};

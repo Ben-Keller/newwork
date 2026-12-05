@@ -1,7 +1,9 @@
 import {ProjectsIcon} from '@sanity/icons/Projects'
 import {defineField, defineType} from 'sanity'
 import {PlacementPreview} from '../../components/GalleryTile'
+import {PlacementInput} from '../../components/PlacementInput'
 import {SANITY_API_VERSION} from '../../sanity.constants'
+import {projectPage} from '../projectPage'
 
 export const workPlacement = defineType({
   name: 'workPlacement',
@@ -41,20 +43,17 @@ export const workPlacement = defineType({
       name: 'cardSize',
       title: 'Card size',
       type: 'string',
-      description: 'Standard sits in the staggered four-column grid. Wide spans the full row. Tall and Large currently display as Standard.',
       initialValue: 'standard',
-      // BTS photographs use the fixed pinboard layout, so size has no effect there.
-      hidden: ({path}) => path.some((segment) => segment === 'behindTheScenes'),
+      // Kept for stored values; every gallery card displays at the same size.
+      hidden: true,
       options: {
         list: [
           {title: 'Standard', value: 'standard'},
-          {title: 'Tall (displays as Standard)', value: 'tall'},
-          {title: 'Large (displays as Standard)', value: 'large'},
-          {title: 'Wide: full row', value: 'wide'},
+          {title: 'Tall', value: 'tall'},
+          {title: 'Large', value: 'large'},
+          {title: 'Wide', value: 'wide'},
         ],
-        layout: 'radio',
       },
-      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'treatment',
@@ -75,7 +74,7 @@ export const workPlacement = defineType({
       validation: (Rule) => Rule.required(),
     }),
   ],
-  components: {preview: PlacementPreview},
+  components: {input: PlacementInput, preview: PlacementPreview},
   preview: {
     select: {
       title: 'asset.project.title',
@@ -86,17 +85,19 @@ export const workPlacement = defineType({
       projectClient: 'asset.project.client',
       btsCaption: 'btsCaption',
       placementKey: '_key',
-      size: 'cardSize',
+      pageStatus: 'asset.project.pageStatus',
+      template: 'asset.project.template',
+      unlisted: 'asset.project.unlisted',
     },
-    prepare: ({title, media, fallbackMedia, asset, clientLabel, projectClient, btsCaption, placementKey, size}) => ({
+    prepare: ({title, media, fallbackMedia, asset, clientLabel, projectClient, btsCaption, placementKey, pageStatus, template, unlisted}) => ({
       title: btsCaption || title || 'Choose a gallery Asset',
       // Read by the grid tile caption (components/GalleryTile).
       client: clientLabel || projectClient,
       placementKey,
+      // What the card opens, shown on gallery tiles.
+      page: projectPage({pageStatus, template, unlisted}),
       // A Feature card's own client is what the gallery board shows.
-      subtitle: [clientLabel || asset, size === 'wide' ? 'Wide: full row' : undefined]
-        .filter(Boolean)
-        .join(' · '),
+      subtitle: clientLabel || asset,
       media: media || fallbackMedia,
     }),
   },

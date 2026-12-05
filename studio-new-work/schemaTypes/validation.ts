@@ -1,3 +1,4 @@
+import {pageIsOn} from './projectPage'
 import {
   PUBLICATION_BLOCKING_FLAGS,
   PUBLIC_MEDIA_BLOCK_TYPES,
@@ -72,8 +73,14 @@ export function hasMediaSource(value: unknown): boolean {
   )
 }
 
-export function documentIsVisible(context: {document?: unknown}): boolean {
+export function documentIsVisible(context: {document?: unknown; path?: unknown}): boolean {
   if (!isRecord(context.document)) return false
+  if (context.document._type === 'work') {
+    // Publishing a Project puts it on the website, except the sections of a
+    // page that is not launched yet: that page is not built.
+    const inPage = Array.isArray(context.path) && context.path[0] === 'contentBlocks'
+    return !(inPage && !pageIsOn(context.document))
+  }
   return context.document.editorialStatus === 'approved' ||
     (context.document.editorialStatus === undefined && context.document.visible === true)
 }
@@ -130,15 +137,13 @@ export function describeFlagLocations(paths: string[]): string {
 
 export function workPublicationError(value: unknown): true | string {
   if (!isRecord(value)) return true
-  const approvedForWebsite = value.editorialStatus === 'approved' ||
-    (value.editorialStatus === undefined && value.visible === true)
-  if (!approvedForWebsite) return true
+  // Publishing a Project puts it on the website, so these always apply.
 
   const problems: string[] = []
   const cover = isRecord(value.cover) ? value.cover : undefined
-  // Feature Projects have no page and their page tabs are hidden, so their
-  // page sections are optional: the website leaves out any unfit ones.
-  const feature = value.template === 'feature'
+  // A page that is not launched yet is not built, so its sections can be
+  // worked on freely: they only count once the page goes on the website.
+  const feature = !pageIsOn(value)
   const blocks = !feature && Array.isArray(value.contentBlocks) ? value.contentBlocks : []
 
   // The cover's focal point is a hidden import fallback, so its old review flag

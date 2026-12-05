@@ -66,6 +66,7 @@ export const michaelPhotoWork: ProjectView = {
   owner: 'michael',
   types: ['Photography'],
   template: 'photo',
+  page: 'live',
   assets: [],
   photos: michaelWorkPhotos.map((item): WorkPhotoView => ({
     id: item.id,

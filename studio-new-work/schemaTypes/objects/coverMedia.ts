@@ -1,4 +1,4 @@
-import {defineField, defineType, type ValidationContext} from 'sanity'
+import {defineField, defineType} from 'sanity'
 import {
   documentIsVisible,
   hasAssetReference,
@@ -8,26 +8,7 @@ import {
   isPlayableVideoAssetReference,
 } from '../validation'
 import {hiddenAllFieldsGroup, hideResolvedReviewField, reviewRequiredGroup} from '../clientGroups'
-import {SANITY_API_VERSION} from '../../sanity.constants'
 
-async function wideFeaturePlacementWarning(value: string | undefined, context: ValidationContext): Promise<true | string> {
-  const document = context.document as {_id?: string; featuredOnHome?: boolean; homeOrder?: number}
-  if (value !== 'wideFeature' || document?.featuredOnHome !== true || typeof document.homeOrder !== 'number') {
-    return true
-  }
-  const documentId = String(document._id ?? '').replace(/^drafts\./u, '')
-  const precedingPortraits = await context.getClient({apiVersion: SANITY_API_VERSION}).fetch(
-    `count(*[_type == "work" && featuredOnHome == true && homeOrder < $homeOrder && cover.cardRatio != "wideFeature" && !(_id in [$publishedId, $draftId])])`,
-    {
-      homeOrder: document.homeOrder,
-      publishedId: documentId,
-      draftId: `drafts.${documentId}`,
-    },
-  ) as number
-  return precedingPortraits >= 8
-    ? true
-    : 'Place a wide feature only after two complete rows (eight portrait cards).'
-}
 
 export const coverMedia = defineType({
   name: 'coverMedia',
@@ -35,7 +16,8 @@ export const coverMedia = defineType({
   type: 'object',
   groups: [
     {name: 'media', title: 'Media', default: true},
-    {name: 'crop', title: 'Crop'},
+    // Its fields are retired: the website shows every card at 4:5 from the cover.
+    {name: 'crop', title: 'Crop', hidden: true},
     reviewRequiredGroup,
     hiddenAllFieldsGroup,
   ],
@@ -78,6 +60,8 @@ export const coverMedia = defineType({
       name: 'previewVideo',
       title: 'Hosted preview video',
       type: 'editorialFile',
+      // Set up with the site: drives the logo intro letters and splash fallback.
+      hidden: true,
       group: 'media',
       description: 'Optional silent 3–8 second derivative.',
       validation: (Rule) => [
@@ -108,7 +92,7 @@ export const coverMedia = defineType({
             : 'Use a direct HTTPS video file on the approved Sanity CDN.',
         ),
     }),
-    defineField({name: 'previewPosterOverride', title: 'Preview poster override', type: 'editorialImage', group: 'media'}),
+    defineField({name: 'previewPosterOverride', hidden: true, title: 'Preview poster override', type: 'editorialImage', group: 'media'}),
     defineField({
       name: 'mediaType',
       title: 'Media type',
@@ -133,7 +117,8 @@ export const coverMedia = defineType({
       type: 'string',
       group: 'crop',
       initialValue: 'portrait',
-      description: 'The website shows every card at 4:5, so leave this on Portrait.',
+      // Kept for stored values; the website shows every card at 4:5.
+      hidden: true,
       options: {
         list: [
           {title: 'Portrait — 4:5', value: 'portrait'},
@@ -141,12 +126,8 @@ export const coverMedia = defineType({
         ],
         layout: 'radio',
       },
-      validation: (Rule) => [
-        Rule.required(),
-        Rule.custom(wideFeaturePlacementWarning).warning(),
-      ],
     }),
-    defineField({name: 'mobilePoster', title: 'Optional mobile poster', type: 'editorialImage', group: 'crop', description: 'Not shown on the website at present; phones use the cover image.'}),
+    defineField({name: 'mobilePoster', hidden: true, title: 'Optional mobile poster', type: 'editorialImage', group: 'crop', description: 'Not shown on the website at present; phones use the cover image.'}),
     defineField({name: 'focalPoint', title: 'Fixture focal point', type: 'focalPoint', group: 'crop', hidden: true, readOnly: true}),
     defineField({
       name: 'previewIsPlaceholder',

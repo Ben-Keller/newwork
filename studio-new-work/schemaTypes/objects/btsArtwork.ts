@@ -10,6 +10,9 @@ export const btsArtwork = defineType({
     defineField({name: 'size', title: 'Size', type: 'string', initialValue: 'standard', options: {list: [{title: 'Standard', value: 'standard'}, {title: 'Large', value: 'large'}], layout: 'radio'}}),
     defineField({name: 'tilt', title: 'Tilt', type: 'string', initialValue: 'right', options: {list: [{title: 'Left', value: 'left'}, {title: 'Straight', value: 'straight'}, {title: 'Right', value: 'right'}], layout: 'radio'}}),
     defineField({name: 'hidden', title: 'Hide artwork', type: 'boolean', initialValue: false}),
+    // Marks the original storyboard sketch, which the website draws slightly
+    // larger than its frame. Set once when the storyboard was added here.
+    defineField({name: 'original', title: 'Original storyboard', type: 'boolean', hidden: true, readOnly: true}),
   ],
   preview: {select: {title: 'title', media: 'image', position: 'afterPhoto', hidden: 'hidden'}, prepare: ({title, media, position, hidden}) => ({title: title || 'Artwork', media, subtitle: hidden ? 'Hidden' : `After photo ${position ?? 2}`})},
 })

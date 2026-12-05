@@ -14,6 +14,7 @@ import {
 import type {ReelView} from '../types';
 import {isApprovedSanityAsset, sourceUrl} from './assets';
 import {recordOrEmpty} from './normalization';
+import { projectPage } from './project-page';
 
 export function hasBlockedContent(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(hasBlockedContent);
@@ -106,7 +107,8 @@ function blockHasAccessibleMedia(block: UnknownRecord): boolean {
   return true;
 }
 
-const isFeatureProject = (project: UnknownRecord) => project.template === 'feature';
+/** Until the Project page is launched no page is built: cards open a pop-up. */
+const isFeatureProject = (project: UnknownRecord) => projectPage(project) === 'notYet';
 
 /**
  * A Feature Project keeps only the page sections that are fit to show; every
@@ -124,9 +126,10 @@ export function withPublicContentBlocks(project: UnknownRecord): UnknownRecord {
 }
 
 export function isProductionEligible(project: UnknownRecord, now = new Date()): boolean {
-  const approvedForWebsite = project.editorialStatus === 'approved'
-    || (project.editorialStatus === undefined && project.visible === true);
-  if (!approvedForWebsite || project.doNotPublishWithoutExplicitApproval) return false;
+  // Publishing a Project puts it on the website; there is no separate approval.
+  // Old imports without an editorial status still need to be visible.
+  if (project.doNotPublishWithoutExplicitApproval) return false;
+  if (project.editorialStatus === undefined && project.visible !== true) return false;
   if (project.editorialStatus === undefined && project.needsReview) return false;
   const slugRecord = recordOrEmpty(project.slug);
   const slug = typeof project.slug === 'string' ? project.slug : slugRecord.current;
@@ -159,8 +162,8 @@ export function isProductionEligible(project: UnknownRecord, now = new Date()): 
   if (cover.previewPosterOverride && !isApprovedSanityAsset(cover.previewPosterOverride, 'image')) return false;
   if (cover.mobilePoster && !isApprovedSanityAsset(cover.mobilePoster, 'image')) return false;
   if (typeof project.publishAt === 'string' && new Date(project.publishAt) > now) return false;
-  // Feature Projects have no page to build: the gallery opens each Asset as a
-  // pop-up. Their page sections are optional, and unfit ones are dropped by
+  // A page that is not launched is not built: the gallery opens each Asset as
+  // a pop-up. Its sections are optional, and unfit ones are dropped by
   // withPublicContentBlocks rather than keeping the Project off the website.
   if (isFeatureProject(project)) return true;
   const contentBlocks = Array.isArray(project.contentBlocks) ? project.contentBlocks : [];

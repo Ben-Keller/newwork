@@ -1,3 +1,4 @@
+import {pageIsOn} from './projectPage'
 import {collectBlockingSafetyFlags, describeFlagLocations, hasAssetReference, isRecord} from './validation'
 
 /**
@@ -23,7 +24,7 @@ export type ReadinessItem = {
   /** What to do, starting with a verb. */
   text: string
   /** The form tab where it is done, when it is done in this Project. */
-  tab?: 'card' | 'page' | 'publishing'
+  tab?: 'card' | 'page'
 }
 
 const PAGE_MEDIA_TYPES = new Set(['heroImage', 'heroVideo', 'fullBleedImage', 'containedImage', 'imagePair', 'imageGrid', 'video', 'shortLoop'])
@@ -38,7 +39,8 @@ export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]):
   const cover = isRecord(value.cover) ? value.cover : {}
   const poster = isRecord(cover.poster) ? cover.poster : undefined
   const blocks = Array.isArray(value.contentBlocks) ? value.contentBlocks : []
-  const feature = value.template === 'feature'
+  // A page that is not launched yet needs no sections: cards open a pop-up.
+  const feature = !pageIsOn(value)
   const items: ReadinessItem[] = []
   const plural = (count: number) => (count === 1 ? '' : 's')
 
@@ -47,8 +49,8 @@ export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]):
   if (incomplete) items.push({text: `Finish ${incomplete} linked Asset${plural(incomplete)} (media plus an accessibility description)`})
   if (!poster || !isRecord(poster.asset)) items.push({text: 'Add a cover image', tab: 'card'})
   else if (cover.decorative !== true && !(typeof cover.alt === 'string' && cover.alt.trim())) items.push({text: 'Describe the cover image', tab: 'card'})
-  // Feature Projects have no page, so their page sections are never checked.
   if (!feature) {
+    if (value.template !== 'video' && value.template !== 'photo') items.push({text: 'Choose a page layout: Video or Photo', tab: 'page'})
     if (!blocks.some((block) => isRecord(block) && PAGE_MEDIA_TYPES.has(String(block._type)))) {
       items.push({text: 'Add an image or video section', tab: 'page'})
     }
@@ -66,11 +68,10 @@ export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]):
     cover: {...cover, focalPoint: undefined},
   })
   if (flags.length) items.push({text: `Untick the boxes under "Review required" on ${describeFlagLocations(flags)}`})
-  if (value.editorialStatus !== 'approved') items.push({text: 'Choose Approved for website', tab: 'publishing'})
   return items
 }
 
-const TAB_NAMES = {card: 'Work-page card', page: 'Project page', publishing: 'Approval & publishing'} as const
+const TAB_NAMES = {card: 'Work-page card', page: 'Project page'} as const
 
 /** The same list as one sentence, for the validation warning. */
 export function projectReadinessMessage(items: ReadinessItem[]): string {

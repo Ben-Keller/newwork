@@ -29,7 +29,7 @@ export const imagePair = defineType({
       ]},
       validation: (Rule) => Rule.required(),
     }),
-    defineField({name: 'sharedCaption', title: 'Shared caption', type: 'string', group: 'content'}),
+    defineField({name: 'sharedCaption', hidden: true, title: 'Shared caption', type: 'string', group: 'content'}),
     ...captionCreditFields,
     ...internalSafetyFields,
   ],

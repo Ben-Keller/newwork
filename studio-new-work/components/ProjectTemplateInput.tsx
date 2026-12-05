@@ -6,11 +6,6 @@ import styled from 'styled-components'
 /** Shown in the field, the editing guide and the docs. Keep them in step. */
 export const PROJECT_TEMPLATES = [
   {
-    value: 'feature',
-    title: 'Feature',
-    description: 'The default. No page: clicking a gallery card brings that photo or film forward over the darkened gallery. Click outside to close.',
-  },
-  {
     value: 'video',
     title: 'Video',
     description: 'Opens on the film, then a few stills, the description and credits.',
@@ -36,20 +31,6 @@ const Sketch = styled.svg`display: block; width: 100%; height: auto; border-radi
 /** Wireframe of each page: hero, body media, then credits and next project. */
 function TemplateSketch({value}: {value: TemplateValue}) {
   const ink = '#2b2c28'; const soft = '#c9c6bb'; const line = '#8f8c82'
-  if (value === 'feature') {
-    // The gallery dimmed behind one card brought forward.
-    return (
-      <Sketch viewBox="0 0 160 116" aria-hidden="true">
-        {[0, 1, 2, 3].flatMap((col) => [0, 1].map((row) => (
-          <rect key={`${col}-${row}`} x={10 + col * 36} y={8 + row * 52} width="32" height="48" rx="1" fill={soft} />
-        )))}
-        <rect x="0" y="0" width="160" height="116" fill={ink} opacity=".55" />
-        <rect x="52" y="14" width="56" height="78" rx="1.5" fill="#efede6" />
-        <rect x="56" y="18" width="48" height="64" rx="1" fill={ink} opacity=".82" />
-        <rect x="62" y="98" width="36" height="2.5" rx="1" fill="#efede6" />
-      </Sketch>
-    )
-  }
   return (
     <Sketch viewBox="0 0 160 116" aria-hidden="true">
       <rect x="10" y="8" width="60" height="5" rx="1" fill={ink} />
@@ -81,12 +62,12 @@ export function ProjectTemplateInput(props: StringInputProps) {
   const choose = useCallback((next: string) => { if (!readOnly && next !== value) onChange(set(next)) }, [onChange, readOnly, value])
   return (
     <Column>
-      {value === 'featured' && (
+      {(value === 'featured' || value === 'feature') && (
         <Card radius={2} tone="caution" border>
-          <Pad><Text size={1}>This project used the retired Featured template. Until you choose, the website shows it as Video when the project has a film, and as Photo when it does not.</Text></Pad>
+          <Pad><Text size={1}>Choose the layout this page will use. Until you do, the website picks Video when the Project has a film, and Photo when it does not.</Text></Pad>
         </Card>
       )}
-      <Choices role="radiogroup" aria-label="Page template" id={elementProps.id}>
+      <Choices role="radiogroup" aria-label="Page layout" id={elementProps.id}>
         {PROJECT_TEMPLATES.map((template) => {
           const selected = value === template.value
           return (
@@ -106,9 +87,7 @@ export function ProjectTemplateInput(props: StringInputProps) {
           )
         })}
       </Choices>
-      <Text size={1} muted>{value === 'feature'
-        ? 'Feature needs only a cover and linked Assets. Each Asset can carry its own Client label for the gallery board and the pop-up. Project page sections are kept for later but not shown.'
-        : 'Pages show the opening image or film plus up to six more, then the credits and the next project.'}</Text>
+      <Text size={1} muted>Pages show the opening image or film plus up to six more, then the credits and the next project.</Text>
     </Column>
   )
 }

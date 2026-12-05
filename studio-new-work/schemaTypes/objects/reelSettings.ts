@@ -15,12 +15,13 @@ export const reelSettings = defineType({
   type: 'object',
   icon: PlayIcon,
   fields: [
-    defineField({name: 'visible', title: 'Show reel section', type: 'boolean', initialValue: true, description: 'Turn off to hide the player entirely. Unset means shown. Your media selection is kept.'}),
-    defineField({name: 'enabled', title: 'Show the reel preview on the Work page', type: 'boolean', initialValue: false}),
+    defineField({name: 'visible', hidden: true, title: 'Show reel section', type: 'boolean', initialValue: true, description: 'Turn off to hide the player entirely. Unset means shown. Your media selection is kept.'}),
+    defineField({name: 'enabled', hidden: true, title: 'Show the reel preview on the Work page', type: 'boolean', initialValue: false}),
     defineField({name: 'vimeoUrl', title: 'Vimeo reel URL', type: 'url', description: 'Paste the public Vimeo share link, not the /manage/ address. Takes priority over uploaded preview files. Plays muted when in view; visitors can unmute. Vimeo supplies the poster automatically.', validation: Rule => Rule.custom(value => !value || parseApprovedWatchUrl(value)?.provider === 'vimeo' ? true : 'Use a public Vimeo video URL, such as https://vimeo.com/1043174924.')}),
-    defineField({name: 'poster', title: 'Poster', type: 'editorialImage'}),
+    defineField({name: 'poster', title: 'Poster', type: 'editorialImage', description: 'Shown while the Vimeo player loads. A frame from the reel works well.'}),
     defineField({
       name: 'desktopSource',
+      hidden: true,
       title: 'Desktop source',
       type: 'editorialFile',
       validation: (Rule) => Rule.custom((value) =>
@@ -44,6 +45,7 @@ export const reelSettings = defineType({
     }),
     defineField({
       name: 'mobileSource',
+      hidden: true,
       title: 'Mobile source',
       type: 'editorialFile',
       validation: (Rule) => Rule.custom((value) =>
@@ -65,18 +67,20 @@ export const reelSettings = defineType({
             : 'Use a direct HTTPS video file on the approved Sanity CDN.',
         ),
     }),
-    defineField({name: 'caption', title: 'Caption', type: 'string'}),
+    defineField({name: 'caption', hidden: true, title: 'Caption', type: 'string'}),
     defineField({
       name: 'credits',
+      hidden: true,
       title: 'Credits',
       type: 'array',
       of: [defineArrayMember({type: 'credit'})],
     }),
-    defineField({name: 'ctaLabel', title: 'CTA label', type: 'string', validation: (Rule) => Rule.max(60)}),
-    defineField({name: 'ctaUrl', title: 'CTA URL', type: 'url', validation: (Rule) => Rule.uri({scheme: ['https']})}),
+    defineField({name: 'ctaLabel', hidden: true, title: 'CTA label', type: 'string', validation: (Rule) => Rule.max(60)}),
+    defineField({name: 'ctaUrl', hidden: true, title: 'CTA URL', type: 'url', validation: (Rule) => Rule.uri({scheme: ['https']})}),
     defineField({name: 'startMuted', title: 'Start muted', type: 'boolean', initialValue: true, hidden: true, readOnly: true}),
     defineField({
       name: 'aspectRatio',
+      hidden: true,
       title: 'Aspect ratio',
       type: 'string',
       initialValue: '16:9',

@@ -256,6 +256,10 @@ describe('production eligibility', () => {
     expect(isProductionEligible({ ...approvedRawProject(), ...override }, reviewTime)).toBe(false);
   });
 
+  it('needs no separate approval once a Project is published', () => {
+    expect(isProductionEligible({ ...approvedRawProject(), editorialStatus: 'draft' }, reviewTime)).toBe(true);
+  });
+
   it('accepts a Feature project with no page sections', () => {
     expect(isProductionEligible({ ...approvedRawProject(), template: 'feature', contentBlocks: [] }, reviewTime)).toBe(true);
   });
@@ -803,11 +807,14 @@ describe('Feature Projects', () => {
     ],
   });
 
-  it('marks Feature Projects and keeps a Photo or Video page for links', () => {
+  it('reads the Project page state, also from the retired Feature and Hidden page settings', () => {
     const feature = normalizeProject(raw('feature'));
-    expect(feature.feature).toBe(true);
+    expect(feature.page).toBe('notYet');
     expect(feature.template).toBe('photo');
-    expect(normalizeProject(raw('photo')).feature).toBeUndefined();
+    expect(normalizeProject(raw('photo')).page).toBe('live');
+    expect(normalizeProject({...raw('photo'), unlisted: true})).toMatchObject({page: 'byLink', unlisted: true});
+    expect(normalizeProject({...raw('photo'), pageStatus: 'notYet'}).page).toBe('notYet');
+    expect(normalizeProject({...raw('feature'), pageStatus: 'live'}).page).toBe('live');
   });
 
   it('carries each Asset\'s own client label and caption', () => {
