@@ -7,27 +7,19 @@ import {
   isRecord,
   isPlayableVideoAssetReference,
 } from '../validation'
-import {hiddenAllFieldsGroup, hideResolvedReviewField, reviewRequiredGroup} from '../clientGroups'
+import {hideResolvedReviewField} from '../clientGroups'
 
 
 export const coverMedia = defineType({
   name: 'coverMedia',
   title: 'Cover media',
   type: 'object',
-  groups: [
-    {name: 'media', title: 'Media', default: true},
-    // Its fields are retired: the website shows every card at 4:5 from the cover.
-    {name: 'crop', title: 'Crop', hidden: true},
-    reviewRequiredGroup,
-    hiddenAllFieldsGroup,
-  ],
   fields: [
     defineField({
       name: 'poster',
-      title: 'Poster',
+      title: 'Cover picture',
       type: 'editorialImage',
-      group: 'media',
-      description: 'Required for public home placement. Tune crop/hotspot on this image.',
+      description: 'Use the crop button to set its focus.',
       validation: (Rule) =>
         Rule.custom((value, context) => {
           const document = context.document as {visible?: boolean; featuredOnHome?: boolean}
@@ -38,23 +30,21 @@ export const coverMedia = defineType({
     }),
     defineField({
       name: 'alt',
-      title: 'Poster alt text',
+      title: 'Cover description',
       type: 'string',
-      group: 'media',
       validation: (Rule) =>
         Rule.custom((value, context) => {
           const parent = context.parent as {decorative?: boolean}
           if (!documentIsVisible(context) || parent?.decorative === true) return true
-          return isNonEmptyString(value) ? true : 'A public cover requires meaningful alt text.'
+          return isNonEmptyString(value) ? true : 'Describe what the cover shows.'
         }),
     }),
     defineField({
       name: 'decorative',
-      title: 'Decorative duplicate',
+      title: 'Decorative',
       type: 'boolean',
-      group: 'media',
       initialValue: false,
-      description: 'Use only if adjacent Project identity fully duplicates the image meaning.',
+      description: 'Only if the Project title already says everything the picture shows.',
     }),
     defineField({
       name: 'previewVideo',
@@ -62,8 +52,7 @@ export const coverMedia = defineType({
       type: 'editorialFile',
       // Set up with the site: drives the logo intro letters and splash fallback.
       hidden: true,
-      group: 'media',
-      description: 'Optional silent 3–8 second derivative.',
+      description: 'Optional silent loop, 3–8 seconds.',
       validation: (Rule) => [
         Rule.custom((value) =>
           value === undefined || isPlayableVideoAssetReference(value)
@@ -82,7 +71,6 @@ export const coverMedia = defineType({
       name: 'previewVideoUrl',
       title: 'Approved preview CDN URL',
       type: 'url',
-      group: 'media',
       hidden: true,
       readOnly: true,
       validation: (Rule) =>
@@ -92,12 +80,11 @@ export const coverMedia = defineType({
             : 'Use a direct HTTPS video file on the approved Sanity CDN.',
         ),
     }),
-    defineField({name: 'previewPosterOverride', hidden: true, title: 'Preview poster override', type: 'editorialImage', group: 'media'}),
+    defineField({name: 'previewPosterOverride', hidden: true, title: 'Preview poster override', type: 'editorialImage'}),
     defineField({
       name: 'mediaType',
       title: 'Media type',
       type: 'string',
-      group: 'media',
       initialValue: 'still',
       // The opening image or film comes from the Project's Assets, so this
       // stored value no longer changes the website.
@@ -113,9 +100,8 @@ export const coverMedia = defineType({
     }),
     defineField({
       name: 'cardRatio',
-      title: 'Card ratio',
+      title: 'Shape',
       type: 'string',
-      group: 'crop',
       initialValue: 'portrait',
       // Kept for stored values; the website shows every card at 4:5.
       hidden: true,
@@ -127,19 +113,18 @@ export const coverMedia = defineType({
         layout: 'radio',
       },
     }),
-    defineField({name: 'mobilePoster', hidden: true, title: 'Optional mobile poster', type: 'editorialImage', group: 'crop', description: 'Not shown on the website at present; phones use the cover image.'}),
-    defineField({name: 'focalPoint', title: 'Fixture focal point', type: 'focalPoint', group: 'crop', hidden: true, readOnly: true}),
+    defineField({name: 'mobilePoster', hidden: true, title: 'Optional mobile poster', type: 'editorialImage', description: 'Not shown on the website at present; phones use the cover image.'}),
+    defineField({name: 'focalPoint', title: 'Fixture focal point', type: 'focalPoint', hidden: true, readOnly: true}),
     defineField({
       name: 'previewIsPlaceholder',
       title: 'Preview is a placeholder',
       type: 'boolean',
-      group: 'internal',
       initialValue: false,
       hidden: hideResolvedReviewField,
       description: 'Replace this still-derived interaction test before approving the Project for the website.',
     }),
-    defineField({name: 'prototypeOnly', title: 'Prototype only', type: 'boolean', group: 'internal', initialValue: false, hidden: hideResolvedReviewField}),
-    defineField({name: 'needsReview', title: 'Needs review', type: 'boolean', group: 'internal', initialValue: false, hidden: hideResolvedReviewField}),
+    defineField({name: 'prototypeOnly', title: 'Prototype only', type: 'boolean', initialValue: false, hidden: hideResolvedReviewField}),
+    defineField({name: 'needsReview', title: 'Needs review', type: 'boolean', initialValue: false, hidden: hideResolvedReviewField}),
   ],
   validation: (Rule) =>
     Rule.custom((value) => {

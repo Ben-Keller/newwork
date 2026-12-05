@@ -55,7 +55,7 @@ export default defineConfig({
       {
         id: 'work-project',
         title: 'Project',
-        description: 'Starts with its gallery cards opening a pop-up. Build its page when you are ready.',
+        description: 'Its gallery tiles open a pop-up until you launch its page.',
         schemaType: 'work',
         value: {
           types: ['Photography'],
@@ -66,7 +66,7 @@ export default defineConfig({
       },
       {
         id: 'media-image',
-        title: 'Image asset',
+        title: 'Photo',
         schemaType: 'mediaItem',
         value: {
           kind: 'image',
@@ -75,40 +75,16 @@ export default defineConfig({
       },
       {
         id: 'media-video',
-        title: 'Film or short loop',
+        title: 'Film',
         schemaType: 'mediaItem',
         value: {
           kind: 'video',
           decorative: false,
         },
       },
-      // Offered by the "+" in Asset library → By project → a project, so the
-      // new asset is already linked to it.
-      {
-        id: 'media-image-for-project',
-        title: 'Image for this project',
-        schemaType: 'mediaItem',
-        parameters: [{name: 'projectId', type: 'string'}],
-        value: ({projectId}: {projectId: string}) => ({
-          kind: 'image',
-          decorative: false,
-          project: {_type: 'reference', _ref: projectId.replace(/^drafts\./u, ''), _weak: true},
-        }),
-      },
-      {
-        id: 'media-video-for-project',
-        title: 'Film or short loop for this project',
-        schemaType: 'mediaItem',
-        parameters: [{name: 'projectId', type: 'string'}],
-        value: ({projectId}: {projectId: string}) => ({
-          kind: 'video',
-          decorative: false,
-          project: {_type: 'reference', _ref: projectId.replace(/^drafts\./u, ''), _weak: true},
-        }),
-      },
       {
         id: 'media-file',
-        title: 'Brand or download file',
+        title: 'File',
         schemaType: 'mediaItem',
         value: {
           kind: 'file',
@@ -136,9 +112,7 @@ export default defineConfig({
         ? previous.filter(
             (template) =>
               !SINGLETONS.includes(template.templateId) &&
-              !CLIENT_HIDDEN_TYPES.includes(template.templateId) &&
-              // Project-linked asset starters only make sense inside a project's list.
-              !template.templateId.endsWith('-for-project'),
+              !CLIENT_HIDDEN_TYPES.includes(template.templateId),
           )
         : previous,
     actions: (previous, context) => {

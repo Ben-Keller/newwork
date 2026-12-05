@@ -10,13 +10,13 @@ export const workPlacement = defineType({
   type: 'object',
   icon: ProjectsIcon,
   fields: [
-    defineField({name: 'btsCaption', title: 'Photo caption', type: 'string', description: 'Optional. Replaces the project title beneath this BTS photo.', hidden: ({path}) => !path.includes('behindTheScenes'), validation: Rule => Rule.max(100)}),
+    defineField({name: 'btsCaption', title: 'Photo caption', type: 'string', description: 'Optional. Shown instead of the Project title under this photo.', hidden: ({path}) => !path.includes('behindTheScenes'), validation: Rule => Rule.max(100)}),
     defineField({
       name: 'asset',
       title: 'Gallery asset',
       type: 'reference',
       to: [{type: 'mediaItem'}],
-      description: 'Choose any complete image or video Asset. Its linked Project controls the destination page.',
+      description: 'Any finished photo or film. Its Project decides where the tile leads.',
       options: {
         disableNew: true,
         filter: 'kind in ["image", "video"] && defined(project)',
@@ -40,7 +40,7 @@ export const workPlacement = defineType({
     }),
     defineField({
       name: 'cardSize',
-      title: 'Card size',
+      title: 'Tile size',
       type: 'string',
       initialValue: 'standard',
       // Kept for stored values; every gallery card displays at the same size.
@@ -56,7 +56,7 @@ export const workPlacement = defineType({
     }),
     defineField({
       name: 'treatment',
-      title: 'Card treatment',
+      title: 'Tile style',
       type: 'string',
       initialValue: 'standard',
       // Kept for stored values; the website does not style treatments at present.

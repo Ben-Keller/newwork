@@ -274,7 +274,7 @@ export function ProjectAssetsInput(props: StringInputProps) {
         <Flex align="center" gap={3} wrap="wrap">
           <Box flex={1} style={{minWidth: 200}}>
             <Text size={1} muted>
-              {busy ?? 'Drop pictures here to add them to this Project. Drag tiles to reorder: the first is the opening image.'}
+              {busy ?? 'Drop photos here to add them. Drag tiles to reorder: the first opens the page.'}
             </Text>
           </Box>
           <Button icon={UploadIcon} text="Add photos" mode="ghost" fontSize={1} disabled={Boolean(busy)} onClick={() => fileInput.current?.click()} />

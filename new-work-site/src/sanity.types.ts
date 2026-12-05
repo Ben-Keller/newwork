@@ -555,21 +555,8 @@ export type MediaItem = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  title: string;
-  slug: Slug;
-  project?: WorkReference;
-  clientLabel?: string;
-  projectOrder?: number;
-  migrationSourceKey?: string;
   kind: "image" | "video" | "file";
   image?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
-  poster?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
@@ -582,6 +569,13 @@ export type MediaItem = {
     media?: unknown;
     _type: "file";
   };
+  poster?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
   file?: {
     asset?: SanityFileAssetReference;
     media?: unknown;
@@ -589,6 +583,12 @@ export type MediaItem = {
   };
   alt?: string;
   decorative?: boolean;
+  title: string;
+  slug: Slug;
+  project?: WorkReference;
+  clientLabel?: string;
+  projectOrder?: number;
+  migrationSourceKey?: string;
   caption?: string;
   credit?: string;
   sourceUrl?: string;
@@ -666,7 +666,7 @@ export type Work = {
   client?: string;
   year?: number;
   types: Array<string>;
-  pageStatus?: "notYet" | "byLink" | "live";
+  pageStatus?: "notYet" | "live" | "byLink";
   unlisted?: boolean;
   role?: string;
   contributors?: Array<

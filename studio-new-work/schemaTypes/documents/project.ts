@@ -93,7 +93,7 @@ export const work = defineType({
   groups: [
     {name: 'overview', title: 'Project details', default: true},
     {name: 'media', title: 'Photos & films'},
-    {name: 'card', title: 'Work-page card'},
+    {name: 'card', title: 'Cover'},
     {name: 'page', title: 'Project page'},
     {name: 'credits', title: 'Credits'},
     // Only shown while an old publication block is still set.
@@ -122,7 +122,6 @@ export const work = defineType({
       title: 'Photos & films',
       type: 'string',
       group: 'media',
-      description: 'Every photo and film of this Project. They are Assets in the library, linked to this Project.',
       // A view of the linked Assets; it stores nothing on the Project.
       components: {input: ProjectAssetsInput},
     }),
@@ -158,11 +157,11 @@ export const work = defineType({
     }),
     defineField({
       name: 'client',
-      components: {field: appearsOn('board', 'Shown on the homepage train board when someone points at this Project’s cards.')},
-      title: 'Client / commissioner',
+      components: {field: appearsOn('board', 'Shown on the homepage train board when someone points at this Project’s tiles.')},
+      title: 'Client',
       type: 'string',
       group: 'overview',
-      description: 'Use a numbered placeholder such as “Client 07” until the name is confirmed; never a person’s name.',
+      description: 'Use a placeholder such as “Client 07” until it is confirmed. Never a person’s name.',
       validation: (Rule) => Rule.max(120),
     }),
     defineField({
@@ -174,7 +173,7 @@ export const work = defineType({
     }),
     defineField({
       name: 'types',
-      title: 'Output types',
+      title: 'Type of work',
       type: 'array',
       group: 'overview',
       of: [defineArrayMember({type: 'string'})],
@@ -186,7 +185,7 @@ export const work = defineType({
       title: 'Project page',
       type: 'string',
       group: 'overview',
-      description: 'Build the page while it is not launched; cards open a pop-up meanwhile. To launch, choose Live and Publish.',
+      description: 'To launch, choose Live and Publish.',
       options: {list: PROJECT_PAGE_OPTIONS.map(({title, value}) => ({title, value})), layout: 'radio'},
       initialValue: 'notYet',
     }),
@@ -215,22 +214,20 @@ export const work = defineType({
       type: 'text',
       rows: 5,
       group: 'overview',
-      description: 'Aim for 12–90 words. More than 160 words is blocked.',
+      description: 'One short paragraph, up to about 90 words.',
       validation: (Rule) => [
         Rule.custom((value) =>
           wordCount(value) <= 160 ? true : 'Description cannot exceed 160 words.'),
         Rule.custom((value) => {
           const count = wordCount(value)
-          if (count === 0) return 'Description is recommended before publication.'
-          return count >= 12 && count <= 90
-            ? true
-            : `Description is ${count} words; the recommended range is 12–90.`
+          if (count === 0) return 'Add a short description.'
+          return count <= 90 ? true : `${count} words: aim for 90 or fewer.`
         }).warning(),
       ],
     }),
     defineField({
       name: 'cover',
-      components: {field: appearsOn('nextLink', 'This cover is the card for this Project at the foot of other Project pages, and in the footer.')},
+      components: {field: appearsOn('nextLink', 'The cover stands for this Project at the foot of other Project pages, and in the footer.')},
       title: 'Cover',
       type: 'coverMedia',
       group: 'card',
@@ -246,7 +243,6 @@ export const work = defineType({
       title: 'Page layout',
       type: 'string',
       group: 'page',
-      description: 'Presentation only: every image, video or file stays a linked Asset.',
       options: {list: PROJECT_TEMPLATES.map(({title, value}) => ({title, value})), layout: 'radio'},
       components: {input: ProjectTemplateInput},
       validation: (Rule) => Rule.custom((value, context) => {
@@ -259,7 +255,7 @@ export const work = defineType({
       title: 'Project page sections',
       type: 'array',
       group: 'page',
-      description: 'Add sections, then drag them into the order they should appear on the Project page.',
+      description: 'Add sections and drag them into order.',
       components: {input: PageOutlineInput},
       of: [
         defineArrayMember({type: 'heroImage'}),

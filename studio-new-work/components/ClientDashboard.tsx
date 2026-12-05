@@ -74,12 +74,12 @@ const Guide = styled.div`
   @media(max-width: 720px) { grid-template-columns: 1fr; }
 `
 const actions = [
-  {href: '/content/workPage', title: 'Homepage', description: 'Gallery tiles and how many show, splash and reel videos, ticker messages and behind-the-scenes photographs.'},
+  {href: '/content/workPage', title: 'Work page', description: 'The homepage: gallery, opening splash, ticker, behind the scenes and reel.'},
   {href: '/content/work', title: 'Projects', description: 'Every Project as a picture board. Open one to add photos and films, build its page, or launch it.'},
-  {href: '/content/assets', title: 'Asset library', description: 'Images, films and brand files, grouped by project.'},
-  {href: '/content/contactPage', title: 'Contact details', description: 'The public email, address and social links.'},
-  {href: '/content/footerSettings', title: 'Footer & callout', description: 'The contact line, footer board messages, client logos and copyright.'},
-  {href: '/content/siteSettings', title: 'Brand & navigation', description: 'Logos, header wording, navigation and search-engine text.'},
+  {href: '/content/assets', title: 'Asset library', description: 'Every photo, film and brand file in one place.'},
+  {href: '/content/contactPage', title: 'Contact page', description: 'The public email and the enquiry form.'},
+  {href: '/content/footerSettings', title: 'Footer', description: 'The contact line, footer ticker, client logos and copyright.'},
+  {href: '/content/siteSettings', title: 'Brand & navigation', description: 'Logos, header wording, menu and search text.'},
 ]
 
 export function ClientDashboard() {
@@ -112,19 +112,6 @@ export function ClientDashboard() {
             <Board aria-label="Studio"><span>S</span><span>T</span><span>U</span><span>D</span><span>I</span><span>O</span></Board>
           </HeroBottom>
         </Hero>
-        <GuideFeature aria-labelledby="editing-guide-heading">
-          <a href="/static/New-Work-Visual-Editing-Guide.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open the New Work editing guide">
-            <img src="/static/editing-guide-cover.webp" width="320" height="453" alt="New Work visual editing guide contents" />
-          </a>
-          <div>
-            <h2 id="editing-guide-heading">Website editing guide</h2>
-            <p>Instructions with screenshots for projects, the splash, gallery, reel, behind-the-scenes photographs, contact details and footer.</p>
-            <div className="guide-actions">
-              <a className="guide-open" href="/static/New-Work-Visual-Editing-Guide.pdf" target="_blank" rel="noopener noreferrer">Open guide <ArrowTopRightIcon /></a>
-              <a href="/static/New-Work-Visual-Editing-Guide.pdf" download>Download PDF</a>
-            </div>
-          </div>
-        </GuideFeature>
         <OverviewTodo />
         <Section aria-labelledby="edit-heading">
           <Heading size={2} id="edit-heading">Make an update</Heading>
@@ -149,6 +136,19 @@ export function ClientDashboard() {
           </Card>
           {PREVIEW_ENABLED ? <LinkCard href="/presentation"><h3>Open local draft preview <ArrowTopRightIcon /></h3><p>Review changes before publishing with the connected development preview.</p></LinkCard> : null}
         </Section>
+        <GuideFeature aria-labelledby="editing-guide-heading">
+          <a href="/static/New-Work-Visual-Editing-Guide.pdf" target="_blank" rel="noopener noreferrer" aria-label="Open the New Work editing guide">
+            <img src="/static/editing-guide-cover.webp" width="320" height="453" alt="New Work visual editing guide contents" />
+          </a>
+          <div>
+            <h2 id="editing-guide-heading">Website editing guide</h2>
+            <p>Instructions with screenshots for projects, the splash, gallery, reel, behind-the-scenes photographs, contact details and footer.</p>
+            <div className="guide-actions">
+              <a className="guide-open" href="/static/New-Work-Visual-Editing-Guide.pdf" target="_blank" rel="noopener noreferrer">Open guide <ArrowTopRightIcon /></a>
+              <a href="/static/New-Work-Visual-Editing-Guide.pdf" download>Download PDF</a>
+            </div>
+          </div>
+        </GuideFeature>
       </Content>
     </Shell>
   )

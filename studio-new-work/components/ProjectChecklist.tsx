@@ -69,10 +69,10 @@ function ProjectChecklist(props: ObjectInputProps) {
       <Box flex={1}>
         <Text size={1} muted>
           {cards > 0
-            ? `On the homepage in ${cards} gallery card${cards === 1 ? '' : 's'}. ${page === 'notYet' ? 'They open a pop-up of their photo or film.' : 'They open the Project page.'}`
+            ? `In ${cards} homepage tile${cards === 1 ? '' : 's'}, opening ${page === 'notYet' ? 'a pop-up' : 'the page'}.`
             : page === 'notYet'
-              ? 'Not on the homepage yet, so visitors cannot open it. Add its Assets to the Front gallery.'
-              : 'Not on the homepage yet, so it is reachable only from other Project pages. Add an Asset to the Front gallery.'}
+              ? 'Not on the homepage yet. Add a photo or film to the Front gallery.'
+              : 'Not on the homepage; reached from other Project pages. Add a photo or film to the Front gallery.'}
         </Text>
       </Box>
       <Button mode="bleed" padding={2} fontSize={1} text="Open Front gallery" onClick={openGallery} />
@@ -82,7 +82,7 @@ function ProjectChecklist(props: ObjectInputProps) {
     <Flex gap={2} align="center">
       <Text size={1} muted><InfoOutlineIcon /></Text>
       <Box flex={1}>
-        <Text size={1} muted>The Project page is not launched. Work on it in the Project page tab; when it is ready, set Project page to Live and Publish.</Text>
+        <Text size={1} muted>Page not launched. Build it in the Project page tab, then set Project page to Live and Publish.</Text>
       </Box>
       <Button mode="bleed" padding={2} fontSize={1} text="Open Project page" onClick={() => props.onFieldGroupSelect('page')} />
     </Flex>

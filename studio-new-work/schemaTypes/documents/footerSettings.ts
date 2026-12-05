@@ -1,6 +1,7 @@
 import {BlockElementIcon} from '@sanity/icons/BlockElement'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {hiddenAllFieldsGroup} from '../clientGroups'
+import {DefaultOnInput} from '../../components/DefaultOnInput'
 
 export const footerSettings = defineType({
   name: 'footerSettings',
@@ -15,22 +16,22 @@ export const footerSettings = defineType({
   ],
   fields: [
     defineField({name: 'clientLogos', title: 'Client logos', type: 'array', group: 'directory',
-      description: 'Drag to reorder. Replace the temporary numbered marks with approved client logos and choose their projects. Remove all entries to hide the collection.',
+      description: 'Drag to reorder. Swap the numbered placeholder marks for approved logos. Remove all to hide the row.',
       of: [defineArrayMember({name: 'clientLogo', title: 'Client logo', type: 'object', fields: [
-        defineField({name: 'name', title: 'Client name', type: 'string', description: 'Also used as accessible image text.', validation: Rule => Rule.required().max(100)}),
-        defineField({name: 'artwork', title: 'Logo artwork', type: 'brandAsset', description: 'Use a monochrome SVG or transparent PNG. The website adapts it to light and dark pages.'}),
+        defineField({name: 'name', title: 'Client name', type: 'string', description: 'Also the logo’s description for screen readers.', validation: Rule => Rule.required().max(100)}),
+        defineField({name: 'artwork', title: 'Logo artwork', type: 'brandAsset', description: 'A one-colour SVG or transparent PNG. It adapts to light and dark pages.'}),
         defineField({name: 'project', title: 'Project', type: 'reference', to: [{type: 'work'}],
-          description: 'Clicking the logo opens this project; hovering previews its cover image. The project must be published and visible. Without a selection or external link, a unique matching client name is used.',
+          description: 'Clicking the logo opens this Project; hovering shows its cover. Without one, a Project with the same client name is used.',
           options: {disableNew: true}}),
         defineField({name: 'url', title: 'External link (optional)', type: 'url',
-          description: 'Used only when no Project is selected. External links do not show a project preview.',
+          description: 'Only used when no Project is chosen.',
           validation: Rule => Rule.uri({scheme: ['https']})}),
-      ], preview: {select: {title: 'name', media: 'artwork.image'}, prepare: ({title, media}) => ({title, media, subtitle: 'Client logo'})}})],
+      ], preview: {select: {title: 'name', media: 'artwork.image', project: 'project.title'}, prepare: ({title, media, project}) => ({title, media, subtitle: project ? `Opens ${project}` : undefined})}})],
       validation: Rule => Rule.max(12),
     }),
     defineField({name: 'oliverRevision', title: 'Revision migration', type: 'string', hidden: true, readOnly: true}),
     defineField({name: 'calloutText', title: 'Contact callout', type: 'string', group: 'strapline', initialValue: 'Looking to create something impactful?', validation: (Rule) => Rule.required().max(120)}),
-    defineField({name: 'tickerWords', title: 'Footer ticker messages', type: 'array', group: 'strapline', description: 'Independent from the homepage ticker. Long messages page across the single-line board.', of: [defineArrayMember({type: 'string', validation: (Rule) => Rule.required().max(60)})], initialValue: ['Arriving', 'In transit', 'Departing', 'Early'], validation: (Rule) => Rule.min(1).max(12)}),
+    defineField({name: 'tickerWords', title: 'Footer ticker messages', type: 'array', group: 'strapline', description: 'Separate from the homepage ticker.', of: [defineArrayMember({type: 'string', validation: (Rule) => Rule.required().max(60)})], initialValue: ['Arriving', 'In transit', 'Departing', 'Early'], validation: (Rule) => Rule.min(1).max(12)}),
     defineField({name: 'featuredHeading', hidden: true, readOnly: true, deprecated: {reason: 'V3 replaces the project list with Client logos.'}, title: 'Featured projects heading', type: 'string', group: 'directory', initialValue: 'Featured', description: 'Links follow the front-gallery project order, with each project listed once (up to eight).', validation: (Rule) => Rule.max(40)}),
     defineField({
       name: 'strapline', hidden: true, readOnly: true, deprecated: {reason: 'Retained for the previous footer; use the callout, ticker and Featured fields.'},
@@ -69,7 +70,7 @@ export const footerSettings = defineType({
       description: 'The current year and site name are added automatically.',
       validation: (Rule) => Rule.required().max(120),
     }),
-    defineField({name: 'showYear', title: 'Show year and copyright', type: 'boolean', group: 'legal', initialValue: true}),
+    defineField({name: 'showYear', title: 'Show year and copyright', type: 'boolean', group: 'legal', initialValue: true, components: {input: DefaultOnInput}}),
   ],
   initialValue: {
     strapline: [

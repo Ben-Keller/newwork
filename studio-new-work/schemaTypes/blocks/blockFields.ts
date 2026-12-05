@@ -26,7 +26,7 @@ export function libraryMediaField(kind: 'image' | 'video') {
       filter: 'kind == $kind',
       filterParams: {kind},
     },
-    description: 'Choose a reusable asset. Add new media from the Asset Library first.',
+    description: 'Choose a photo or film. Add new ones in the Project’s Photos & films tab.',
     hidden: ({parent}) => kind === 'image'
       ? Boolean(parent?.image)
       : Boolean(parent?.source || parent?.remoteSource || parent?.vimeoId || parent?.youtubeId || parent?.externalUrl),
@@ -56,7 +56,7 @@ export const internalSafetyFields = [
     hidden: hideResolvedReviewField,
     validation: (Rule) =>
       Rule.custom((value) =>
-        value === true ? 'Supply reviewed alt text or deliberately mark the media decorative.' : true,
+        value === true ? 'Add a description, or mark the picture decorative.' : true,
       ).warning(),
   }),
   defineField({
@@ -177,7 +177,7 @@ export const videoSourceFields = [
           : 'Use an approved HTTPS Vimeo or YouTube watch URL.',
       ),
   }),
-  defineField({name: 'poster', title: 'Poster', type: 'editorialImage', group: 'content', components: {input: videoPosterInput('externalUrl')}, description: 'Required: the still shown before the film plays, including Vimeo and YouTube films.', hidden: ({parent}) => Boolean(parent?.mediaItem)}),
+  defineField({name: 'poster', title: 'Poster', type: 'editorialImage', group: 'content', components: {input: videoPosterInput('externalUrl')}, description: 'The still shown before the film plays.', hidden: ({parent}) => Boolean(parent?.mediaItem)}),
   defineField({
     name: 'aspectRatio',
     title: 'Aspect ratio',
@@ -205,7 +205,7 @@ export const videoSourceFields = [
     type: 'text',
     rows: 3,
     group: 'content',
-    description: 'Describe important visual information that is not conveyed by dialogue or captions.',
+    description: 'What happens on screen that the dialogue and captions do not say.',
   }),
   defineField({
     name: 'captionsLanguage',

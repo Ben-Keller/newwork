@@ -7,10 +7,10 @@ export const splashSettings = defineType({
   title: 'Opening splash',
   type: 'object',
   icon: PlayIcon,
-  description: 'The silent looping footage inside the opening New Work lettering. Leave both fields empty to keep the current automatic selection.',
+  description: 'The silent loop inside the opening New Work lettering. Leave both empty for the automatic choice.',
   fields: [
     defineField({name: 'video', title: 'Splash video', type: 'editorialFile',
-      description: 'Upload a short, compressed MP4 or WebM loop (5–15 seconds, up to 20 MB). Sound is always muted.',
+      description: 'A short MP4 or WebM loop: 5–15 seconds, up to 20 MB. Always silent.',
       options: {accept: 'video/mp4,video/webm'},
       validation: Rule => Rule.custom(async (value, context) => {
         if (value === undefined) return true
@@ -21,7 +21,7 @@ export const splashSettings = defineType({
       }),
     }),
     defineField({name: 'poster', title: 'Splash still image', type: 'editorialImage',
-      description: 'A frame from the clip. Shown before playback and for visitors who prefer reduced motion.'}),
+      description: 'A frame from the clip, shown before it plays and to visitors who turn motion off.'}),
   ],
   validation: Rule => Rule.custom(value => {
     if (!isRecord(value) || (!value.video && !value.poster)) return true

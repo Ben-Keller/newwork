@@ -10,31 +10,31 @@ export const seoFields = defineType({
   fields: [
     defineField({
       name: 'metaTitle',
-      title: 'Meta title',
+      title: 'Search title',
       type: 'string',
-      description: 'Recommended maximum: 60 characters.',
-      validation: (Rule) => Rule.max(60).warning('Keep the meta title at or below 60 characters.'),
+      description: 'The title in search results and the browser tab. Up to 60 characters.',
+      validation: (Rule) => Rule.max(60).warning('Keep the search title to 60 characters or fewer.'),
     }),
     defineField({
       name: 'metaDescription',
-      title: 'Meta description',
+      title: 'Search description',
       type: 'text',
       rows: 3,
-      description: 'Recommended maximum: 160 characters.',
+      description: 'The line under the title in search results. Up to 160 characters.',
       validation: (Rule) =>
-        Rule.max(160).warning('Keep the meta description at or below 160 characters.'),
+        Rule.max(160).warning('Keep the search description to 160 characters or fewer.'),
     }),
     defineField({
       name: 'shareImage',
       title: 'Share image',
       type: 'editorialImage',
-      description: 'Use a confirmed image with a 1.91:1-safe crop.',
+      description: 'Shown when the page is shared. It is cropped wide (1200×630), so keep the subject central.',
     }),
     defineField({
       name: 'shareImageAlt',
-      title: 'Share image alt text',
+      title: 'Share image description',
       type: 'string',
-      description: 'A concise description used by social previews and accessibility tooling.',
+      description: 'What the share image shows, for screen readers.',
       validation: (Rule) => Rule.max(160),
     }),
     defineField({

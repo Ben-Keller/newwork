@@ -16,7 +16,7 @@ export const contactPage = defineType({
     hiddenAllFieldsGroup,
   ],
   fields: [
-    defineField({name: 'confirmationMessage', title: 'Enquiry confirmation message', type: 'text', rows: 3, group: 'enquiries', description: 'Shown only after an enquiry is successfully sent. Leave empty for the standard thank-you message.', validation: Rule => Rule.max(400)}),
+    defineField({name: 'confirmationMessage', title: 'Enquiry confirmation message', type: 'text', rows: 3, group: 'enquiries', description: 'Shown after an enquiry is sent. Leave empty for the standard thank-you.', validation: Rule => Rule.max(400)}),
     defineField({name: 'oliverRevision', title: 'Revision migration', type: 'string', hidden: true, readOnly: true}),
     defineField({name: 'heading', title: 'Page heading', type: 'string', group: 'content', initialValue: 'Contact Us', validation: (Rule) => Rule.required().max(80)}),
     defineField({name: 'introduction', title: 'Introduction', type: 'portableText', group: 'content'}),
@@ -25,7 +25,7 @@ export const contactPage = defineType({
       title: 'Contact email',
       type: 'string',
       group: 'content',
-      description: 'Public inbox linked from Contact. The current placeholder may stay until your real inbox is ready.',
+      description: 'The public inbox the Contact page links to.',
       validation: (Rule) => [Rule.required().email(), Rule.custom((value) => value?.endsWith('@lorem.ipsum') ? 'Replace this placeholder when your public inbox is ready.' : true).warning()],
     }),
     defineField({name: 'location', hidden: true, title: 'Location or public address', type: 'text', rows: 3, group: 'content', description: 'Not shown on the Contact page at present. Kept for later use.', validation: (Rule) => Rule.max(240)}),
@@ -36,7 +36,7 @@ export const contactPage = defineType({
       // Set once when the enquiry form was connected; shown again only if it is cleared.
       hidden: ({value}) => Boolean(value),
       group: 'enquiries',
-      description: 'Paste the public https://formspree.io/f/… endpoint from Formspree → Website enquiries → Integration. Publish to enable Send enquiry on the next website build. Leave empty for copy-only mode. Manage the receiving inbox and spam settings in Formspree; never paste a password or API key here.',
+      description: 'The https://formspree.io/f/… address from Formspree → Website enquiries → Integration. Leave empty to show the email only. Never paste a password or key here.',
       validation: (Rule) => Rule.custom((value) => !value || safeFormspreeEndpoint(value)
         ? true
         : 'Use the exact https://formspree.io/f/… endpoint, without a query string or extra path.'),
@@ -44,7 +44,7 @@ export const contactPage = defineType({
     defineField({
       name: 'socialLinks',
       title: 'Social links',
-      description: 'Not shown on the Contact page at present. Real profile URLs still help search engines connect New Work to its accounts; remove placeholders.',
+      description: 'Not shown on the page; they help search engines link New Work to its accounts. Real profiles only.',
       type: 'array',
       group: 'content',
       of: [defineArrayMember({type: 'socialLink'})],
@@ -60,5 +60,5 @@ export const contactPage = defineType({
       ? `Clear Contact-page publication flags: ${blockers.join(', ')}.`
       : true
   }),
-  preview: {prepare: () => ({title: 'Contact page', subtitle: 'Enquiry form, email, location and social links'})},
+  preview: {prepare: () => ({title: 'Contact page', subtitle: 'Email, enquiry form and social links'})},
 })

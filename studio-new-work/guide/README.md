@@ -2,9 +2,9 @@
 
 `../static/New-Work-Visual-Editing-Guide.pdf` (linked from Studio → Overview) is built here.
 
-- **01 Projects** and the contents page are HTML in `build.py`, using the Studio screenshots in `shots/`.
-- The other sections reuse pages from `original.pdf` (the 10 November ReportLab guide). Their text is edited in place, so renumbering and wording changes never leave hidden text behind.
-- `pdftool.swift` (macOS PDFKit) assembles the pages, contents links and bookmarks.
+- Every page (contents and sections 00–06) is HTML in `build.py`, using the Studio screenshots in `shots/`. Playwright renders it to PDF.
+- `original.pdf` (the 10 November ReportLab guide) is used only for its New Work header, which every page is laid onto.
+- `pdftool.swift` (macOS PDFKit) assembles the pages, contents links and bookmarks; `cover.cjs` makes the Overview cover image.
 
 ## Rebuild
 
@@ -16,4 +16,4 @@ You need local copies of the fonts in `fonts/` (`ppneuemontreal-medium.otf`, `pp
 
 ## Updating screenshots
 
-Take Studio screenshots at the Claude desktop browser pane's native width (767 px), so crops in `build.py` line up, and save them in `shots/` under the same names. Crops and numbered markers are given in screenshot pixels: `shot(name, top, height, width_pt, left, right, markers)`.
+Take Studio screenshots 800 px wide (the Claude desktop browser pane at its desktop size), so crops in `build.py` line up, and save them in `shots/` under the same names. Crops and numbered markers are given in screenshot pixels: `shot(name, left, right, top, height, width_pt, markers)`, where each marker is `(number, x, y)`.

@@ -1,18 +1,16 @@
 """Build the New Work editing guide PDF.
 
-New pages (contents and the 01 Projects chapter) are written here as HTML and
-rendered with Playwright's Chromium; they sit on a header-only copy of an
-original page, so the vector wordmark and header match. The other sections
-reuse the original ReportLab pages, with their text edited in the content
-streams (numbering, dates, retired wording) so nothing stale stays in the
-text layer. pdftool.swift assembles the result with bookmarks and links.
+Every page is HTML written here, rendered with Playwright's Chromium and laid
+on a header-only copy of a page from original.pdf, so the vector wordmark and
+header match the earlier guide. pdftool.swift assembles the pages, contents
+links and bookmarks.
 
 Run from this folder:  python3 build.py
 Needs: fonts/ppneuemontreal-medium.otf, fonts/ppneuemontreal-bold.otf,
 fonts/futura-book.woff2 (local copies; not committed), and the site's
 node_modules (Playwright) in ../../new-work-site.
 """
-import json, re, subprocess
+import json, os, subprocess
 from pathlib import Path
 from reportlab_pdf import GuidePdf
 
@@ -20,41 +18,41 @@ HERE = Path(__file__).resolve().parent
 BUILD = HERE / 'build'
 BUILD.mkdir(exist_ok=True)
 DATE = '5 December 2026'
-ORIGINAL = HERE / 'original.pdf'  # the 10 November ReportLab guide (git cc700bb)
+ORIGINAL = HERE / 'original.pdf'  # the 10 November ReportLab guide; only its header is reused
 OUTPUT = HERE.parent / 'static' / 'New-Work-Visual-Editing-Guide.pdf'
-
-# ---------------------------------------------------------------- page plan
-# Original pages kept (1-based) and where they land in the new guide.
-KEPT = {2: 2, 3: 11, 4: 12, 6: 13, 7: 14, 8: 15, 9: 16, 10: 17, 11: 18}
-TOTAL = 18
-CHAPTER_START = 3  # 01 Projects occupies pages 3-10
+PLAYWRIGHT = str(HERE.parent.parent / 'new-work-site/node_modules/playwright-core')
 
 # ---------------------------------------------------------------- HTML kit
-SHOT_W = 767  # screenshot pixel width (the Studio pane)
+SHOT_W = 800  # screenshot pixel width (the Studio in the Claude browser pane)
 
-def shot(name, top, height, width, left=0, right=SHOT_W, markers=(), cls=''):
-    """A cropped Studio screenshot: pixel box [left..right] x [top..top+height], shown `width` pt wide.
-    Markers are (number, x, y) in screenshot pixels; place them just left of the label they point at."""
+def shot(name, left, right, top, height, width, markers=()):
+    """A cropped Studio screenshot: pixels [left..right] x [top..top+height], shown `width` pt wide.
+    Markers are (number, x, y) in screenshot pixels."""
     scale = width / (right - left)
-    h = height * scale
     dots = ''.join(
         f'<span class="marker" style="left:{(x - left) * scale:.1f}pt;top:{(y - top) * scale:.1f}pt">{n}</span>'
         for n, x, y in markers)
-    return (f'<div class="shot {cls}" style="width:{width}pt;height:{h:.1f}pt"><div class="clip">'
-            f'<img src="../shots/{name}.jpg" style="width:{SHOT_W * scale:.1f}pt;margin-top:{-top * scale:.1f}pt;margin-left:{-left * scale:.1f}pt;max-width:none"></div>{dots}</div>')
+    return (f'<div class="shot" style="width:{width}pt;height:{height * scale:.1f}pt"><div class="clip">'
+            f'<img src="../shots/{name}.jpg" style="width:{SHOT_W * scale:.1f}pt;margin-top:{-top * scale:.1f}pt;'
+            f'margin-left:{-left * scale:.1f}pt;max-width:none"></div>{dots}</div>')
 
-def step(num, lead, body):
-    return f'<p class="para"><b>{num} {lead}</b> {body}</p>'
+def step(num, lead, body=''):
+    mark = f'<span class="marker inline">{num}</span> ' if num else ''
+    return f'<p class="para">{mark}<b>{lead}</b> {body}</p>'
 
-def label(text):
-    return f'<div class="label">{text}</div>'
+def row(left, *text):
+    return f'<div class="row">{left}<div class="text">{"".join(text)}</div></div>'
 
-def footer(n):
-    return f'<div class="footer"><span>New Work / Editing guide / {DATE}</span><span>{n} / {TOTAL}</span></div>'
+def table(*rows):
+    return '<table>' + ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in rows) + '</table>'
 
-def page(n, title, body, title_size=24):
-    return (f'<section class="page"><h1 style="font-size:{title_size}pt">{title}</h1>'
-            f'<div class="body">{body}</div>{footer(n)}</section>')
+def tip(text):
+    return f'<div class="tip">{text}</div>'
+
+PAGES = []  # (title, html)
+
+def page(title, body, size=24):
+    PAGES.append((title, body, size))
 
 CSS = """
 @font-face { font-family: Montreal; src: url(../fonts/ppneuemontreal-medium.otf); font-weight: 400; }
@@ -67,415 +65,313 @@ body { font-family: Montreal; color: #1a1a18; -webkit-font-smoothing: antialiase
 .page { position: relative; width: 595.28pt; height: 841.89pt; overflow: hidden; break-after: page; }
 .page:last-child { break-after: auto; }
 h1 { position: absolute; left: 40pt; top: 96pt; font: 400 24pt/1 Futura; letter-spacing: -.005em; }
-.body { position: absolute; left: 40pt; right: 40.28pt; top: 140pt; bottom: 52pt; display: flex; flex-direction: column; gap: 11pt; }
+.body { position: absolute; left: 40pt; right: 40.28pt; top: 136pt; bottom: 50pt; display: flex; flex-direction: column; gap: 12pt; }
 .footer { position: absolute; left: 40pt; right: 40.28pt; top: 806.6pt; display: flex; justify-content: space-between; font-size: 7.5pt; }
-.para { font-size: 10.5pt; line-height: 14.5pt; }
+.para { font-size: 10pt; line-height: 14pt; }
 .para b { font-weight: 700; }
-.small { font-size: 9pt; line-height: 13pt; color: #3c3c38; }
+.lead { font-size: 11pt; line-height: 15.5pt; }
+.small { font-size: 8.8pt; line-height: 12.5pt; color: #3c3c38; }
 .label { font: 700 8.5pt/1 Montreal; text-transform: uppercase; letter-spacing: .01em; }
 .row { display: grid; grid-template-columns: auto 1fr; gap: 16pt; align-items: start; }
-.row > .text { display: flex; flex-direction: column; gap: 8pt; }
-.shots { display: flex; gap: 10pt; align-items: flex-start; }
-.shot { position: relative; border-radius: 2pt; box-shadow: 0 0 0 .6pt #1a1a1826; background: #f1efe8; flex: none; }
+.row > .text { display: flex; flex-direction: column; gap: 7pt; }
+.shot { position: relative; border-radius: 2pt; box-shadow: 0 0 0 .6pt #1a1a1826; background: #222; flex: none; }
 .shot .clip { position: absolute; inset: 0; overflow: hidden; border-radius: 2pt; }
 .shot img { display: block; }
 .marker { position: absolute; transform: translate(-50%, -50%); width: 15pt; height: 15pt; border-radius: 50%;
   background: #f3df8b; border: .8pt solid #1a1a18; font: 700 8pt/13.4pt Montreal; text-align: center; color: #1a1a18; }
-.marker.inline { position: static; display: inline-block; transform: none; margin-left: 3pt; vertical-align: -3pt; }
-.callout { background: #1d1e1b; color: #f1eee6; border-radius: 3pt; padding: 13pt 15pt; display: grid; gap: 7pt; }
-.callout h2 { font: 700 10.5pt/1.2 Montreal; }
-.callout ul { list-style: none; display: grid; gap: 4.5pt; font-size: 9.5pt; line-height: 12.5pt; }
-.callout li { padding-left: 15pt; position: relative; }
+.marker.inline { position: static; display: inline-block; transform: none; margin-right: 3pt; width: 12.5pt; height: 12.5pt; font-size: 7.2pt; line-height: 11pt; vertical-align: 0; position: relative; top: -1pt; }
+.callout { background: #1d1e1b; color: #f1eee6; border-radius: 3pt; padding: 12pt 14pt; display: grid; gap: 6pt; }
+.callout h2 { font: 700 10pt/1.2 Montreal; }
+.callout ul { list-style: none; display: grid; gap: 4pt; font-size: 9.2pt; line-height: 12.5pt; }
+.callout li { padding-left: 14pt; position: relative; }
 .callout li::before { content: ''; position: absolute; left: 0; top: 2pt; width: 8pt; height: 8pt; border: 1pt solid #f3df8b; border-radius: 1.5pt; }
 .callout .small { color: #c9c5b9; }
-.tip { border-left: 2pt solid #f3df8b; padding: 2pt 0 2pt 9pt; font-size: 9.5pt; line-height: 13pt; }
-.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; }
-.flow div { border: .8pt solid #1a1a1840; border-radius: 3pt; padding: 7pt 8pt 8pt; min-height: 50pt; }
-.flow b { display: block; font: 400 15pt/1 Futura; margin-bottom: 4pt; }
-.flow span { font-size: 8.8pt; line-height: 11.5pt; display: block; }
+.tip { border-left: 2pt solid #f3df8b; padding: 2pt 0 2pt 9pt; font-size: 9.3pt; line-height: 13pt; }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6pt; }
+.flow div { border: .8pt solid #1a1a1840; border-radius: 3pt; padding: 8pt 9pt 9pt; }
+.flow b { display: block; font: 400 15pt/1 Futura; margin-bottom: 5pt; }
+.flow span { font-size: 9pt; line-height: 12pt; display: block; }
 .flow .hot { background: #f3df8b; border-color: #f3df8b; }
-table { width: 100%; border-collapse: collapse; font-size: 9.2pt; line-height: 12pt; }
-td { border-top: .6pt solid #1a1a1830; padding: 4.5pt 8pt 4.5pt 0; vertical-align: top; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 12pt; }
+td { border-top: .6pt solid #1a1a1830; padding: 4pt 8pt 4pt 0; vertical-align: top; }
 td:first-child { font-weight: 700; width: 30%; }
-.mock { background: #f6f4ee; border: .6pt solid #d9d5c8; border-radius: 3pt; padding: 10pt 12pt; font: 400 9pt/12.5pt Montreal; }
-.mock .warn { background: #f8efcc; border-radius: 2pt; padding: 8pt 10pt; display: grid; gap: 3pt; }
-.mock .warn b { font-weight: 700; }
 /* contents */
-.toc-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; background: #f3df8b; border-radius: 4pt; padding: 14pt; }
-.toc-hero h2 { font: 400 22pt/1 Futura; margin-bottom: 6pt; grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; }
-.toc-hero h2 small { font: 700 9pt Montreal; }
-.toc-hero p { font-size: 9.5pt; line-height: 13pt; grid-column: 1 / -1; }
-.toc-hero ol { list-style: none; display: grid; gap: 3pt; font-size: 9.2pt; line-height: 12pt; }
-.toc-hero ol li { display: flex; justify-content: space-between; border-top: .6pt solid #1a1a1830; padding-top: 3pt; }
-.toc-hero img { width: 100%; border-radius: 2pt; display: block; }
-.toc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14pt 12pt; }
-.toc-grid a { color: inherit; text-decoration: none; display: grid; gap: 5pt; }
-.toc-grid b { font: 700 9.5pt Montreal; display: flex; justify-content: space-between; }
-.toc-grid img { width: 100%; aspect-ratio: 496 / 250; object-fit: cover; border-radius: 2pt; display: block; }
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt 18pt; }
+.toc a { color: inherit; text-decoration: none; display: grid; gap: 3pt; border-top: .8pt solid #1a1a18; padding-top: 6pt; }
+.toc b { font: 400 15pt/1.1 Futura; display: flex; justify-content: space-between; }
+.toc span { font-size: 9pt; line-height: 12pt; color: #3c3c38; }
+.toc a.hot { background: #f3df8b; border: 0; border-radius: 3pt; padding: 9pt 10pt; }
+.strip { display: flex; gap: 8.6pt; align-items: flex-start; }
 """
 
+# ---------------------------------------------------------------- pages
+# The Studio column in the screenshots: 0-400 sidebar, a document from 62
+# (Work page and other single pages) or 125 (a Project opened from the board).
+DOC = 62
+PROJ = 125
+
+page('00 / Start here', f'''
+  <p class="lead">The Studio is where you edit the New Work website. Everything lives in the list on the left; open an item and its page opens beside it.</p>
+  {row(shot('overview', 0, 400, 60, 400, 196, [(1, 12, 138), (2, 12, 189), (3, 12, 234), (4, 12, 278), (5, 12, 329)]),
+      table(('<span class="marker inline">1</span> Overview', 'Where you start: what is waiting, and the website’s update status.'),
+            ('<span class="marker inline">2</span> Work page', 'The homepage: gallery, opening splash, ticker, behind the scenes and reel.'),
+            ('<span class="marker inline">3</span> Projects', 'Every Project as a picture board. Each holds its photos, films and page.'),
+            ('<span class="marker inline">4</span> Asset library', 'Every photo, film and brand file in one place, for finding things.'),
+            ('<span class="marker inline">5</span> Contact, Footer, Brand', 'The Contact page, the footer, and logos, menu and search text.')))}
+  {row(shot('todo', 425, 760, 120, 470, 170),
+      '<div class="label">To do</div>',
+      step('', 'Overview lists what is waiting:', 'Projects and pages with changes to publish, and pictures that still need a description. Click one to open it.'),
+      '<div class="label" style="margin-top:6pt">How editing works</div>',
+      '<div class="flow"><div><b>1</b><span>Edit. Changes save by themselves as a draft. Drafts are never on the website.</span></div>'
+      '<div class="hot"><b>2</b><span>Publish, at the bottom right of whatever you changed.</span></div>'
+      '<div><b>3</b><span>The website updates within about 15 minutes.</span></div></div>',
+      tip('Nothing you type is lost: a draft waits until you publish it. Publishing goes straight to the website; there is no separate approval step.'))}
+''')
+
+page('01 / Projects', f'''
+  <p class="lead">Every piece of work is a <b>Project</b>: its title and client, its photos and films, a cover, and its own page.</p>
+  {row(shot('board', 410, 790, 60, 640, 215, [(1, 418, 162), (2, 418, 216), (3, 418, 360), (4, 418, 620)]),
+      step(1, 'Find a Project', 'by typing part of its title or client.'),
+      step(2, 'New project', 'starts a Project. Type its Title, then click <b>Generate</b> under Slug for its web address.'),
+      step(3, 'The board has three columns,', 'one for each state of a Project’s page:'),
+      table(('Not launched yet', 'Its gallery tiles open a pop-up of their photo or film. Build the page meanwhile.'),
+            ('Live', 'Its gallery tiles open the Project page.'),
+            ('Live, by link only', 'The page works for anyone with the link, but is off the homepage and search.')),
+      step(4, 'Click a card', 'to open the Project beside the board. Drag a card to another column to change its page, then Publish the Project.'),
+      '<p class="small">A badge on a card means it has changes waiting to be published.</p>')}
+  <div class="callout">
+    <h2>A Project is on the website once it is published and has</h2>
+    <ul>
+      <li>a Title and at least one Type of work;</li>
+      <li>a Cover picture with a description;</li>
+      <li>at least one photo or film, each with a description;</li>
+      <li>once Live: a Page layout and at least one picture section.</li>
+    </ul>
+    <p class="small">You do not need to remember this: the panel at the top of each Project says what is missing, with a button to the right tab.</p>
+  </div>
+''')
+
+page('1.1 / Project details', f'''
+  {row(shot('project-top', PROJ, 790, 125, 560, 265, [(1, 129, 454), (2, 129, 621)]),
+      step(1, 'The panel at the top', 'says whether the Project is on the website, how many homepage tiles show it, and what is still missing. Its buttons open the right place.'),
+      step(2, 'The tabs', 'hold everything else, in the order you need them: Project details, Photos &amp; films, Cover, Project page, Credits, and Search &amp; sharing.'),
+      tip('A small sketch beside some fields shows where they appear on the website.'))}
+  <div class="label">Project details</div>
+  {table(('Title', 'The Project’s name on its page and on the board.'),
+         ('Slug', 'The web address, for example <i>/work/down-the-line</i>. Click Generate. Once set it is hidden, so shared links keep working.'),
+         ('Client', 'The brand, shown on the homepage train board. Use a placeholder such as “Client 07” until it is confirmed; never a person’s name.'),
+         ('Year', 'Optional.'),
+         ('Type of work', 'Tick at least one: Film, Photography, Campaign, Animation or BTS.'),
+         ('Project page', 'Not launched yet, Live, or Live by link only (page 1.4). The same as dragging its card on the board.'),
+         ('Role', 'What New Work did, for example “Director, Editor”.'),
+         ('Short description', 'One short paragraph under the title on the Project page, up to about 90 words.'))}
+''')
+
+page('1.2 / Photos &amp; films', f'''
+  <p class="lead">Each photo or film belongs to its Project. Add and arrange them on the Project’s <b>Photos &amp; films</b> tab.</p>
+  {row(shot('photos', PROJ, 790, 280, 510, 265, [(1, 129, 377), (2, 700, 352), (3, 129, 745), (4, 129, 475)]),
+      step(1, 'Drop photos onto the box,', 'or click <b>Add photos</b>. Each becomes part of this Project.'),
+      step(2, 'Add film', 'opens a new film beside the Project. Paste its Vimeo or YouTube link, then click <b>Use the film’s own still</b> for its poster.'),
+      step(3, 'Describe every picture', 'in the box under it: what someone would see. A tile outlined in yellow still needs one.'),
+      step(4, 'Drag tiles to reorder.', 'The first, marked <b>Opening image</b>, opens the Project page.'))}
+  {row('<div style="display:grid;gap:8pt">' + shot('asset', 188, 790, 125, 650, 190) + shot('asset-describe', 188, 790, 200, 520, 190) + '</div>',
+      step('', 'Click a tile to open it', 'beside the Project, with the picture first.'),
+      table(('Description', 'What the picture shows, for people who cannot see it. Required.'),
+            ('Decorative', 'Only when the picture adds nothing the nearby text does not already say.'),
+            ('Title', 'For finding it in the Studio. Not shown on the website.'),
+            ('Project', 'The Project it belongs to. Its gallery tile opens this Project.'),
+            ('Client label', 'Optional: a different client name for this tile only.'),
+            ('Caption &amp; credit', 'An optional caption under its pop-up, and a credit.')),
+      tip('When you publish the Project, its finished photos and films publish with it: the button reads <b>Publish with 3 photos and films</b>.'))}
+''')
+
+page('1.3 / Cover and Project page', f'''
+  {row(shot('cover', PROJ, 790, 190, 500, 215),
+      step('', 'Cover.', 'The cover picture stands for the Project at the foot of other Project pages and in the footer. Use the crop button to set its focus, and write a <b>Cover description</b>.'),
+      '<p class="small">The homepage tiles show the photos you choose in the Front gallery (section 02), not the cover.</p>')}
+  {row(shot('page', PROJ, 790, 170, 600, 215, [(1, 129, 300), (2, 129, 630)]),
+      step(1, 'Page layout.', '<b>Video</b> opens on the film; <b>Photo</b> opens on a lead photograph. The opening picture is the first of Photos &amp; films.'),
+      step(2, 'Project page sections.', 'The strip shows the page in order, with its pictures. A page shows the opening picture plus up to six more; pictures past that are faded.'))}
+  {row(shot('sections', PROJ, 790, 250, 300, 215, [(3, 335, 258)]),
+      step(3, 'Add item…', 'adds a section. Drag a section by its dotted handle to move it; its ··· menu removes it.'),
+      table(('Hero image / video', 'A large lead picture or film.'),
+            ('Full-bleed / Contained', 'One picture, edge to edge or inset.'),
+            ('Image pair / grid', 'Two or more pictures together.'),
+            ('Video / Short muted loop', 'A film in the page, or a silent loop.'),
+            ('Text note / Caption', 'A short paragraph, or a caption.')))}
+''')
+
+page('1.4 / Publish, launch and edit', f'''
+  {step('', 'Publish.', 'Click <b>Publish</b> at the bottom right of the Project. Its finished photos and films publish with it. If Publish is greyed out, a tab with a red mark has a required field to fill in.')}
+  {step('', 'Put it on the homepage.', 'Add one of its photos or films to the Front gallery (section 02) and publish the Work page.')}
+  {step('', 'Launch its page.', 'When the page is ready, drag its card into <b>Live</b> on the Projects board (or set Project page to Live) and Publish. Every gallery tile of the Project now opens its page.')}
+  {step('', 'Share it quietly.', 'Choose <b>Live, by link only</b>: the page works at <i>ben-keller.github.io/newwork/work/</i> plus its slug, but is not listed anywhere.')}
+  {step('', 'Edit later.', 'Open it from <b>Projects</b>, change what you need and Publish. To take work off the homepage, remove its tile from the Front gallery. To take a Project offline, choose <b>Unpublish</b> from the menu beside Publish.')}
+  <div class="label" style="margin-top:6pt">Not showing up?</div>
+  {table(('Not on the website at all', 'Read the panel at the top of the Project: it lists what is missing.'),
+         ('Publish is greyed out', 'A required field is empty. Look for a red mark on a tab, or the warning sign at the top right.'),
+         ('Changes not there yet', 'Wait about 15 minutes and refresh. Check everything you changed was published: the Overview’s To do list shows anything waiting.'),
+         ('Not on the homepage', 'Add one of its photos to the Front gallery, inside the number shown, and publish the Work page.'),
+         ('Fewer pictures than added', 'A page shows its opening picture plus six more. Drag the ones you want higher.'))}
+''')
+
+page('02 / Homepage gallery', f'''
+  <p class="lead">Open <b>Work page</b>. It opens on <b>Front gallery</b>, the grid of tiles on the homepage.</p>
+  {row(shot('gallery', DOC, 790, 255, 555, 250, [(1, 66, 348), (2, 66, 430)]),
+      step(1, 'The count', 'shows how many tiles are on the homepage. Change it in <b>Gallery tiles shown</b> above; multiples of four fill whole rows.'),
+      step(2, 'Drag tiles to reorder.', 'Click <b>Add item</b> below the grid to add a photo or film.'))}
+  {row(shot('reserve', DOC, 790, 355, 455, 240),
+      step('', 'Reserve.', 'Tiles past the number shown wait, dimmed and dashed. Drag one up into the homepage to use it, or drag a homepage tile down to rest it. Nothing is deleted.'))}
+  {row(shot('tile', DOC, 790, 195, 560, 240),
+      step('', 'Click a tile', 'to edit its Project right there: title, client, Project page and layout. Changes are the same as editing the Project itself. <b>Open full project</b> opens everything else.'),
+      tip('Publish the Work page after changing the gallery. If you changed a Project from a tile, publish that Project too.'))}
+''')
+
+page('03 / Splash, ticker and reel', f'''
+  {row(shot('splash', DOC, 790, 195, 615, 232),
+      '<div class="label">Opening splash</div>',
+      step('', 'The silent loop inside the opening New Work lettering.', 'Upload a <b>Splash video</b> (MP4 or WebM, 5–15 seconds, up to 20 MB) and a <b>Splash still image</b> from it. Leave both empty for the automatic choice.'))}
+  {row(shot('ticker', DOC, 790, 195, 600, 232),
+      '<div class="label">Homepage ticker</div>',
+      step('', 'Short lines that take turns with the city clocks.', 'Type a message in each row; drag to reorder. Under <b>City clocks</b>, choose the cities; their local times show between the messages.'))}
+  {row(shot('reel', DOC, 790, 195, 615, 232),
+      '<div class="label">Reel</div>',
+      step('', 'The film player on the homepage.', 'Paste the public Vimeo link (not the /manage/ address). Click <b>Replace with the film’s own still</b> for its poster, or upload one.'),
+      tip('Publish the Work page after any of these.'))}
+''')
+
+page('04 / Behind the scenes', f'''
+  <p class="lead">Open <b>Work page &gt; Behind the scenes</b>: the pinboard of photographs and sketches on the homepage.</p>
+  {row(shot('bts', DOC, 790, 185, 625, 270, [(1, 66, 224), (2, 66, 364), (3, 66, 540)]),
+      step(1, 'Show Behind the scenes.', 'Turn off to hide the whole section. Its photos are kept.'),
+      step(2, 'BTS photos shown', 'sets how many photos the pinboard shows.'),
+      step(3, 'Pinboard photographs.', 'Click <b>Add item</b> to pin a photo or film still. Drag to reorder; photos past the number shown wait, dimmed. Open one to give it its own caption.'))}
+  {row(shot('bts-art', DOC, 790, 225, 545, 270, [(4, 66, 242), (5, 66, 662)]),
+      step(4, 'Pinboard artwork.', 'Sketches pinned between the photos, such as the storyboard. Open one to choose which photo it follows, its size and tilt, or to hide it.'),
+      step(5, 'Section heading', 'and an optional small caption beneath it. A first word of “Behind” is drawn in outline.'),
+      tip('Publish the Work page to update the pinboard.'))}
+''')
+
+page('05 / Contact, footer and brand', f'''
+  {row(shot('contact', DOC, 790, 425, 270, 262),
+      '<div class="label">Contact page</div>',
+      step('', 'Contact details', 'holds the heading, introduction and public email. <b>Enquiry form</b> holds the thank-you message and the Formspree address that delivers enquiries; leave the address empty to show only the email.'))}
+  {row(shot('footer', DOC, 790, 175, 530, 262),
+      '<div class="label">Footer</div>',
+      step('', 'Callout &amp; ticker', 'is the invitation line and the footer’s own messages.'),
+      step('', 'Client logos.', 'Drag to reorder. Open a logo to replace its artwork and choose the Project it opens.'),
+      step('', 'Legal line', 'is the copyright text; the year is added for you.'))}
+  {row(shot('brand', DOC, 790, 305, 505, 262),
+      '<div class="label">Brand &amp; navigation</div>',
+      step('', 'Brand', 'holds the logos (each shown as it looks) and the two-line header description.'),
+      step('', 'Navigation', 'is the menu: edit labels, drag to reorder, or switch a link off.'),
+      step('', 'SEO defaults', 'is the search title, description and share image used by any page without its own.'))}
+''')
+
+page('06 / Publish and check', f'''
+  {step('', '6.1 Publish what you changed.', 'Each Project, page or picture has its own Publish button at the bottom right. Publishing a Project also publishes its finished photos and films.')}
+  {shot('workpage-top', DOC, 790, 818, 42, 360)}
+  {step('', '6.2 Watch for “Website updating…”.', 'The badge beside Publish shows until your change is live, usually within 15 minutes. The Overview shows when the website last updated.')}
+  {step('', '6.3 Check the website.', 'Open <i>ben-keller.github.io/newwork/</i> (or <b>Open website</b> on the Overview), refresh, and try anything you changed.')}
+  {step('', '6.4 Search and sharing.', 'The Work page, Contact page and each Project have a <b>Search &amp; sharing</b> tab for the title and description in search results and the picture shown when the page is shared. Leave them empty to use the page’s own title and description.')}
+  <div class="callout">
+    <h2>If something looks wrong</h2>
+    <ul>
+      <li>Check the Overview’s <b>To do</b> list for anything still to publish.</li>
+      <li>A warning sign at the top right of a page lists anything to fix.</li>
+      <li>Wait 15 minutes, then refresh the website.</li>
+      <li>Still not right after an hour? Contact Ben.</li>
+    </ul>
+  </div>
+''')
+
+TOTAL = len(PAGES) + 1
+
 def contents():
-    sub = [
-        ('1.1 Start a Project', 4), ('1.2 Project details', 5), ('1.3 Add its Assets', 6),
-        ('1.4 Work-page card', 7), ('1.5 Project page sections', 8), ('1.6 Credits, search & sharing', 9),
-        ('1.7 Publish', 9), ('1.8 Show it or share it', 10), ('1.9 Edit a Project later', 10),
-        ('1.10 Not showing up?', 10),
+    entries = [
+        ('00 Start here', 'The Studio, the To do list and how publishing works.', 2, False),
+        ('01 Projects', 'Add a Project, its photos and films, its page, and launch it.', 3, True),
+        ('1.1 Project details', 'The checklist panel, the tabs and each detail.', 4, False),
+        ('1.2 Photos &amp; films', 'Drop in photos, add films, describe and order them.', 5, False),
+        ('1.3 Cover and Project page', 'The cover, the page layout and its sections.', 6, False),
+        ('1.4 Publish, launch and edit', 'Going live, sharing by link, and fixes.', 7, False),
+        ('02 Homepage gallery', 'Choose, order and rest the homepage tiles.', 8, False),
+        ('03 Splash, ticker and reel', 'The opening loop, the ticker and the reel.', 9, False),
+        ('04 Behind the scenes', 'The pinboard of photographs and sketches.', 10, False),
+        ('05 Contact, footer and brand', 'Contact details, footer, logos and menu.', 11, False),
+        ('06 Publish and check', 'Seeing your changes on the website.', 12, False),
     ]
-    items = ''.join(f'<li><span>{t}</span><span>{p}</span></li>' for t, p in sub)
-    tiles = [
-        ('00 Overview', 2, 'thumbs/overview.png'), ('02 Opening splash', 11, 'thumbs/splash.png'),
-        ('03 Homepage gallery', 12, 'thumbs/gallery.png'), ('04 Homepage reel', 13, 'thumbs/reel.png'),
-        ('05 Behind the scenes', 14, 'thumbs/bts.png'), ('06 Contact, text and logos', 16, '../shots/24-contact-site.png" style="object-position:left top'),
-        ('07 Publish and check', 18, 'thumbs/publish.png'),
-    ]
-    grid = ''.join(f'<a><b><span>{t}</span><span>{p}</span></b><img src="{img}"></a>' for t, p, img in tiles)
+    toc = ''.join(f'<a data-page="{n}" class="{"hot" if hot else ""}"><b><span>{t}</span><span>{n}</span></b><span>{d}</span></a>'
+                  for t, d, n, hot in entries)
+    strip = ''.join((shot('board', 412, 790, 340, 342, 166), shot('gallery', 80, 760, 262, 614, 166), shot('photos', 140, 772, 290, 571, 166)))
     body = f'''
-      <div class="toc-hero">
-        <h2><span>01 Projects</span><small>Start here · page 3</small></h2>
-        <p>How to add a Project, edit it and publish it to the website, in the order the Studio asks for.</p>
-        <ol>{items}</ol>
-        <div><img src="thumbs/projectpage.png"><img src="../shots/03-details-top.jpg" style="margin-top:8pt;height:120pt;object-fit:cover;object-position:top"></div>
-      </div>
-      <div class="label" style="margin-top:6pt">Everything else</div>
-      <div class="toc-grid">{grid}</div>'''
-    return (f'<section class="page"><div class="body" style="top:96pt">{body}</div>{footer(1)}</section>')
+      <h1 style="position:static;font-size:30pt;margin-bottom:4pt">Editing guide</h1>
+      <p class="lead">How to update the New Work website in the Studio. Start with <b>00 Start here</b>; each section stands on its own.</p>
+      <div class="strip">{strip}</div>
+      <div class="toc">{toc}</div>'''
+    return f'<section class="page"><div class="body" style="top:96pt;gap:14pt">{body}</div>{footer(1)}</section>'
 
-def chapter():
-    p = CHAPTER_START
-    pages = []
-    F = 157  # left edge of a document form in the Studio screenshots
-    # ---- 3: overview of the workflow
-    pages.append(page(p, '01 / Projects', f'''
-      <p class="para">Every piece of work on the website is a <b>Project</b>. A Project brings together its title, client and description, its photos and films (called <b>Assets</b>), and the layout of its page. Follow these steps in order the first time; each one has its own page.</p>
-      <div class="flow">
-        <div class="hot"><b>1.1</b><span>Start a new Project</span></div>
-        <div><b>1.2</b><span>Fill in Project details</span></div>
-        <div><b>1.3</b><span>Add its photos and films as Assets, and publish them</span></div>
-        <div><b>1.4</b><span>Choose the Work-page card cover</span></div>
-        <div><b>1.5</b><span>Build the Project page from sections</span></div>
-        <div><b>1.6</b><span>Add credits, search &amp; sharing</span></div>
-        <div><b>1.7</b><span>Publish the Project and its Assets</span></div>
-        <div class="hot"><b>1.8</b><span>Put it on the homepage, and launch its page when ready</span></div>
-      </div>
-      <div class="callout">
-        <h2>A Project appears on the website only when all of these are true</h2>
-        <ul>
-          <li>It has been <b>published</b>. Drafts never appear.</li>
-          <li>It has a <b>Title</b>, a URL <b>Slug</b> and at least one <b>Output type</b>.</li>
-          <li>Its <b>Work-page card</b> has a cover image with a description.</li>
-          <li>At least one <b>Asset</b> is linked to it, and every linked Asset is <b>published</b> and complete (media plus a description). One unfinished Asset hides the whole Project.</li>
-          <li>Once its <b>Project page</b> is set to Live, the page has a layout (Video or Photo) and at least one image or video section. A page that is not launched yet skips this.</li>
-        </ul>
-        <p class="small">Sanity checks these for you. A checklist at the top of each Project lists what is still missing, with a button that opens the right tab. It turns green once the Project is ready.</p>
-      </div>
-      <div class="row">
-        {shot('00-projects', 100, 320, 300, 0, 700, [(1, 0, 244), (2, 0, 281), (3, 0, 207)])}
-        <div class="text">
-          <div class="label">Where things live in Sanity</div>
-          {step('1', 'Projects', 'holds every Project in one list, A to Z. A badge shows any Project whose page is not launched yet or shared by link only.')}
-          {step('2', 'Asset library', 'holds the photos and films. <b>By project</b> lists each Project’s Assets.')}
-          {step('3', 'Work page', 'controls the homepage, including the <b>Front gallery</b>.')}
-          <div class="tip">Edits save automatically as drafts. <b>Publish</b> puts them on the website; there is no separate approval step.</div>
-        </div>
-      </div>
-    '''))
-    p += 1
-    # ---- 4: start
-    pages.append(page(p, '1.1 / Start a Project', f'''
-      <div class="row">
-        {shot('01-new-menu', 52, 320, 240, 0, 360, [(1, 192, 54), (2, 0, 192)])}
-        <div class="text">
-          {step('1', 'Click + at the top of Sanity.', 'It sits next to <b>New Work</b>.')}
-          {step('2', 'Choose Project.', 'A new Project starts with its page <b>Not launched yet</b>: its gallery cards open a pop-up of their photo or film, so it can go on the homepage straight away while you build the page (1.8).')}
-          <p class="small">The other three options create single Assets. For a Project’s own photos and films, use the steps in 1.3 instead, so they are linked automatically.</p>
-        </div>
-      </div>
-      <div class="row">
-        {shot('03-details-top', 160, 600, 285, F, SHOT_W, [(3, F, 680), (4, F, 546), (5, F, 368)])}
-        <div class="text">
-          {step('3', 'Type the Title,', 'then click <b>Generate</b> under <b>Slug</b>. The slug is the page address, for example <i>/work/down-the-line</i>. Check it now: once set it is hidden, so links you share keep working.')}
-          {step('4', 'Work through the tabs.', '<b>Project details</b>, <b>Work-page card</b>, <b>Project page</b>, <b>Credits</b> and <b>Search &amp; sharing</b>. The next pages take them in order.')}
-          {step('5', 'Read the checklist.', 'The card at the top lists what still keeps this Project off the website, with buttons that open the right tab. It turns green when the Project is ready.')}
-          <div class="tip">Everything saves automatically as a draft. Find it again under <b>Projects</b>. Nothing appears on the website until you publish it (1.7).</div>
-        </div>
-      </div>
-    '''))
-    p += 1
-    # ---- 5: details
-    pages.append(page(p, '1.2 / Project details', f'''
-      <div class="row">
-        <div style="display:grid;gap:10pt">
-          {shot('05-template-hidden', 212, 588, 255, F, SHOT_W, [(1, F, 453), (2, F, 705)])}
-          {shot('06-role-description', 255, 330, 255, F, SHOT_W)}
-        </div>
-        <table>
-          <tr><td>Client / commissioner</td><td>The client or brand. It is the label on the homepage train board when someone points at this Project. An Asset’s own <b>Client label</b> replaces it for that Asset’s card. Use a numbered placeholder such as “Client 07” until the name is confirmed; never a person’s name.</td></tr>
-          <tr><td>Year</td><td>Optional.</td></tr>
-          <tr><td>Output types</td><td>Tick at least one: Film, Photography, Campaign, Animation or BTS. Required.</td></tr>
-          <tr><td>Project page <span class="marker inline">1</span></td><td><b>Not launched yet</b> (the default): gallery cards open a pop-up of their photo or film over the darkened gallery. <b>Live</b>: gallery cards open the Project page. <b>Live, by link only</b>: the page exists but stays off the homepage, next/previous links and search engines. Change it when the page is ready (1.8).</td></tr>
-          
-          <tr><td>Role</td><td>What New Work did, for example “Director, Editor”.</td></tr>
-          <tr><td>Short description</td><td>Shown under the title on the Project page. Aim for 12–90 words; more than 160 is blocked. Keep it brief.</td></tr>
-        </table>
-      </div>
-    '''))
-    p += 1
-    # ---- 6: assets
-    pages.append(page(p, '1.3 / Add the Project’s Assets', f'''
-      <p class="para">An <b>Asset</b> is one photo or film in the library. Every Project needs at least one, linked to it and published. The Asset numbered lowest becomes the opening image or film of the Project page.</p>
-      <div class="row">
-        {shot('19-project-assets', 105, 420, 285, 105, SHOT_W, [(1, 105, 421), (2, 742, 123)])}
-        <div class="text">
-          {step('1', 'Open Asset library &gt; By project', 'and choose your Project.')}
-          {step('2', 'Click + above Project assets.', 'Choose <b>Image for this project</b> or <b>Film or short loop for this project</b>. The Project link is filled in for you.')}
-          {step('3', 'Add the media.', '<b>Image:</b> upload it under Image. <b>Film:</b> add a <b>Video poster</b> still and paste the <b>Vimeo or YouTube URL</b> (unlisted Vimeo links work), or upload a short silent loop. Add a <b>Client label</b> only if this card should name a different client from the Project. The Asset title is only for finding it in the Studio.')}
-        </div>
-      </div>
-      <div class="row">
-        {shot('21-asset-usage', 385, 320, 285, 209, SHOT_W, [(4, 209, 498)])}
-        <div class="text">
-          {step('4', 'Describe it.', 'In <b>Usage &amp; credits</b>, write an <b>Accessibility description</b>: what someone would see. Only switch on <b>Decorative asset</b> if the picture adds nothing.')}
-        </div>
-      </div>
-      <div class="row">
-        {shot('22-asset-project', 425, 335, 285, 157, SHOT_W, [(5, 157, 631)])}
-        <div class="text">
-          {step('5', 'Set Order within project.', '<b>0</b> is the opening image or film of the Project page. Other Assets appear on the page only when you add them as sections (1.5). Any Asset can also be chosen for the homepage gallery (1.8).')}
-          {step('6', 'Click Publish on each Asset.', 'An unpublished or incomplete Asset keeps the whole Project off the website. To move an Asset to another Project, change its <b>Project</b>; the Studio warns if an old Project page still shows it, and will not publish a Work-page Asset without a published Project.')}
-        </div>
-      </div>
-    '''))
-    p += 1
-    # ---- 7: card
-    pages.append(page(p, '1.4 / Work-page card', f'''
-      <p class="para">The <b>Work-page card</b> is the Project’s own cover. It appears in the next and previous Project links and in the footer’s client-logo previews. The homepage tile itself shows the Asset you choose in the Front gallery (1.8).</p>
-      <div class="row">
-        {shot('07-card-top', 470, 330, 250, F, SHOT_W, [(1, F, 592)])}
-        <div class="text">{step('1', 'Poster.', 'Upload or select the cover still. Required. Use the crop tool on the image to frame it.')}</div>
-      </div>
-      <div class="row">
-        {shot('08-card-alt', 325, 170, 250, F, SHOT_W, [(2, F, 342)])}
-        <div class="text">
-          {step('2', 'Poster alt text.', 'Describe the image in a sentence. Required unless it only repeats the Project title.')}
-          <p class="small">That is all the card needs: it is shown at the same shape everywhere, and phones use the same image.</p>
-        </div>
-      </div>
-    '''))
-    p += 1
-    # ---- 8: page sections
-    pages.append(page(p, '1.5 / Project page sections', f'''
-      <p class="para">The Project page opens with the lowest-numbered Asset (1.3). Below it, build the page from <b>sections</b>. It shows the opening image or film plus <b>up to six more</b> images or films, then the credits and the next Project. Extra sections stay saved but are not shown.</p>
-      <div class="row">
-        {shot('12-section-types', 215, 425, 150, 349, 563)}
-        <div class="text">
-          {step('1', 'Open the Project page tab and click Add item…,', 'then choose a section type:')}
-          <table>
-            <tr><td>Hero image / video</td><td>A large lead picture or film.</td></tr>
-            <tr><td>Full-bleed image</td><td>Edge to edge across the page.</td></tr>
-            <tr><td>Contained image</td><td>Inset, with a width and alignment.</td></tr>
-            <tr><td>Image pair</td><td>Two side by side, with a shared caption.</td></tr>
-            <tr><td>Image grid</td><td>Several images together.</td></tr>
-            <tr><td>Video</td><td>A Vimeo or YouTube film in the page.</td></tr>
-            <tr><td>Short muted loop</td><td>A silent looping clip.</td></tr>
-            <tr><td>Text note / Caption</td><td>A short paragraph, or a caption for the media beside it.</td></tr>
-          </table>
-        </div>
-      </div>
-      <div class="row">
-        {shot('13-hero-video', 230, 300, 270, 169, 755, [(2, 169, 383)])}
-        <div class="text">
-          {step('2', 'Fill in the section.', 'Choose <b>Image from asset library</b> or <b>Video from asset library</b> to reuse an Asset, or upload or paste a link directly. Describe every image.')}
-          {step('3', 'Arrange the page.', 'Drag a section’s dotted handle to reorder. Use its ··· menu to duplicate or remove it.')}
-        </div>
-      </div>
-    '''))
-    p += 1
-    # ---- 9: credits + publish
-    pages.append(page(p, '1.6 – 1.7 / Credits and publishing', f'''
-      <div class="row">
-        {shot('14-credits', 395, 400, 240, F, SHOT_W)}
-        <div class="text">
-          {step('1.6', 'Credits.', '<b>Contributors</b> (name and role), <b>Credits</b> (a label and value, for example “Director — Oliver Hamilton”) and <b>What we did</b> appear at the bottom of the Project page exactly as entered.')}
-          {step('', 'Search &amp; sharing.', 'Optional. Leave the meta title and description empty to use the Project title and short description.')}
-        </div>
-      </div>
-      <div class="row">
-        {shot('15-approval', 915, 40, 240, F, SHOT_W, [(1, 625, 935)])}
-        <div class="text">
-          {step('1.7', 'Check what is missing.', 'The checklist at the top of the Project lists anything still to do; its buttons open the right tab. A red mark on a tab means a required field; Publish stays greyed out until it is fixed.')}
-          {step('', 'Publish.', 'Click <b>Publish</b> at the bottom right, and publish its Assets too. The website updates within about 15 minutes (section 07).')}
-        </div>
-      </div>
-      <div class="row" style="align-items:center">
-        {shot('03-details-top', 345, 165, 285, F, SHOT_W)}
-        <p class="small">The checklist at the top of a Project. Its buttons open the tab where each item is done, and it turns green once everything is in place.</p>
-      </div>
-    ''', title_size=22))
-    p += 1
-    # ---- 10: show, edit, troubleshoot
-    pages.append(page(p, '1.8 – 1.10 / Show, edit and check', f'''
-      <div class="row">
-        {shot('23-front-gallery', 236, 498, 250, 100, 750, [(1, 352, 717)])}
-        <div class="text">
-          {step('1.8', 'Put it on the homepage.', 'Open <b>Work page &gt; Front gallery</b>, click <b>Add item</b> and choose one of the Project’s Assets. Drag it into place and Publish the Work page. Only entries up to <b>Gallery tiles shown</b> (16) appear; later ones are dimmed and marked <b>Not shown</b>. Each tile says what it opens, <b>Opens pop-up</b> or <b>Opens page</b>, following its Project. Click a tile and use <b>Open project</b> to edit the Project beside the gallery.')}
-          {step('', 'Launch the page.', 'When the Project page is built, set <b>Project page</b> in Project details to <b>Live</b> and Publish. Every gallery card for the Project now opens the page. Choose <b>Live, by link only</b> to share it at <i>ben-keller.github.io/newwork/work/</i> plus its slug without listing it.')}
-        </div>
-      </div>
-      {step('1.9', 'Edit a Project later.', 'Open <b>Projects</b>, change what you need and Publish. Replace a photo or film in <b>Asset library &gt; By project</b>, then publish that Asset. To take work off the homepage, remove its Front gallery item and publish the Work page; the Project stays. To take a Project offline, choose <b>Unpublish</b> from the menu beside Publish.')}
-      <div class="label" style="margin-top:2pt">1.10 Not showing up?</div>
-      <table>
-        <tr><td>Not on the website at all</td><td>Read the checklist at the top of the Project. Usually an Asset is unpublished or missing its description, the cover has no description, or a live Project page has no layout or no image or video section.</td></tr>
-        <tr><td>Publish is greyed out</td><td>A required field is empty. Look for a red mark on a tab, or open the ! panel at the top right.</td></tr>
-        <tr><td>Changes not visible yet</td><td>Wait about 15 minutes and refresh. Check that every changed Asset, Project and page was published.</td></tr>
-        <tr><td>Not on the homepage</td><td>Add one of its Assets to the Front gallery and publish the Work page. Check its Project page is not set to Live, by link only.</td></tr>
-        <tr><td>Fewer pictures than added</td><td>Pages show the opening image plus six more. Drag the ones you want to the top.</td></tr>
-      </table>
-    '''))
-    return pages
+def footer(n):
+    return f'<div class="footer"><span>New Work / Editing guide / {DATE}</span><span>{n} / {TOTAL}</span></div>'
 
-def contact_overlay():
-    # Replaces the stale Contact screenshot on the original 06 page.
-    return ('<section class="page"><div style="position:absolute;left:40pt;top:154pt;width:515.28pt;height:181pt;'
-            'background:#f2f0e8;overflow:hidden;border-radius:1pt">'
-            '<img src="../shots/24-contact-site.png" style="width:515.28pt;display:block;margin-top:-6pt">'
-            '<span class="marker" style="left:309pt;top:85pt">1</span></div></section>')
+def write_html():
+    sections = [contents()] + [
+        f'<section class="page"><h1 style="font-size:{size}pt">{title}</h1><div class="body">{body}</div>{footer(i + 2)}</section>'
+        for i, (title, body, size) in enumerate(PAGES)]
+    (BUILD / 'guide.html').write_text(f'<!doctype html><meta charset="utf-8"><style>{CSS}</style>' + ''.join(sections))
 
-def overlay_box(top, height, inner):
-    """Covers a stale screenshot on an original page; same column as the page text."""
-    return (f'<section class="page"><div style="position:absolute;left:40pt;top:{top}pt;width:515.28pt;'
-            f'height:{height}pt;background:#f2f0e8;overflow:hidden">{inner}</div></section>')
-
-def overview_overlay():
-    # 00 / Overview: the Studio's start page, with Work page, Projects and Asset library numbered.
-    return overlay_box(218, 204, shot('25-overview', 100, 300, 515.28, 0, SHOT_W,
-                                      [(1, 160, 207), (2, 160, 244), (3, 160, 281)]))
-
-def gallery_overlay():
-    # 03 / Homepage gallery: the Work page opens on Front gallery; 1 the tab, 2 Gallery tiles shown.
-    return overlay_box(378, 236, shot('26-gallery-top', 320, 351, 515.28, 0, SHOT_W,
-                                      [(1, 100, 340), (2, 100, 558)]))
-
-def write_html(name, sections):
-    (BUILD / f'{name}.html').write_text(f'<!doctype html><meta charset="utf-8"><style>{CSS}</style>' + ''.join(sections))
-
-# ---------------------------------------------------------------- original pages
-def footer_x(n):
-    # Right-aligned page numbers: two-digit labels need room for one more digit.
-    return b'536.456' if n >= 10 else b'539.456'
-
-def edit_original():
+# ---------------------------------------------------------------- render + compose
+def header_page():
+    """A copy of an original page with only the wordmark and header left."""
     pdf = GuidePdf(ORIGINAL)
-    edits = {}
-    for old, new in KEPT.items():
-        s = pdf.stream(old - 1)
-        s = s.replace(b'10 November 2026', DATE.encode())
-        s = re.sub(rb'1 0 0 1 [\d.]+ 27 Tm /F2\+0 8 Tf 9.6 TL \(%d / 11\)' % old,
-                   b'1 0 0 1 %s 27 Tm /F2+0 8 Tf 9.6 TL (%d / %d)' % (footer_x(new), new, TOTAL), s)
-        assert b'(%d / %d)' % (new, TOTAL) in s, old
-        if old == 2:
-            s = s.replace(b"( contains each project's copy, cover and page layout.)",
-                          b"( contains each project's copy, cover and page layout. Start with section 01.)")
-        if old == 3:
-            s = s.replace(b'(01 / Opening splash)', b'(02 / Opening splash)')
-            for i in (1, 2, 3): s = s.replace(b'(1.%d ' % i, b'(2.%d ' % i)
-        if old == 4:
-            s = s.replace(b'(02 / Homepage gallery)', b'(03 / Homepage gallery)')
-            for i in (1, 2, 3, 4): s = s.replace(b'(2.%d ' % i, b'(3.%d ' % i)
-            s = s.replace(b'Use section 03 to add', b'Use section 01 to add')
-            a = (b"( or drag its dotted handle. The top) Tj T* (eligible entries appear up to your chosen count; the rest stay hidden. "
-                 b"If fewer are available, only those appear.) Tj T* (Films are distributed across the rows.) Tj")
-            assert a in s
-            s = s.replace(a, b"( or drag its card by the handle. The) Tj T* (first entries appear up to your chosen count; later ones are dimmed and marked Not shown. Films) Tj T* "
-                             b"(are spread across the rows.) Tj")
-        if old == 9:
-            a = b'(. Scroll below Introduction to edit your email,) Tj T* (address and social links.) Tj'
-            assert a in s
-            s = s.replace(a, b'(. Scroll below Introduction to edit the public email.) Tj T* () Tj')
-        edits[old - 1] = s
-    pdf.write(BUILD / 'kept.pdf', edits)
-    # Header-only copy of the original Project pages page: wordmark and header.
     s = pdf.stream(4)
     cut = s.index(b'(03 / Project pages) Tj T* ET')
     s = s[:cut].rsplit(b'BT ', 1)[0]
     s += b'\nQ\n' * (s.count(b'\nq') - s.count(b'\nQ'))
     pdf.write(BUILD / 'header.pdf', {4: s})
 
-# ---------------------------------------------------------------- render + compose
-def render():
-    script = BUILD / 'render.cjs'
-    script.write_text("""
+RENDER = """
 const { chromium } = require(process.env.PLAYWRIGHT_CORE);
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage();
-  for (const name of process.argv.slice(2)) {
-    await page.goto(`file://${__dirname}/${name}.html`);
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(() => [...document.images].every(i => i.complete));
-    await page.pdf({ path: `${__dirname}/${name}.pdf`, width: '8.26778in', height: '11.69292in', printBackground: true, preferCSSPageSize: true });
-  }
+  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
+  await page.goto(`file://${__dirname}/guide.html`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForFunction(() => [...document.images].every(i => i.complete));
+  // Contents links, in points (1pt = 96/72 px).
+  const links = await page.evaluate(() => {
+    const k = 72 / 96; const first = document.querySelector('.page').getBoundingClientRect();
+    return [...document.querySelectorAll('.toc a')].map((a) => {
+      const r = a.getBoundingClientRect();
+      return { page: 0, rect: [(r.left - first.left) * k, (r.top - first.top) * k, r.width * k, r.height * k], target: +a.dataset.page - 1 };
+    });
+  });
+  require('fs').writeFileSync(`${__dirname}/links.json`, JSON.stringify(links));
+  await page.pdf({ path: `${__dirname}/guide.pdf`, width: '8.26778in', height: '11.69292in', printBackground: true, preferCSSPageSize: true });
   await browser.close();
 })();
-""")
-    import os
-    env = {**os.environ, 'PLAYWRIGHT_CORE': str(HERE.parent.parent / 'new-work-site/node_modules/playwright-core')}
-    subprocess.run(['node', str(script), 'new', 'overlays'], check=True, env=env)
+"""
+
+def render():
+    (BUILD / 'render.cjs').write_text(RENDER)
+    subprocess.run(['node', str(BUILD / 'render.cjs')], check=True, env={**os.environ, 'PLAYWRIGHT_CORE': PLAYWRIGHT})
 
 def compose():
-    header, kept, new, overlays = (str(BUILD / f) for f in ('header.pdf', 'kept.pdf', 'new.pdf', 'overlays.pdf'))
-    pages = [{'base': header, 'page': 5, 'overlay': new, 'overlayPage': 1}]           # 1 contents
-    pages.append({'base': kept, 'page': 2, 'overlay': overlays, 'overlayPage': 2})    # 2 overview
-    for i in range(8):                                                                 # 3-10 projects
-        pages.append({'base': header, 'page': 5, 'overlay': new, 'overlayPage': i + 2})
-    for old in (3, 4, 6, 7, 8):                                                        # 11-15
-        pages.append({'base': kept, 'page': old, **({'overlay': overlays, 'overlayPage': 3} if old == 4 else {})})
-    pages.append({'base': kept, 'page': 9, 'overlay': overlays, 'overlayPage': 1})     # 16 contact
-    pages += [{'base': kept, 'page': 10}, {'base': kept, 'page': 11}]                 # 17-18
-    outline = [('Contents', 1), ('00 / Overview', 2), ('01 / Projects', 3), ('1.1 Start a Project', 4),
-               ('1.2 Project details', 5), ('1.3 Add the Project’s Assets', 6), ('1.4 Work-page card', 7),
-               ('1.5 Project page sections', 8), ('1.6 – 1.7 Credits and publishing', 9),
-               ('1.8 – 1.10 Show, edit and check', 10), ('02 / Opening splash', 11), ('03 / Homepage gallery', 12),
-               ('04 / Homepage reel', 13), ('05 / Behind the scenes', 14), ('05 / Captions and artwork', 15),
-               ('06 / Contact, text and logos', 16), ('06 / Enquiries and navigation', 17), ('07 / Publish and check', 18)]
+    header, guide = str(BUILD / 'header.pdf'), str(BUILD / 'guide.pdf')
+    pages = [{'base': header, 'page': 5, 'overlay': guide, 'overlayPage': i + 1} for i in range(TOTAL)]
+    outline = [('Contents', 1)] + [(title.replace('&amp;', '&').replace('&gt;', '>'), i + 2) for i, (title, _, _) in enumerate(PAGES)]
     links = json.loads((BUILD / 'links.json').read_text())
     plan = {'pages': pages, 'outline': [{'label': l, 'page': n - 1} for l, n in outline], 'links': links}
     (BUILD / 'plan.json').write_text(json.dumps(plan))
     subprocess.run(['swift', str(HERE / 'pdftool.swift'), 'compose', str(BUILD / 'plan.json'), str(OUTPUT)], check=True)
 
-LINK_PROBE = """
-const { chromium } = require(process.env.PLAYWRIGHT_CORE);
-(async () => {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 794, height: 1123 } });
-  await page.goto(`file://${__dirname}/new.html`);
-  await page.evaluate(() => document.fonts.ready);
-  // Measure contents-page link targets in points (1pt = 96/72 px).
-  const links = await page.evaluate(() => {
-    const k = 72 / 96; const first = document.querySelector('.page').getBoundingClientRect();
-    const box = (el) => { const r = el.getBoundingClientRect(); return [(r.left - first.left) * k, (r.top - first.top) * k, r.width * k, r.height * k]; };
-    const out = [];
-    document.querySelectorAll('.toc-hero ol li').forEach((li) => out.push({ rect: box(li), target: +li.lastElementChild.textContent }));
-    out.push({ rect: box(document.querySelector('.toc-hero h2')), target: 3 });
-    document.querySelectorAll('.toc-grid a').forEach((a) => out.push({ rect: box(a), target: +a.querySelector('b span:last-child').textContent }));
-    return out;
-  });
-  require('fs').writeFileSync(`${__dirname}/links.json`, JSON.stringify(links.map((l) => ({ page: 0, rect: l.rect, target: l.target - 1 }))));
-  await browser.close();
-})();
-"""
-
 if __name__ == '__main__':
-    write_html('new', [contents(), *chapter()])
-    write_html('overlays', [contact_overlay(), overview_overlay(), gallery_overlay()])
-    edit_original()
+    write_html()
+    header_page()
     render()
-    import os
-    (BUILD / 'links.cjs').write_text(LINK_PROBE)
-    subprocess.run(['node', str(BUILD / 'links.cjs')], check=True,
-                   env={**os.environ, 'PLAYWRIGHT_CORE': str(HERE.parent.parent / 'new-work-site/node_modules/playwright-core')})
     compose()
     # Studio Overview shows the contents page as the guide's cover (640x906 WebP).
     subprocess.run(['swift', str(HERE / 'pdftool.swift'), 'png', str(OUTPUT), '1', str(BUILD / 'p1.png')], check=True)
     subprocess.run(['node', str(HERE / 'cover.cjs'), str(HERE.parent / 'static' / 'editing-guide-cover.webp')], check=True,
-                   env={**os.environ, 'PLAYWRIGHT_CORE': str(HERE.parent.parent / 'new-work-site/node_modules/playwright-core')})
-    print('wrote', OUTPUT)
+                   env={**os.environ, 'PLAYWRIGHT_CORE': PLAYWRIGHT})
+    print('wrote', OUTPUT, TOTAL, 'pages')

@@ -26,14 +26,14 @@ export const siteSettings = defineType({
     }),
     defineField({name: 'wordmark', title: 'Horizontal homepage wordmark', type: 'brandAsset', group: 'brand'}),
     defineField({name: 'stackedWordmark', title: 'Stacked footer wordmark', type: 'brandAsset', group: 'brand'}),
-    defineField({name: 'headerDescriptor', title: 'Header description', type: 'text', rows: 2, group: 'brand', initialValue: 'film + photo\nproduction agency', description: 'Use a line break to control the two-line header description.', validation: (Rule) => Rule.max(90)}),
+    defineField({name: 'headerDescriptor', title: 'Header description', type: 'text', rows: 2, group: 'brand', initialValue: 'film + photo\nproduction agency', description: 'Two short lines; press Return where the second begins.', validation: (Rule) => Rule.max(90)}),
     defineField({name: 'compactMark', title: 'Compact mark', type: 'brandAsset', group: 'brand'}),
     defineField({
       name: 'navigation',
       title: 'Main navigation',
       type: 'array',
       group: 'navigation',
-      description: 'Drag links into order. Hidden links remain available here for later use.',
+      description: 'Drag to reorder. Hidden links stay here for later.',
       of: [defineArrayMember({type: 'navigationItem'})],
       validation: (Rule) => Rule.unique(),
     }),
@@ -42,7 +42,7 @@ export const siteSettings = defineType({
       title: 'Default SEO',
       type: 'seoFields',
       group: 'seo',
-      description: 'Fallback metadata for every page. The share image is cropped to 1200×630 at render time.',
+      description: 'Used by any page without its own. The share image is cropped to 1200×630.',
       validation: (Rule) => Rule.required().custom((value) => {
         const seo = value as {
           metaTitle?: unknown
@@ -54,7 +54,7 @@ export const siteSettings = defineType({
           typeof seo?.metaTitle === 'string' && seo.metaTitle.trim() ? undefined : 'title',
           typeof seo?.metaDescription === 'string' && seo.metaDescription.trim() ? undefined : 'description',
           seo?.shareImage?.asset ? undefined : 'share image',
-          typeof seo?.shareImageAlt === 'string' && seo.shareImageAlt.trim() ? undefined : 'share-image alt text',
+          typeof seo?.shareImageAlt === 'string' && seo.shareImageAlt.trim() ? undefined : 'a share image description',
         ].filter(Boolean)
         return missing.length === 0
           ? true

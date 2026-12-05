@@ -103,14 +103,14 @@ export const mediaAsset = defineType({
     defineField({name: 'poster', title: 'Video poster', type: 'editorialImage', group: 'media', hidden: ({parent}) => parent?.kind !== 'video'}),
     defineField({
       name: 'alt',
-      title: 'Alt text / accessible description',
+      title: 'Description',
       type: 'string',
       group: 'accessibility',
       validation: (Rule) =>
         Rule.custom((value, context) => {
           const parent = context.parent as {kind?: string; decorative?: boolean}
           if (!documentIsVisible(context) || parent?.kind !== 'image' || parent?.decorative === true) return true
-          return isNonEmptyString(value) ? true : 'Public images require meaningful alt text.'
+          return isNonEmptyString(value) ? true : 'Describe what the picture shows.'
         }),
     }),
     defineField({name: 'decorative', title: 'Decorative duplicate', type: 'boolean', group: 'accessibility', initialValue: false}),

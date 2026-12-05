@@ -1,4 +1,5 @@
-import {useEffect, useRef} from 'react'
+import {Card, Stack} from '@sanity/ui'
+import {useEffect, useRef, useState} from 'react'
 import {set, unset, useClient, type ObjectInputProps} from 'sanity'
 import {SANITY_API_VERSION} from '../sanity.constants'
 
@@ -23,6 +24,21 @@ export function BrandAssetInput(props: ObjectInputProps) {
   const ref = value?.format === 'file' ? value.file?.asset?._ref : value?.image?.asset?._ref
   const first = useRef(ref)
   const {onChange} = props
+  const fileRef = value?.format === 'file' ? value.file?.asset?._ref : undefined
+  const [preview, setPreview] = useState<string | undefined>()
+
+  // An SVG upload shows as a file name; draw the logo itself above it.
+  useEffect(() => {
+    if (!fileRef) {
+      setPreview(undefined)
+      return undefined
+    }
+    let current = true
+    client.fetch<string | null>('*[_id == $ref][0].url', {ref: fileRef})
+      .then((url) => { if (current) setPreview(url ?? undefined) })
+      .catch(() => undefined)
+    return () => { current = false }
+  }, [client, fileRef])
 
   useEffect(() => {
     // Only a newly chosen file changes anything; opening the form never does.
@@ -43,5 +59,13 @@ export function BrandAssetInput(props: ObjectInputProps) {
     return () => { current = false }
   }, [client, onChange, ref, value?.format])
 
-  return props.renderDefault(props)
+  if (!preview) return props.renderDefault(props)
+  return (
+    <Stack gap={3}>
+      <Card padding={4} radius={2} style={{background: '#f3f0e8'}}>
+        <img src={preview} alt="" style={{display: 'block', maxWidth: '100%', maxHeight: 96, margin: '0 auto'}} />
+      </Card>
+      {props.renderDefault(props)}
+    </Stack>
+  )
 }

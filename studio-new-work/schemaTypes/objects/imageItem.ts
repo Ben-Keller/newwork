@@ -29,14 +29,14 @@ export const imageItem = defineType({
     }),
     defineField({
       name: 'alt',
-      title: 'Alt text',
+      title: 'Description',
       type: 'string',
       group: 'content',
       validation: (Rule) =>
         Rule.custom((value, context) => {
           const parent = context.parent as {decorative?: boolean; mediaItem?: unknown}
           if (!documentIsVisible(context) || parent?.decorative === true || parent?.mediaItem) return true
-          return isNonEmptyString(value) ? true : 'Public images require meaningful alt text.'
+          return isNonEmptyString(value) ? true : 'Describe what the picture shows.'
         }),
     }),
     defineField({
@@ -58,7 +58,7 @@ export const imageItem = defineType({
       initialValue: false,
       validation: (Rule) =>
         Rule.custom((value) =>
-          value === true ? 'Supply reviewed alt text or deliberately mark this image decorative.' : true,
+          value === true ? 'Add a description, or mark the picture decorative.' : true,
         ).warning(),
     }),
     defineField({name: 'prototypeOnly', title: 'Prototype only', type: 'boolean', group: 'internal', initialValue: false, hidden: hideResolvedReviewField}),

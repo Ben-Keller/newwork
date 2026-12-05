@@ -36,7 +36,7 @@ import {footerLink} from './objects/footerLink'
 import {navigationItem} from './objects/navigationItem'
 import {workPlacement} from './objects/projectPlacement'
 
-export const schemaTypes = [
+const types = [
   siteSettings,
   workPage,
   aboutPage,
@@ -75,3 +75,21 @@ export const schemaTypes = [
   textNote,
   caption,
 ]
+
+type Definition = {type?: string; options?: Record<string, unknown>; fields?: Definition[]; of?: Definition[]}
+
+/**
+ * Lists never fold into "Show all N items": the client should always see
+ * every logo, link and section they are arranging.
+ */
+function neverCollapse<T>(definition: T): T {
+  const node = definition as Definition
+  if (node.type === 'array' && node.options?.collapseItemsAfter === undefined) {
+    node.options = {...node.options, collapseItemsAfter: false}
+  }
+  node.fields?.forEach(neverCollapse)
+  node.of?.forEach(neverCollapse)
+  return definition
+}
+
+export const schemaTypes = types.map(neverCollapse)

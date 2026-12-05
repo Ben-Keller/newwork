@@ -3,6 +3,7 @@ import {defineArrayMember, defineField, defineType} from 'sanity'
 import {collectBlockingSafetyFlags, isRecord, wordCount} from '../validation'
 import {hiddenAllFieldsGroup} from '../clientGroups'
 import {galleryGrid} from '../../components/GalleryTile'
+import {DefaultOnInput} from '../../components/DefaultOnInput'
 
 function uniqueGalleryAssets(value: unknown): true | string {
   if (!Array.isArray(value)) return true
@@ -32,16 +33,16 @@ export const workPage = defineType({
     {name: 'splash', title: 'Opening splash'},
     {name: 'ticker', title: 'Homepage ticker'},
     {name: 'bts', title: 'Behind the scenes'},
-    {name: 'modules', title: 'Homepage reel preview'},
+    {name: 'modules', title: 'Reel'},
     {name: 'seo', title: 'Search & sharing'},
     hiddenAllFieldsGroup,
   ],
   fields: [
-    defineField({name: 'galleryCount', title: 'Gallery tiles shown', type: 'number', group: 'gallery', initialValue: 16, description: 'Show the top eligible Front gallery entries, up to this number. Default: 16. Additional entries stay hidden. Multiples of four give complete desktop rows.', validation: Rule => Rule.integer().min(1).max(40)}),
-    defineField({name: 'showBts', title: 'Show Behind the scenes', type: 'boolean', group: 'bts', initialValue: true, description: 'Turn off to hide the section without deleting its photos. Unset means shown.'}),
-    defineField({name: 'btsCount', title: 'BTS photos shown', type: 'number', group: 'bts', initialValue: 12, description: 'Show the top selected photographs, up to this number. Default: 12. With the original storyboard, 11 fills three full rows on desktop.', validation: Rule => Rule.integer().min(1).max(24)}),
-    defineField({name: 'behindTheScenes', title: 'Pinboard photographs', type: 'array', group: 'bts', description: 'Drag photographs into order. The first entries appear, up to BTS photos shown; later ones are dimmed and marked Not shown. Add photographs to the Asset library first. Remove them all to hide the section.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid({countField: 'btsCount', defaultCount: 12})}, options: GRID_OPTIONS, validation: Rule => Rule.custom(uniqueGalleryAssets)}),
-    defineField({name: 'btsArtworks', title: 'Pinboard artwork', type: 'array', group: 'bts', of: [defineArrayMember({type: 'btsArtwork'})], options: GRID_OPTIONS, description: 'Sketches and graphics pinned between the photographs, such as the original storyboard. Open a piece to choose which photo it follows, its size and tilt. Remove them all for a board of photographs only.'}),
+    defineField({name: 'galleryCount', title: 'Gallery tiles shown', type: 'number', group: 'gallery', initialValue: 16, description: 'How many tiles the homepage shows. Multiples of four fill whole rows.', validation: Rule => Rule.integer().min(1).max(40)}),
+    defineField({name: 'showBts', title: 'Show Behind the scenes', type: 'boolean', group: 'bts', initialValue: true, components: {input: DefaultOnInput}, description: 'Turn off to hide the section. Its photos are kept.'}),
+    defineField({name: 'btsCount', title: 'BTS photos shown', type: 'number', group: 'bts', initialValue: 12, description: 'How many photos the pinboard shows.', validation: Rule => Rule.integer().min(1).max(24)}),
+    defineField({name: 'behindTheScenes', title: 'Pinboard photographs', type: 'array', group: 'bts', description: 'Drag to reorder. Photos past the number shown wait, dimmed.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid({countField: 'btsCount', defaultCount: 12})}, options: GRID_OPTIONS, validation: Rule => Rule.custom(uniqueGalleryAssets)}),
+    defineField({name: 'btsArtworks', title: 'Pinboard artwork', type: 'array', group: 'bts', of: [defineArrayMember({type: 'btsArtwork'})], options: GRID_OPTIONS, description: 'Sketches pinned between the photos. Open one to set where it sits, its size and tilt.'}),
     defineField({name: 'btsUseFallback', hidden: true, title: 'Use portfolio photos when empty', type: 'boolean', group: 'bts', initialValue: true, description: 'Turn off to hide the section until you select BTS photographs. Unset keeps the existing portfolio fallback.'}),
     defineField({name: 'splash', title: 'Opening splash', type: 'splashSettings', group: 'splash'}),
     defineField({name: 'oliverRevision', title: 'Revision migration', type: 'string', hidden: true, readOnly: true}),
@@ -77,23 +78,23 @@ export const workPage = defineType({
       title: 'Front gallery',
       type: 'array',
       group: 'gallery',
-      description: 'The first 16 (Gallery tiles shown) are the homepage; entries after them wait as reserve, dimmed. Drag one into the first 16 to use it. Click a tile to edit its Project. Removing an entry never deletes its Asset or Project.',
+      description: 'Drag to reorder. Tiles past the number shown wait below as reserve, dimmed. Click a tile to edit its Project.',
       of: [defineArrayMember({type: 'workPlacement'})],
       components: {input: galleryGrid({countField: 'galleryCount', defaultCount: 16, homepage: true})},
       options: GRID_OPTIONS,
       validation: (Rule) => Rule.required().min(1).custom(uniqueGalleryAssets),
     }),
     defineField({name: 'galleryReserve', hidden: true, title: 'Reserve gallery assets', type: 'array', group: 'gallery', description: 'Saved placements that are not shown on the homepage. To use one, replace an item in Front gallery with the same Asset.', of: [defineArrayMember({type: 'workPlacement'})], components: {input: galleryGrid()}, options: GRID_OPTIONS}),
-    defineField({name: 'tickerWords', title: 'Ticker messages', type: 'array', group: 'ticker', description: 'Messages rotate with the selected city clocks. Long messages page within the single-line Tall board.', of: [defineArrayMember({type: 'string', validation: (Rule) => Rule.required().max(60)})], initialValue: ['Film + photo', 'In production'], validation: (Rule) => Rule.min(1).max(12)}),
-    defineField({name: 'tickerCities', title: 'City clocks', type: 'array', group: 'ticker', description: 'Actual local times rotate between messages. Leave empty for messages only.', of: [defineArrayMember({type: 'string', options: {list: [{title: 'San Francisco', value: 'sf'}, {title: 'Los Angeles', value: 'la'}, {title: 'New York', value: 'nyc'}]}})], initialValue: ['sf', 'la', 'nyc'], validation: (Rule) => Rule.unique().max(3)}),
+    defineField({name: 'tickerWords', title: 'Ticker messages', type: 'array', group: 'ticker', description: 'Short lines that take turns with the city clocks.', of: [defineArrayMember({type: 'string', validation: (Rule) => Rule.required().max(60)})], initialValue: ['Film + photo', 'In production'], validation: (Rule) => Rule.min(1).max(12)}),
+    defineField({name: 'tickerCities', title: 'City clocks', type: 'array', group: 'ticker', description: 'Local times shown between the messages. Leave empty for messages only.', of: [defineArrayMember({type: 'string', options: {list: [{title: 'San Francisco', value: 'sf'}, {title: 'Los Angeles', value: 'la'}, {title: 'New York', value: 'nyc'}]}})], initialValue: ['sf', 'la', 'nyc'], validation: (Rule) => Rule.unique().max(3)}),
     defineField({name: 'btsShowCaptions', hidden: true, title: 'Show photo captions', type: 'boolean', group: 'bts', initialValue: true, description: 'Unset keeps captions visible.'}),
     defineField({name: 'btsShowNumbers', hidden: true, title: 'Show photo numbers', type: 'boolean', group: 'bts', initialValue: true, description: 'Numbers appear alongside captions. Unset keeps them visible.'}),
     defineField({name: 'btsArtworkMode', hidden: true, title: 'Pinboard artwork', type: 'string', group: 'bts', initialValue: 'default', options: {list: [{title: 'Original storyboard', value: 'default'}, {title: 'Custom artwork', value: 'custom'}, {title: 'No artwork', value: 'none'}], layout: 'radio'}, description: 'Custom artwork replaces the original storyboard; add as many pieces as needed below.'}),
-    defineField({name: 'btsHeading', title: 'Section heading', type: 'string', group: 'bts', description: 'The word Behind is outlined when it begins the heading.', initialValue: 'Behind the scenes', validation: (Rule) => Rule.max(60)}),
-    defineField({name: 'btsSubtitle', title: 'Small caption', type: 'string', group: 'bts', description: 'Optional. Leave empty to show only the section heading.', validation: (Rule) => Rule.max(60)}),
+    defineField({name: 'btsHeading', title: 'Section heading', type: 'string', group: 'bts', description: 'A first word of “Behind” is drawn in outline.', initialValue: 'Behind the scenes', validation: (Rule) => Rule.max(60)}),
+    defineField({name: 'btsSubtitle', title: 'Small caption', type: 'string', group: 'bts', description: 'Optional line under the heading.', validation: (Rule) => Rule.max(60)}),
     defineField({
       name: 'reel',
-      title: 'Homepage reel preview',
+      title: 'Reel',
       type: 'reelSettings',
       group: 'modules',
       initialValue: {enabled: false, startMuted: true, aspectRatio: '16:9'},

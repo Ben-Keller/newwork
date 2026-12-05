@@ -17,11 +17,12 @@ const QUERY = `{
   },
   "drafts": *[_id in path("drafts.**") && _type in ["work", "workPage", "contactPage", "footerSettings", "siteSettings"]]{
     _id, _type, title, "thumb": cover.poster.asset->url
-  }
+  },
+  "published": *[!(_id in path("drafts.**")) && _type in ["work", "mediaItem", "workPage", "contactPage", "footerSettings", "siteSettings"]]._id
 }`
 
 const PAGE_NAMES: Record<string, string> = {
-  workPage: 'Work page', contactPage: 'Contact page', footerSettings: 'Footer & callout', siteSettings: 'Brand & navigation',
+  workPage: 'Work page', contactPage: 'Contact page', footerSettings: 'Footer', siteSettings: 'Brand & navigation',
 }
 
 const publishedId = (id: string) => id.replace(/^drafts\./u, '')
@@ -36,19 +37,23 @@ function latest(rows: Row[]): Row[] {
   return [...byId.values()]
 }
 
-function todos(result: {assets: Row[]; drafts: Row[]}): Todo[] {
+type Result = {assets: Row[]; drafts: Row[]; published: string[]}
+
+function todos(result: Result): Todo[] {
   const assets = latest(result.assets)
+  const live = new Set(result.published)
+  const publishLabel = (id: string) => live.has(publishedId(id)) ? 'Publish changes' : 'Finish and publish'
   const describe = assets.filter((row) => row.needsDescription).map((row) => ({
     id: publishedId(row._id), type: row._type, thumb: row.thumb,
     title: 'Add a description', detail: [row.title, row.project].filter(Boolean).join(' · '),
   }))
   const assetDrafts = result.assets.filter((row) => row._id.startsWith('drafts.') && !row.needsDescription).map((row) => ({
     id: publishedId(row._id), type: row._type, thumb: row.thumb,
-    title: 'Publish changes', detail: [row.title, row.project].filter(Boolean).join(' · '),
+    title: publishLabel(row._id), detail: [row.title, row.project].filter(Boolean).join(' · '),
   }))
   const drafts = result.drafts.map((row) => ({
     id: publishedId(row._id), type: row._type, thumb: row.thumb,
-    title: 'Publish changes', detail: row._type === 'work' ? `Project · ${row.title ?? 'Untitled'}` : PAGE_NAMES[row._type] ?? row._type,
+    title: publishLabel(row._id), detail: row._type === 'work' ? `Project · ${row.title ?? 'Untitled'}` : PAGE_NAMES[row._type] ?? row._type,
   }))
   return [...drafts, ...describe, ...assetDrafts]
 }
@@ -67,7 +72,7 @@ export function OverviewTodo() {
   const [items, setItems] = useState<Todo[] | null>(null)
   useEffect(() => {
     let active = true
-    const load = () => client.fetch<{assets: Row[]; drafts: Row[]}>(QUERY).then((result) => { if (active) setItems(todos(result)) }).catch(() => undefined)
+    const load = () => client.fetch<Result>(QUERY).then((result) => { if (active) setItems(todos(result)) }).catch(() => undefined)
     void load()
     let timer: ReturnType<typeof setTimeout> | undefined
     const subscription = client.listen('*[_type in ["work", "mediaItem", "workPage", "contactPage", "footerSettings", "siteSettings"]]', {}, {includeResult: false, visibility: 'query'})

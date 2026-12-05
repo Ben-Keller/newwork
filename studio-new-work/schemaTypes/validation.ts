@@ -163,7 +163,7 @@ export function workPublicationError(value: unknown): true | string {
   }
 
   if (cover && !isNonEmptyString(cover.alt) && cover.decorative !== true) {
-    problems.push('add cover alt text or deliberately mark the poster decorative')
+    problems.push('describe the cover picture, or mark it decorative')
   }
 
   if (!feature && !blocks.some((block) => isRecord(block) && PUBLIC_MEDIA_BLOCK_TYPES.has(String(block._type)))) {
@@ -177,7 +177,7 @@ export function workPublicationError(value: unknown): true | string {
     if (['heroImage', 'fullBleedImage', 'containedImage'].includes(String(block._type))) {
       if (!hasAssetReference(block.image) && !hasDocumentReference(block.mediaItem)) problems.push(`${label} needs an image`)
       if (!hasDocumentReference(block.mediaItem) && !isNonEmptyString(block.alt) && block.decorative !== true) {
-        problems.push(`${label} needs alt text or an explicit decorative setting`)
+        problems.push(`${label} needs a description, or mark it decorative`)
       }
     }
 
@@ -186,7 +186,7 @@ export function workPublicationError(value: unknown): true | string {
         const item = isRecord(block[side]) ? block[side] : undefined
         if (!item || (!hasAssetReference(item.image) && !hasDocumentReference(item.mediaItem))) problems.push(`${label} needs its ${side} image`)
         if (item && !hasDocumentReference(item.mediaItem) && !isNonEmptyString(item.alt) && item.decorative !== true) {
-          problems.push(`${label} ${side} image needs alt text or an explicit decorative setting`)
+          problems.push(`${label} ${side} picture needs a description, or mark it decorative`)
         }
       })
     }
@@ -199,7 +199,7 @@ export function workPublicationError(value: unknown): true | string {
           return
         }
         if (!hasDocumentReference(item.mediaItem) && !isNonEmptyString(item.alt) && item.decorative !== true) {
-          problems.push(`${label} image ${imageIndex + 1} needs alt text or an explicit decorative setting`)
+          problems.push(`${label} picture ${imageIndex + 1} needs a description, or mark it decorative`)
         }
       })
     }
@@ -255,7 +255,7 @@ export function notePublicationError(value: unknown): true | string {
   if (flags.length > 0) problems.push(`clear publication safety flags: ${flags.join(', ')}`)
   if (!media || !hasMediaSource(media)) problems.push('add note media')
   if (media?.kind === 'image' && !isNonEmptyString(media.alt) && media.decorative !== true) {
-    problems.push('add media alt text or deliberately mark the image decorative')
+    problems.push('describe the picture, or mark it decorative')
   }
   if (media?.kind === 'video' && !hasAssetReference(media.poster)) {
     problems.push('add a video poster')

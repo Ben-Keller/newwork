@@ -1,5 +1,6 @@
 import {LinkIcon} from '@sanity/icons/Link'
 import {defineField, defineType} from 'sanity'
+import {DefaultOnInput} from '../../components/DefaultOnInput'
 
 export const navigationItem = defineType({
   name: 'navigationItem',
@@ -31,6 +32,7 @@ export const navigationItem = defineType({
       title: 'Show this link',
       type: 'boolean',
       initialValue: true,
+      components: {input: DefaultOnInput},
     }),
   ],
   preview: {

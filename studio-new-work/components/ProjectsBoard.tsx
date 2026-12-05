@@ -27,8 +27,8 @@ const QUERY = `*[_type == "work" && !(_id in path("versions.**"))]{
 }`
 
 const COLUMNS: Array<{page: ProjectPage; title: string; note: string}> = [
-  {page: 'notYet', title: 'Not launched yet', note: 'Gallery cards open a pop-up'},
-  {page: 'live', title: 'Live', note: 'Gallery cards open the page'},
+  {page: 'notYet', title: 'Not launched yet', note: 'Gallery tiles open a pop-up'},
+  {page: 'live', title: 'Live', note: 'Gallery tiles open the page'},
   {page: 'byLink', title: 'Live, by link only', note: 'Off the homepage and search'},
 ]
 
@@ -39,7 +39,7 @@ const Columns = styled.div`
 
 /** Card links read as cards, not underlined text. */
 const Cards = styled.div`
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .75rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: .6rem;
   a { color: inherit; text-decoration: none; display: block; }
   a:focus-visible { outline: 2px solid var(--card-focus-ring-color); outline-offset: 2px; border-radius: 3px; }
 `

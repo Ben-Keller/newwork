@@ -71,7 +71,7 @@ export function projectReadinessItems(value: unknown, assets: ReadinessAsset[]):
   return items
 }
 
-const TAB_NAMES = {media: 'Photos & films', card: 'Work-page card', page: 'Project page'} as const
+const TAB_NAMES = {media: 'Photos & films', card: 'Cover', page: 'Project page'} as const
 
 /** The same list as one sentence, for the validation warning. */
 export function projectReadinessMessage(items: ReadinessItem[]): string {
